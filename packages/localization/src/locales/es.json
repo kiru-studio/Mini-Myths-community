@@ -1,0 +1,150 @@
+{
+  "header": {
+    "title": "COMUNIDAD",
+    "closeLabel": "Cerrar Comunidad",
+    "offlineBanner": "Modo sin conexión — mostrando contenido en caché",
+    "retry": "Reintentar"
+  },
+  "tabs": {
+    "news": "NOTICIAS",
+    "creators": "CREADORES",
+    "events": "EVENTOS"
+  },
+  "common": {
+    "loading": "Cargando Comunidad...",
+    "errorTitle": "Conexión interrumpida",
+    "errorRetry": "Intentar de nuevo",
+    "close": "Cerrar",
+    "back": "Volver",
+    "continue": "CONTINUAR",
+    "cancel": "Cancelar",
+    "confirm": "CONFIRMAR",
+    "submit": "ENVIAR",
+    "liveNow": "EN VIVO",
+    "ended": "Finalizado",
+    "all": "Todo"
+  },
+  "news": {
+    "heading": "NOTICIAS",
+    "pinned": "FIJADO",
+    "readMore": "LEER MÁS",
+    "archive": "Archivo de Noticias",
+    "archiveEmpty": "No hay anuncios publicados todavía.",
+    "backToArchive": "VOLVER AL ARCHIVO",
+    "prevSlide": "Anuncio anterior",
+    "nextSlide": "Siguiente anuncio",
+    "balance": {
+      "heading": "¿BUFF O NERF?",
+      "subtitle": "Elige 1 personaje para Buff y 1 para Nerf cada día.",
+      "resetsIn": "Se reinicia en",
+      "buffSlot": "BUFF",
+      "nerfSlot": "NERF",
+      "selectCharacter": "Elegir personaje",
+      "submitVote": "ENVIAR VOTO DIARIO",
+      "votedToday": "VOTADO HOY",
+      "archiveButton": "Archivo de Resultados",
+      "archiveTitle": "ARCHIVO DE RESULTADOS",
+      "archiveSubtitle": "Informes mensuales completados",
+      "archiveEmpty": "Aún no hay informes mensuales publicados.",
+      "topBuffs": "TOP BUFFS",
+      "topNerfs": "TOP NERFS",
+      "pickerTitleBuff": "ELEGIR PERSONAJE BUFF",
+      "pickerTitleNerf": "ELEGIR PERSONAJE NERF",
+      "tabMyths": "Mitos",
+      "tabChampions": "Campeones",
+      "confirmSelection": "CONFIRMAR SELECCIÓN",
+      "alreadyAssignedOther": "Elegido en la otra ranura",
+      "voteSuccess": "¡Voto diario de balance registrado!"
+    },
+    "poll": {
+      "heading": "ENCUESTA DE LA COMUNIDAD",
+      "closesIn": "Cierra en",
+      "voteAction": "VOTAR",
+      "recorded": "Voto registrado",
+      "totalVotes": "{{count}} votos",
+      "archiveButton": "Archivo de Encuestas",
+      "archiveTitle": "ARCHIVO DE ENCUESTAS",
+      "archiveEmpty": "No hay encuestas archivadas todavía.",
+      "noActive": "No hay encuesta activa en este momento."
+    },
+    "communityLinks": {
+      "heading": "ÚNETE A LA COMUNIDAD",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "reddit": "Reddit",
+      "redeemCode": "CANJEAR CÓDIGO",
+      "bugFeedback": "ERRORES Y OPINIÓN"
+    },
+    "redeem": {
+      "title": "CANJEAR CÓDIGO",
+      "label": "Ingresa tu código de recompensa",
+      "placeholder": "ej. MYTHS2026",
+      "submit": "CANJEAR",
+      "successTitle": "¡RECOMPENSA OTORGADA!",
+      "successDetail": "Otorgada por la economía oficial de Mini Myths."
+    },
+    "feedback": {
+      "title": "ERRORES Y OPINIÓN",
+      "categoryLabel": "Categoría",
+      "categories": {
+        "bug": "Reporte de Error",
+        "feedback": "Sugerencia de Juego",
+        "localization": "Error de Traducción",
+        "account": "Cuenta y Recompensas"
+      },
+      "subjectLabel": "Asunto",
+      "subjectPlaceholder": "Resumen breve",
+      "descriptionLabel": "Descripción",
+      "descriptionPlaceholder": "Describe lo sucedido o comparte tu sugerencia...",
+      "submit": "ENVIAR REPORTE",
+      "successTitle": "REPORTE RECIBIDO",
+      "referenceLabel": "ID de Referencia",
+      "successNote": "Nuestro equipo revisa cada reporte de la Comunidad."
+    }
+  },
+  "creators": {
+    "featuredHeading": "VIDEO DESTACADO",
+    "feedHeading": "VIDEOS DE CREADORES",
+    "allLanguages": "Todos los idiomas",
+    "categories": {
+      "All": "Todo",
+      "Guides": "Guías",
+      "Gameplay": "Partidas",
+      "Highlights": "Momentos"
+    },
+    "loadMore": "CARGAR MÁS",
+    "emptyTitle": "Sin videos coincidentes",
+    "emptySubtitle": "Prueba cambiando el idioma o la categoría.",
+    "resetFilters": "RESTABLECER FILTROS",
+    "becomeTitle": "SÉ UN CREADOR",
+    "becomeSubtitle": "¡Crea, comparte y destaca!",
+    "join": "UNIRSE",
+    "versionPrefix": "v{{version}}"
+  },
+  "events": {
+    "globalProgress": "PROGRESO GLOBAL",
+    "duelsUnit": "{{count}} Duelos",
+    "claimed": "Reclamado",
+    "claim": "RECLAMAR",
+    "lockedProgress": "Bloqueado",
+    "lockedIneligible": "Mín {{min}} duelos",
+    "expired": "Expirado",
+    "pendingReconciliation": "Sincronizando...",
+    "yourContribution": "Tu contribución",
+    "eligible": "Elegible para recompensas",
+    "notEligible": "Completa {{remaining}} duelos más para calificar",
+    "eligibilityModalTitle": "DETALLES DE CONTRIBUCIÓN",
+    "eligibilityModalBody": "Solo cuentan los duelos verificados. Se requieren al menos {{min}} duelos para reclamar hitos comunitarios.",
+    "bonusBanner": "Hito Extra · {{target}}",
+    "gracePeriodBanner": "Temporada terminada · Reclamo cierra en {{time}}",
+    "rewardClaimedTitle": "¡RECOMPENSA RECLAMADA!",
+    "calendarHeading": "CALENDARIO DE EVENTOS",
+    "goToEvent": "IR AL EVENTO",
+    "weekLabel": "SEMANA {{num}}",
+    "eventEnded": "Evento finalizado",
+    "startsIn": "Empieza en {{time}}",
+    "endsIn": "Quedan {{time}}",
+    "homeFallbackTitle": "EVENTO SEMANAL NATIVO",
+    "homeFallbackBody": "En Mini Myths, al tocar Ir al Evento se cierra Comunidad y se abre el evento activo en Inicio."
+  }
+}

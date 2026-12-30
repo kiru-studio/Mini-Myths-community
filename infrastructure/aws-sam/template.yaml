@@ -1,0 +1,166 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Mini Myths Community Production Backend, EventBridge Schedulers, S3 Assets, and CloudWatch Alarms
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    AllowedValues: [preview, staging, production]
+    Default: staging
+  DatabaseSecretArn:
+    Type: String
+    Description: Secrets Manager ARN holding DATABASE_URL, SESSION_SIGNING_SECRET, GRANT_HMAC_SECRET, GAME_WEBHOOK_SECRET, ADMIN_JWT_SECRET
+  AllowedOrigins:
+    Type: String
+    Default: https://community.minimyths.example.com
+  GameBackendUrl:
+    Type: String
+    Default: ''
+  BudgetMonthlyThresholdUsd:
+    Type: Number
+    Default: 50
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 15
+    Environment:
+      Variables:
+        NODE_ENV: production
+        APP_ENV: !Ref EnvironmentName
+        ALLOWED_ORIGINS: !Ref AllowedOrigins
+        GAME_BACKEND_URL: !Ref GameBackendUrl
+        CLOUDWATCH_NAMESPACE: !Sub MiniMyths/Community/${EnvironmentName}
+
+Resources:
+  CommunityMediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub mini-myths-community-media-${EnvironmentName}-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+
+  CommunityApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub mini-myths-community-api-${EnvironmentName}
+      CodeUri: ../../backend/api/dist
+      Handler: lambda.handler
+      Environment:
+        Variables:
+          S3_MEDIA_BUCKET: !Ref CommunityMediaBucket
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Ref DatabaseSecretArn
+        - S3ReadPolicy:
+            BucketName: !Ref CommunityMediaBucket
+      Events:
+        ApiRoot:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+
+  ScheduledJobsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub mini-myths-community-jobs-${EnvironmentName}
+      CodeUri: ../../backend/jobs/dist
+      Handler: index.handler
+      Timeout: 60
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !Ref DatabaseSecretArn
+      Events:
+        ContentLifecycleSchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(5 minutes)
+            Input: '{"job":"content_lifecycle"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 3
+        ClaimReconciliationSchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(2 minutes)
+            Input: '{"job":"claim_reconciliation"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 5
+        MonthlyBalanceAggregationSchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(5 0 1 * ? *)
+            Input: '{"job":"monthly_balance_aggregation"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 5
+        SessionCleanupSchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 hour)
+            Input: '{"job":"session_cleanup"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 2
+
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub mini-myths-community-api-5xx-${EnvironmentName}
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref CommunityApiFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+
+  JobsFailureAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub mini-myths-community-jobs-errors-${EnvironmentName}
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ScheduledJobsFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+
+  MonthlySpendAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub mini-myths-community-billing-${EnvironmentName}
+      Namespace: AWS/Billing
+      MetricName: EstimatedCharges
+      Dimensions:
+        - Name: Currency
+          Value: USD
+      Statistic: Maximum
+      Period: 21600
+      EvaluationPeriods: 1
+      Threshold: !Ref BudgetMonthlyThresholdUsd
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+
+Outputs:
+  MediaBucketName:
+    Value: !Ref CommunityMediaBucket
+  ApiFunctionArn:
+    Value: !GetAtt CommunityApiFunction.Arn
+  JobsFunctionArn:
+    Value: !GetAtt ScheduledJobsFunction.Arn

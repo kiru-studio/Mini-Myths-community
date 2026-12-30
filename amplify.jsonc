@@ -1,0 +1,40 @@
+{
+  // AWS Amplify Gen 3 configuration for player-facing Mini Myths Community
+  "name": "mini-myths-community",
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm --filter @minimyths/community build",
+    "output_directory": "apps/community/dist"
+  },
+  "backend": {
+    "database": {
+      "maxBackendCapacityUnits": 4,
+      "backupRetentionDays": 7
+    }
+  },
+  "spa_fallback": "/index.html",
+  "cache_key": {
+    "cookies": {
+      "include": ["*"]
+    }
+  },
+  "env": {
+    "production": {
+      "backend": {
+        "database": {
+          "maxBackendCapacityUnits": 16,
+          "backupRetentionDays": 14
+        }
+      }
+    },
+    "staging": {
+      "backend": {
+        "database": {
+          "maxBackendCapacityUnits": 4,
+          "backupRetentionDays": 7
+        }
+      }
+    },
+    "preview": {}
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "mini-myths-community-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @minimyths/api dev",
+    "dev:community": "pnpm --filter @minimyths/community dev",
+    "dev:liveops": "pnpm --filter @minimyths/liveops dev",
+    "build": "pnpm -r --sort build",
+    "build:community": "pnpm --filter @minimyths/community build",
+    "build:liveops": "pnpm --filter @minimyths/liveops build",
+    "build:api": "pnpm --filter @minimyths/api build",
+    "typecheck": "pnpm -r --sort build && pnpm -r typecheck",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "assets:render": "python3 assets/blender/render_assets.py && node assets/optimize.mjs",
+    "db:migrate": "pnpm --filter @minimyths/api db:migrate",
+    "db:seed": "pnpm --filter @minimyths/api db:seed",
+    "openapi:generate": "pnpm --filter @minimyths/contracts openapi:generate"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tanstack/react-query": "^5.70.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.15.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "jsdom": "^26.1.0",
+    "pg": "^8.16.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-i18next": "^15.5.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}

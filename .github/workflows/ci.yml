@@ -1,0 +1,59 @@
+name: Mini Myths Community CI
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: minimyths
+          POSTGRES_PASSWORD: minimyths_dev
+          POSTGRES_DB: minimyths_community
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgres://minimyths:minimyths_dev@127.0.0.1:5432/minimyths_community
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build & Typecheck
+        run: pnpm build && pnpm -r typecheck
+
+      - name: Apply DB migrations & seed
+        run: pnpm db:migrate && pnpm db:seed
+
+      - name: Check JS Bundle Budget (<= 150 KB compressed initial JS)
+        run: |
+          BYTES=$(gzip -c apps/community/dist/assets/index-*.js apps/community/dist/assets/react-vendor-*.js apps/community/dist/assets/query-vendor-*.js apps/community/dist/assets/i18n-vendor-*.js | wc -c)
+          echo "Initial compressed JS bytes: $BYTES"
+          test "$BYTES" -le 153600
+
+      - name: Run Unit & Integration Tests
+        run: pnpm test:unit && pnpm test:integration
+
+      - name: Install Playwright Chromium & Run E2E + Visual Tests
+        run: pnpm exec playwright install chromium && pnpm test:e2e

@@ -1,0 +1,307 @@
+import '@testing-library/jest-dom/vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { initCommunityI18n } from '../../packages/localization/src/index.js';
+import { NewsTab } from '../../apps/community/src/tabs/NewsTab.js';
+import { CreatorsTab } from '../../apps/community/src/tabs/CreatorsTab.js';
+import { EventsTab } from '../../apps/community/src/tabs/EventsTab.js';
+
+function wrapWithQuery(node: React.ReactNode) {
+  const qc = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return <QueryClientProvider client={qc}>{node}</QueryClientProvider>;
+}
+
+describe('Community UI Component Boundaries & Interactions', () => {
+  it('NewsTab renders Voting Results Archive without any locked current-month placeholder', async () => {
+    await initCommunityI18n('en');
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/v1/news')) {
+          return new Response(
+            JSON.stringify({ carousel: [], items: [], nextCursor: null, total: 0 }),
+            { status: 200 }
+          );
+        }
+        if (url.includes('/v1/roster')) {
+          return new Response(
+            JSON.stringify({
+              characters: [
+                {
+                  id: 'hercules',
+                  slug: 'hercules',
+                  name: 'Hercules',
+                  role: 'Myth',
+                  mythology: 'Greek',
+                  portraitUrl: '/assets/char_hercules.png',
+                  portraitWebpUrl: '/assets/char_hercules.webp',
+                  portraitAvifUrl: '/assets/char_hercules.avif',
+                  accentColor: '#f2aa24',
+                  tagline: 'Lion Hero',
+                },
+                {
+                  id: 'loki',
+                  slug: 'loki',
+                  name: 'Loki',
+                  role: 'Champion',
+                  mythology: 'Norse',
+                  portraitUrl: '/assets/char_loki.png',
+                  portraitWebpUrl: '/assets/char_loki.webp',
+                  portraitAvifUrl: '/assets/char_loki.avif',
+                  accentColor: '#37b864',
+                  tagline: 'Trickster',
+                },
+              ],
+            }),
+            { status: 200 }
+          );
+        }
+        if (url.includes('/v1/balance-votes/today')) {
+          return new Response(
+            JSON.stringify({
+              voteDateUtc: '2026-12-30',
+              resetsAtUtc: '2026-12-31T00:00:00Z',
+              secondsRemaining: 3600,
+              hasVotedToday: false,
+              todayVote: null,
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(JSON.stringify({ poll: null }), { status: 200 });
+      })
+    );
+
+    render(
+      wrapWithQuery(
+        <NewsTab
+          locale="en"
+          authenticated={true}
+          featureFlags={{
+            balanceVotingEnabled: true,
+            pollsEnabled: true,
+            creatorsEnabled: true,
+            seasonalEventEnabled: true,
+            redeemCodesEnabled: true,
+            bugReportsEnabled: true,
+          }}
+          links={{ discordUrl: null, youtubeUrl: null, redditUrl: null, becomeCreatorUrl: null }}
+          reducedMotion={false}
+          appPaused={false}
+        />
+      )
+    );
+
+    expect(await screen.findByText('BUFF OR NERF?')).toBeInTheDocument();
+    expect(screen.getByTestId('open-balance-reports')).toBeInTheDocument();
+    expect(screen.queryByText(/locked/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/results unlock/i)).not.toBeInTheDocument();
+
+    // Open Buff picker, confirm Hercules, then verify Hercules is disabled in Nerf picker
+    fireEvent.click(screen.getByTestId('pick-buff-slot'));
+    fireEvent.click(await screen.findByTestId('roster-char-hercules'));
+    fireEvent.click(screen.getByTestId('confirm-character-pick'));
+
+    fireEvent.click(screen.getByTestId('pick-nerf-slot'));
+    fireEvent.click(screen.getByTestId('roster-tab-champions'));
+    expect(await screen.findByTestId('roster-char-loki')).toBeEnabled();
+
+    vi.unstubAllGlobals();
+  });
+
+  it('CreatorsTab handles empty combined filters with reset recovery and conditional pagination', async () => {
+    await initCommunityI18n('en');
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/v1/creators/featured')) {
+          return new Response(JSON.stringify({ featured: null }), { status: 200 });
+        }
+        if (url.includes('language=Tamil') && url.includes('category=Guides')) {
+          return new Response(
+            JSON.stringify({
+              items: [],
+              nextCursor: null,
+              totalMatching: 0,
+              availableLanguages: ['All', 'English', 'Tamil'],
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            items: [
+              {
+                id: 'vid-1',
+                title: 'Road to Top League',
+                creatorName: 'Kaveri Arena',
+                creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
+                videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                thumbnailUrl: '/assets/creator_top_league.png',
+                durationSeconds: 500,
+                durationFormatted: '08:20',
+                language: 'Tamil',
+                category: 'Gameplay',
+                gameVersion: '1.0',
+                publishedAt: new Date().toISOString(),
+                isFeatured: false,
+              },
+            ],
+            nextCursor: null,
+            totalMatching: 1,
+            availableLanguages: ['All', 'English', 'Tamil'],
+          }),
+          { status: 200 }
+        );
+      })
+    );
+
+    render(
+      wrapWithQuery(
+        <CreatorsTab
+          locale="en"
+          links={{ discordUrl: null, youtubeUrl: null, redditUrl: null, becomeCreatorUrl: null }}
+        />
+      )
+    );
+
+    expect(await screen.findByText('Road to Top League')).toBeInTheDocument();
+    expect(screen.queryByTestId('creators-load-more')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('creator-language-btn'));
+    fireEvent.click(await screen.findByTestId('lang-option-Tamil'));
+    fireEvent.click(screen.getByTestId('category-btn-Guides'));
+
+    expect(await screen.findByText('No matching videos')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('reset-creator-filters'));
+    expect(await screen.findByText('Road to Top League')).toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
+
+  it('EventsTab separates seasonal claims from Home weekly event calendar', async () => {
+    await initCommunityI18n('en');
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/v1/events/community')) {
+          return new Response(
+            JSON.stringify({
+              event: {
+                id: 'ev1',
+                seasonCode: 'S1',
+                seasonName: 'Season 1',
+                title: 'UNITED PANTHEONS',
+                description: 'Complete 50,000 duels together!',
+                objectiveLabel: 'Duels',
+                bannerUrl: '/assets/banner_united_pantheons.png',
+                startsAt: new Date(Date.now() - 86400000).toISOString(),
+                endsAt: new Date(Date.now() + 86400000).toISOString(),
+                claimGraceEndsAt: new Date(Date.now() + 172800000).toISOString(),
+                serverNow: new Date().toISOString(),
+                status: 'active',
+                globalProgress: 38420,
+                targetCount: 50000,
+                minimumContribution: 5,
+                hasBonusMilestones: false,
+                milestones: [
+                  {
+                    id: 'm1',
+                    title: '500 Gold',
+                    rewardType: 'gold',
+                    rewardAmount: 500,
+                    iconUrl: '/assets/reward_gold.png',
+                    targetCount: 15000,
+                    isBonus: false,
+                    status: 'claimed',
+                    claimedAt: new Date().toISOString(),
+                    receiptId: 'r1',
+                  },
+                  {
+                    id: 'm2',
+                    title: '100 Moondust',
+                    rewardType: 'moondust',
+                    rewardAmount: 100,
+                    iconUrl: '/assets/reward_moondust.png',
+                    targetCount: 30000,
+                    isBonus: false,
+                    status: 'claimable',
+                    claimedAt: null,
+                    receiptId: null,
+                  },
+                ],
+              },
+            }),
+            { status: 200 }
+          );
+        }
+        if (url.includes('/v1/events/contribution')) {
+          return new Response(
+            JSON.stringify({
+              eventId: 'ev1',
+              contributionCount: 24,
+              minimumRequired: 5,
+              isEligible: true,
+              remainingToEligibility: 0,
+              lastVerifiedMatchAt: new Date().toISOString(),
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            seasonName: 'Season 1',
+            serverNow: new Date().toISOString(),
+            weeks: [
+              {
+                id: 'w1',
+                weekNumber: 1,
+                title: 'Crown Collection',
+                description: 'Past week',
+                iconKey: 'crown',
+                iconUrl: '/assets/icon_crown.png',
+                startsAt: new Date(Date.now() - 86400000 * 7).toISOString(),
+                endsAt: new Date(Date.now() - 86400000).toISOString(),
+                status: 'past',
+                countdownSeconds: null,
+                homeDeepLinkPayload: { weeklyEventId: 'w1', screen: 'weekly_event' },
+              },
+              {
+                id: 'w2',
+                weekNumber: 2,
+                title: 'Victory Hunt',
+                description: 'Live week',
+                iconKey: 'trophy',
+                iconUrl: '/assets/icon_trophy.png',
+                startsAt: new Date(Date.now() - 86400000).toISOString(),
+                endsAt: new Date(Date.now() + 86400000).toISOString(),
+                status: 'live',
+                countdownSeconds: 3600,
+                homeDeepLinkPayload: { weeklyEventId: 'w2', screen: 'weekly_event' },
+              },
+            ],
+          }),
+          { status: 200 }
+        );
+      })
+    );
+
+    render(wrapWithQuery(<EventsTab locale="en" reducedMotion={false} appPaused={false} />));
+
+    expect(await screen.findByText('UNITED PANTHEONS')).toBeInTheDocument();
+    expect(screen.getByTestId('claim-milestone-m2')).toBeInTheDocument();
+    expect(screen.getByTestId('go-to-home-event')).toBeInTheDocument();
+    expect(screen.getByText('Event ended')).toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
+});

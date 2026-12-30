@@ -1,14 +1,47 @@
-# Mini Myths Community — working local proof of concept
+# Mini Myths Community — Production Platform
 
-## Run
-- Standalone: open `Mini_Myths_Community_Demo.html` in a regular browser. All actions use local sample data and localStorage (where browser permits). No network required.
-- Local full stack: install Node.js 20+; extract this project; run `node server.js`. Open http://127.0.0.1:8080/ and http://127.0.0.1:8080/admin for the local content editor. Default demo admin key: `local-demo-admin`. Set `ADMIN_KEY` and `PORT` environment variables if desired. No npm dependencies. Local state is written to demo-state.json; stop the server and delete it to reset. Do not expose this server publicly.
+Production-ready Community platform for **Mini Myths**, built with React 19, TypeScript, Vite, TanStack Query, Zod, i18next, Fastify 5, PostgreSQL 17, Blender 3D asset rendering, AWS Amplify Gen 3 / SAM IaC, and UniWebView 6 Unity integration.
 
-## Included
-News carousel, pinned news, news archive and reader, daily buff/nerf voting (UTC date, one submission per demo session), completed-month report archive without a locked current report, poll and post-vote results, sample roster, creator language/category filters and conditional pagination, featured video, season challenge and milestone claims, contribution info, weekly timeline and Home navigation stub, demo redeem code `MYTHDEMO`, bug/feedback form and reference ID. Server records demo submissions, rejects duplicate votes and claims, builds aggregate reports from past months, supports a basic JSON content editor and feedback inbox. This is a prototype, not a production account system.
+> The original local proof-of-concept has been preserved unmodified under `legacy-poc/` (and on `main` until staging verification is approved).
 
-## Unity integration contract
-Frontend emits JSON messages `{version:1, action, payload}` through `window.Unity.call(message)` or `window.webkit.messageHandlers.miniMyths.postMessage(message)` if provided. Supported action names: `closeCommunity`, `navigateHomeEvent`, `openExternal` (HTTPS URL), `rewardClaimed` (milestoneId). Otherwise it displays a demo message or opens configured HTTPS links. These adapters are placeholders; select the actual WebView package after auditing the Unity project. Do not trust bridge payloads for authorization or reward amounts. Use verified backend receipt, refresh inventory and run native reward animations after confirmation. Restrict bridge origin and external destinations. Bind login to a short-lived authenticated player session, not local demo cookies.
+## Workspace Structure
+- `apps/community`: Player-facing fullscreen WebView app (News, Creators, Events).
+- `apps/liveops`: Private MFA-protected Staff LiveOps Administration Portal.
+- `packages/contracts`: Shared Zod v4 schemas, bridge contracts, and OpenAPI 3.1 generator (`docs/openapi.v1.json`).
+- `packages/design-tokens` & `packages/ui`: Reusable Supercell / Clash-Mini style toy UI system, self-hosted WOFF2 fonts, and lazy Rive/Web Audio feedback.
+- `packages/unity-bridge`: Versioned UniWebView 6 Channel + fallback bridge with origin validation.
+- `packages/localization`: i18next + Intl formatting (`en`, `es`, `ta`, `hi`, `ar` RTL).
+- `packages/api-client`: Typed TanStack Query hooks + offline read-only cache.
+- `backend/api` & `backend/jobs`: Modular Fastify 5 REST API, AWS Lambda adapter, PostgreSQL 17 migrations, and EventBridge scheduled jobs.
+- `unity-integration`: Production C# UniWebView 6 controllers, editor builder, and Unity Test Framework tests.
+- `assets/blender` & `assets/optimize.mjs`: Headless Blender 4.0.2 3D asset pipeline outputting optimized WebP, AVIF, and PNG assets.
+- `infrastructure/`: AWS SAM template (`aws-sam/template.yaml`) and PostgreSQL backup/restore verification script.
 
-## Required before launch
-Real Mini Myths fonts, icons, art, roster, creator URLs and thumbnails; real season and poll schedules, timers, contribution/progression, economy ledger, eligibility and claim grace periods, bonus reward logic; real account auth, database transactions, security reviews, server-side URL/metadata/content validation, moderation, rate limiting and CSRF protection, private admin roles and audit trails, scheduling/draft/rollback, analytics, localization, offline/cache handling, accessible and device-tested WebView UX. No live game services or cloud deployment are included. The sample standalone poll counts are not private; server mode withholds API counts until voting. Server demo cookies are not secure account identities. Monthly archive aggregation uses demo votes only and UTC month boundaries; no production publication workflow. All historical reports, dates, images, links and reward values are illustrative. The test script is intended for a regular local Chromium/Playwright environment and resets local demo state: run only in a disposable copy. Direct browser navigation to local addresses/files was blocked in the creation environment, so standalone HTML interactions and local API calls were tested separately. No iOS/Android WebView testing was performed.
+## Quick Local Development
+```bash
+# 1. Start PostgreSQL 17
+docker run -d --name mini-myths-pg17 \
+  -e POSTGRES_USER=minimyths -e POSTGRES_PASSWORD=minimyths_dev \
+  -e POSTGRES_DB=minimyths_community -p 5432:5432 postgres:17-alpine
+
+# 2. Install, build, migrate & seed
+pnpm install
+pnpm build
+pnpm db:migrate && pnpm db:seed
+
+# 3. Start API, Community app, and LiveOps portal
+pnpm dev:api
+pnpm dev:community   # http://127.0.0.1:5173
+pnpm dev:liveops     # http://127.0.0.1:5174
+```
+
+## Verification & Quality Checks
+```bash
+pnpm typecheck
+pnpm test:unit
+pnpm test:integration
+pnpm test:e2e
+./infrastructure/scripts/backup-restore-verify.sh
+```
+
+See `docs/COMPATIBILITY_GATES.md`, `docs/ARCHITECTURE.md`, `docs/UNITY_INTEGRATION.md`, and `docs/LIVEOPS_OPERATIONS.md`.

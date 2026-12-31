@@ -5,63 +5,88 @@
   --mm-font-display: 'Lilita One', 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif;
   --mm-font-body: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  /* Core Mini Myths Toy-UI Palette */
-  --mm-bg-outer: #09182d;
-  --mm-bg-shell: #143b6f;
-  --mm-bg-header: #0d284d;
-  --mm-bg-footer: #0b2140;
+  /* Mini Myths Official UITheme & Sky Backdrop Palette */
+  --mm-bg-outer: #0a254d;
+  --mm-bg-sky-top: #126cc4;
+  --mm-bg-sky-mid: #1c96e4;
+  --mm-bg-sky-bot: #2ac6fa;
+  --mm-bg-shell: linear-gradient(180deg, var(--mm-bg-sky-top) 0%, var(--mm-bg-sky-mid) 52%, var(--mm-bg-sky-bot) 100%);
+  --mm-bg-header: #164486;
+  --mm-bg-header-top: #1e59ab;
+  --mm-bg-footer: #0e2e5c;
 
-  --mm-panel-bg: linear-gradient(180deg, #2561a6 0%, #1d4e89 100%);
-  --mm-panel-solid: #205492;
-  --mm-panel-elevated: linear-gradient(180deg, #2d6eb8 0%, #235897 100%);
-  --mm-panel-inset: #102e55;
-  --mm-panel-inset-deep: #0b2342;
-  --mm-panel-edge: #5b96db;
-  --mm-panel-gloss: rgba(210, 234, 255, 0.24);
-  --mm-panel-shadow: #0a203e;
+  /* Cream Primary Surface (UITheme.ModalCream + ModalInk) */
+  --mm-cream-top: #fbf7eb;
+  --mm-cream-face: #f3efdf;
+  --mm-cream-bot: #eae1c8;
+  --mm-cream-edge: #ffffff;
+  --mm-cream-lip: #bfb395;
+  --mm-cream-well: #e3d8bc;
+  --mm-cream-well-edge: #cbbda0;
+  --mm-cream-ink: #1e334e;
+  --mm-cream-muted: #4b6582;
 
-  /* Action Colors */
-  --mm-gold-top: #ffe770;
-  --mm-gold-mid: #ffca2b;
-  --mm-gold-bot: #eba00e;
-  --mm-gold-edge: #fff3b0;
-  --mm-gold-lip: #9d5b05;
-  --mm-gold-ink: #472b02;
+  /* Deep Royal Contrast Surface (Hero frames, Featured spotlight, Countdown pills) */
+  --mm-panel-bg: linear-gradient(180deg, #1f5aa0 0%, #154079 100%);
+  --mm-panel-solid: #1a4d8e;
+  --mm-panel-elevated: linear-gradient(180deg, #2768b4 0%, #1a4d8d 100%);
+  --mm-panel-inset: #103260;
+  --mm-panel-inset-deep: #0b2447;
+  --mm-panel-edge: #68b0f6;
+  --mm-panel-rim: #88c7ff;
+  --mm-panel-shadow: #0b2345;
 
-  --mm-blue-top: #4484cb;
-  --mm-blue-bot: #2c64a4;
-  --mm-blue-edge: #77b2f0;
-  --mm-blue-lip: #12335f;
+  /* Moulded Toy Action Colors (UITheme Yellow / Steel / Crimson / Green / Purple) */
+  --mm-gold-top: #ffeb66;
+  --mm-gold-mid: #ffd01e;
+  --mm-gold-bot: #f59c08;
+  --mm-gold-rim: #fff7b8;
+  --mm-gold-edge: #9b5802;
+  --mm-gold-lip: #b56002;
+  --mm-gold-ink: #4e2700;
 
-  --mm-red-top: #ef5d65;
-  --mm-red-bot: #cb3a42;
-  --mm-red-edge: #ff9fa4;
-  --mm-red-lip: #7e1c23;
+  --mm-blue-top: #4ba5f2;
+  --mm-blue-mid: #3288db;
+  --mm-blue-bot: #226bba;
+  --mm-blue-rim: #9ed7ff;
+  --mm-blue-edge: #153c6e;
+  --mm-blue-lip: #164882;
 
-  --mm-green-top: #4ec464;
-  --mm-green-bot: #319446;
-  --mm-green-edge: #8fe89f;
-  --mm-green-lip: #185525;
+  --mm-red-top: #ff6961;
+  --mm-red-mid: #ed433c;
+  --mm-red-bot: #d42721;
+  --mm-red-rim: #ffb5b0;
+  --mm-red-edge: #781512;
+  --mm-red-lip: #961a16;
 
-  --mm-purple-top: #7b5fd0;
-  --mm-purple-bot: #553b9e;
-  --mm-purple-edge: #b39cf7;
-  --mm-purple-lip: #2e1d63;
+  --mm-green-top: #5de36d;
+  --mm-green-mid: #34bd4b;
+  --mm-green-bot: #1f9b36;
+  --mm-green-rim: #b2ffba;
+  --mm-green-edge: #10551d;
+  --mm-green-lip: #136922;
 
-  /* Text */
+  --mm-purple-top: #9368f9;
+  --mm-purple-mid: #7344e2;
+  --mm-purple-bot: #582ec2;
+  --mm-purple-rim: #ceb7ff;
+  --mm-purple-edge: #35167a;
+  --mm-purple-lip: #3e1991;
+
+  /* Text Hierarchy */
   --mm-text-primary: #ffffff;
-  --mm-text-secondary: #c6ddf7;
-  --mm-text-muted: #8fb2db;
-  --mm-text-gold: #ffd447;
-  --mm-text-green: #79e88a;
-  --mm-text-red: #ff8a8f;
-  --mm-text-stroke: #0c2240;
+  --mm-text-secondary: #d7ebff;
+  --mm-text-muted: #a4ccf5;
+  --mm-text-gold: #ffd83b;
+  --mm-text-green: #229639;
+  --mm-text-red: #d9312b;
+  --mm-text-stroke: #0e2647;
 
-  /* Radii & Depth */
-  --mm-radius-xs: 8px;
-  --mm-radius-sm: 11px;
-  --mm-radius-md: 15px;
-  --mm-radius-lg: 20px;
+  /* Radii & Moulded Depth */
+  --mm-radius-xs: 9px;
+  --mm-radius-sm: 12px;
+  --mm-radius-md: 17px;
+  --mm-radius-lg: 22px;
   --mm-radius-pill: 999px;
 
   --mm-depth-sm: 3px;
@@ -71,11 +96,11 @@
   /* Motion */
   --mm-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --mm-ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
-  --mm-dur-press: 90ms;
+  --mm-dur-press: 85ms;
   --mm-dur-tab: 180ms;
   --mm-dur-modal: 220ms;
 
-  /* Safe area (overridden dynamically by Unity bridge when needed) */
+  /* Safe area (overridden dynamically by Unity bridge) */
   --mm-safe-top: env(safe-area-inset-top, 0px);
   --mm-safe-right: env(safe-area-inset-right, 0px);
   --mm-safe-bottom: env(safe-area-inset-bottom, 0px);

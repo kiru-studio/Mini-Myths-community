@@ -2,84 +2,189 @@ import type { WebToUnityPayloadMap } from '@minimyths/contracts';
 import { unityBridge } from '@minimyths/unity-bridge';
 import type { z } from 'zod';
 
-type SoundKey = z.infer<typeof WebToUnityPayloadMap.playUiSound>['soundKey'];
+type BridgeSoundKey = z.infer<typeof WebToUnityPayloadMap.playUiSound>['soundKey'];
+export type SoundKey = BridgeSoundKey | 'chest_tap' | 'chest_open' | 'chest_burst';
+
+const BRIDGE_FALLBACK_MAP: Record<SoundKey, BridgeSoundKey> = {
+  button_press: 'button_press',
+  tab_switch: 'tab_switch',
+  modal_open: 'modal_open',
+  modal_close: 'modal_close',
+  vote_select: 'vote_select',
+  vote_submit: 'vote_submit',
+  reward_claim: 'reward_claim',
+  error_buzz: 'error_buzz',
+  success_chime: 'success_chime',
+  chest_tap: 'button_press',
+  chest_open: 'reward_claim',
+  chest_burst: 'reward_claim',
+};
+
+const SOUND_VOLUME: Partial<Record<SoundKey, number>> = {
+  button_press: 0.42,
+  tab_switch: 0.48,
+  modal_open: 0.45,
+  modal_close: 0.42,
+  vote_select: 0.5,
+  vote_submit: 0.62,
+  chest_tap: 0.65,
+  chest_open: 0.72,
+  chest_burst: 0.78,
+  reward_claim: 0.68,
+  success_chime: 0.65,
+  error_buzz: 0.45,
+};
 
 class SoundSystem {
   private sfxEnabled = true;
   private ctx: AudioContext | null = null;
+  private buffers = new Map<SoundKey, AudioBuffer>();
+  private loading = new Map<SoundKey, Promise<AudioBuffer | null>>();
 
   public setEnabled(enabled: boolean): void {
     this.sfxEnabled = enabled;
+  }
+
+  public isEnabled(): boolean {
+    return this.sfxEnabled;
+  }
+
+  public preload(keys: SoundKey[] = ['button_press', 'tab_switch', 'vote_select', 'vote_submit', 'reward_claim']): void {
+    if (typeof window === 'undefined' || unityBridge.detectTransport() !== 'standalone_web') return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    for (const key of keys) {
+      void this.loadBuffer(ctx, key);
+    }
+  }
+
+  private ensureContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!this.ctx) {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume().catch(() => undefined);
+    }
+    return this.ctx;
+  }
+
+  private async loadBuffer(ctx: AudioContext, key: SoundKey): Promise<AudioBuffer | null> {
+    const cached = this.buffers.get(key);
+    if (cached) return cached;
+    const existing = this.loading.get(key);
+    if (existing) return existing;
+
+    const promise = (async () => {
+      try {
+        if (typeof fetch !== 'function') return null;
+        const resp = await fetch(`/sfx/${key}.mp3`);
+        if (!resp.ok) return null;
+        const arr = await resp.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arr);
+        this.buffers.set(key, decoded);
+        return decoded;
+      } catch {
+        return null;
+      } finally {
+        this.loading.delete(key);
+      }
+    })();
+    this.loading.set(key, promise);
+    return promise;
+  }
+
+  private playSynthFallback(ctx: AudioContext, soundKey: SoundKey): void {
+    const now = ctx.currentTime;
+    const playTone = (
+      freq: number,
+      endFreq: number,
+      dur: number,
+      type: OscillatorType,
+      gainAmt: number,
+      delay = 0
+    ) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + delay);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + delay + dur);
+      gain.gain.setValueAtTime(gainAmt, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + dur);
+    };
+
+    switch (soundKey) {
+      case 'button_press':
+      case 'chest_tap':
+        playTone(420, 260, 0.055, 'triangle', 0.06);
+        break;
+      case 'tab_switch':
+        playTone(520, 680, 0.07, 'sine', 0.06);
+        break;
+      case 'modal_open':
+        playTone(380, 640, 0.1, 'triangle', 0.06);
+        break;
+      case 'modal_close':
+        playTone(520, 310, 0.08, 'triangle', 0.05);
+        break;
+      case 'vote_select':
+        playTone(620, 780, 0.065, 'sine', 0.06);
+        break;
+      case 'vote_submit':
+      case 'success_chime':
+        playTone(523.25, 523.25, 0.09, 'triangle', 0.07, 0);
+        playTone(659.25, 659.25, 0.09, 'triangle', 0.07, 0.07);
+        playTone(783.99, 783.99, 0.14, 'triangle', 0.08, 0.14);
+        break;
+      case 'chest_open':
+      case 'chest_burst':
+      case 'reward_claim':
+        playTone(587.33, 587.33, 0.09, 'triangle', 0.08, 0);
+        playTone(739.99, 739.99, 0.09, 'triangle', 0.08, 0.07);
+        playTone(880, 880, 0.12, 'triangle', 0.09, 0.14);
+        playTone(1174.66, 1174.66, 0.22, 'sine', 0.09, 0.22);
+        break;
+      case 'error_buzz':
+        playTone(190, 140, 0.14, 'sawtooth', 0.045);
+        break;
+    }
   }
 
   public play(soundKey: SoundKey): void {
     if (!this.sfxEnabled) return;
 
     if (unityBridge.detectTransport() !== 'standalone_web') {
-      unityBridge.send('playUiSound', { soundKey });
+      unityBridge.send('playUiSound', { soundKey: BRIDGE_FALLBACK_MAP[soundKey] });
       return;
     }
 
-    if (typeof window === 'undefined') return;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-
     try {
-      if (!this.ctx) {
-        this.ctx = new AudioCtx();
-      }
-      if (this.ctx.state === 'suspended') {
-        void this.ctx.resume();
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+
+      const cached = this.buffers.get(soundKey);
+      if (cached) {
+        const src = ctx.createBufferSource();
+        src.buffer = cached;
+        const gain = ctx.createGain();
+        gain.gain.value = SOUND_VOLUME[soundKey] ?? 0.55;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(0);
+        return;
       }
 
-      const now = this.ctx.currentTime;
-      const playTone = (freq: number, endFreq: number, dur: number, type: OscillatorType, gainAmt: number, delay = 0) => {
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now + delay);
-        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + delay + dur);
-        gain.gain.setValueAtTime(gainAmt, now + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now + delay);
-        osc.stop(now + delay + dur);
-      };
-
-      switch (soundKey) {
-        case 'button_press':
-          playTone(420, 260, 0.055, 'triangle', 0.06);
-          break;
-        case 'tab_switch':
-          playTone(520, 680, 0.07, 'sine', 0.06);
-          break;
-        case 'modal_open':
-          playTone(380, 640, 0.1, 'triangle', 0.06);
-          break;
-        case 'modal_close':
-          playTone(520, 310, 0.08, 'triangle', 0.05);
-          break;
-        case 'vote_select':
-          playTone(620, 780, 0.065, 'sine', 0.06);
-          break;
-        case 'vote_submit':
-        case 'success_chime':
-          playTone(523.25, 523.25, 0.09, 'triangle', 0.07, 0);
-          playTone(659.25, 659.25, 0.09, 'triangle', 0.07, 0.07);
-          playTone(783.99, 783.99, 0.14, 'triangle', 0.08, 0.14);
-          break;
-        case 'reward_claim':
-          playTone(587.33, 587.33, 0.09, 'triangle', 0.08, 0);
-          playTone(739.99, 739.99, 0.09, 'triangle', 0.08, 0.07);
-          playTone(880, 880, 0.12, 'triangle', 0.09, 0.14);
-          playTone(1174.66, 1174.66, 0.22, 'sine', 0.09, 0.22);
-          break;
-        case 'error_buzz':
-          playTone(190, 140, 0.14, 'sawtooth', 0.045);
-          break;
-      }
+      // Play synthetic micro-sound immediately on first tap while buffering real clip for subsequent taps
+      this.playSynthFallback(ctx, soundKey);
+      void this.loadBuffer(ctx, soundKey);
     } catch {
       // Audio playback blocked prior to gesture or unsupported
     }

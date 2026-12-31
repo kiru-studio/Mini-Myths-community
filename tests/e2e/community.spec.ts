@@ -191,7 +191,7 @@ test.describe('Mini Myths Community Full-Stack E2E & Visual Verification', () =>
 
     await page.getByTestId('pick-nerf-slot').click();
     await page.getByTestId('roster-tab-champions').click();
-    await page.getByTestId('roster-char-loki').click();
+    await page.getByTestId('roster-char-athena').click();
     await page.getByTestId('confirm-character-pick').click();
 
     await page.getByTestId('submit-daily-vote').click();

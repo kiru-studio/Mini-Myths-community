@@ -119,7 +119,8 @@
     "becomeTitle": "படைப்பாளராகுங்கள்",
     "becomeSubtitle": "உருவாக்கு, பகிர் மற்றும் சிறப்பிக்கப்படு!",
     "join": "சேரவும்",
-    "versionPrefix": "v{{version}}"
+    "versionPrefix": "v{{version}}",
+    "previewBadge": "மாதிரித் தொகுப்பு"
   },
   "events": {
     "globalProgress": "உலகளாவிய முன்னேற்றம்",
@@ -138,6 +139,9 @@
     "bonusBanner": "கூடுதல் இலக்கு · {{target}}",
     "gracePeriodBanner": "பருவம் முடிந்தது · பெற {{time}} மீதம்",
     "rewardClaimedTitle": "வெகுமதி பெறப்பட்டது!",
+    "tapToOpen": "திறக்க தட்டவும்!",
+    "tapAgain": "மீண்டும் தட்டவும்!",
+    "oneMore": "இன்னும் ஒரு முறை!",
     "calendarHeading": "நிகழ்வு கால அட்டவணை",
     "goToEvent": "நிகழ்விற்குச் செல்",
     "weekLabel": "வாரம் {{num}}",

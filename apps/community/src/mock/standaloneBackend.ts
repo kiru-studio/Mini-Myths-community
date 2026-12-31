@@ -22,10 +22,13 @@ import type {
   WeeklyCalendarResponse,
 } from '@minimyths/contracts';
 
-const STORAGE_KEY = 'mm_standalone_mock_state_v1';
+const STORAGE_KEY = 'mm_standalone_mock_state_v2';
+
+export type MockScenario = 'active' | 'ready_box' | 'ineligible' | 'grace_period' | 'offline_error';
 
 interface MockPersistedState {
   locale: SupportedLocale;
+  scenario: MockScenario;
   readAnnouncements: string[];
   dailyVote: { buffCharacterId: string; nerfCharacterId: string } | null;
   pollVoteOptionId: string | null;
@@ -36,6 +39,7 @@ interface MockPersistedState {
 function defaultState(): MockPersistedState {
   return {
     locale: 'en',
+    scenario: 'active',
     readAnnouncements: [],
     dailyVote: null,
     pollVoteOptionId: null,
@@ -70,19 +74,61 @@ export function resetStandaloneMockState(): void {
   }
 }
 
+export function getStandaloneMockScenario(): MockScenario {
+  return loadState().scenario;
+}
+
+export function setStandaloneMockScenario(scenario: MockScenario): void {
+  const next = loadState();
+  next.scenario = scenario;
+  if (scenario === 'ready_box' || scenario === 'grace_period') {
+    next.claimedMilestones = ['s1_gold_500'];
+  } else {
+    next.claimedMilestones = [];
+  }
+  saveState(next);
+}
+
+export function simulateStandaloneDailyReset(): void {
+  const next = loadState();
+  next.dailyVote = null;
+  saveState(next);
+}
+
+// Authentic 30-character active roster matching Mini-Verse Data/RosterDatabase.asset (6 Champions + 24 Myths)
 const ROSTER: Character[] = [
-  { id: 'hercules', slug: 'hercules', name: 'Hercules', role: 'Myth', mythology: 'Greek', portraitUrl: '/assets/char_hercules.png', portraitWebpUrl: '/assets/char_hercules.webp', portraitAvifUrl: '/assets/char_hercules.avif', accentColor: '#f2aa24', tagline: 'Unstoppable Lion Champion' },
-  { id: 'agni', slug: 'agni', name: 'Agni', role: 'Myth', mythology: 'Hindu', portraitUrl: '/assets/char_agni.png', portraitWebpUrl: '/assets/char_agni.webp', portraitAvifUrl: '/assets/char_agni.avif', accentColor: '#e85527', tagline: 'Lord of Sacred Flame' },
-  { id: 'skadi', slug: 'skadi', name: 'Skadi', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_skadi.png', portraitWebpUrl: '/assets/char_skadi.webp', portraitAvifUrl: '/assets/char_skadi.avif', accentColor: '#45b6f7', tagline: 'Huntress of Winter Peaks' },
-  { id: 'surtr', slug: 'surtr', name: 'Surtr', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_surtr.png', portraitWebpUrl: '/assets/char_surtr.webp', portraitAvifUrl: '/assets/char_surtr.avif', accentColor: '#d94c1a', tagline: 'Sovereign of Muspelheim' },
-  { id: 'ra', slug: 'ra', name: 'Ra', role: 'Myth', mythology: 'Egyptian', portraitUrl: '/assets/char_ra.png', portraitWebpUrl: '/assets/char_ra.webp', portraitAvifUrl: '/assets/char_ra.avif', accentColor: '#f5b82e', tagline: 'Keeper of the Solar Disc' },
-  { id: 'murugan', slug: 'murugan', name: 'Murugan', role: 'Myth', mythology: 'Hindu', portraitUrl: '/assets/char_murugan.png', portraitWebpUrl: '/assets/char_murugan.webp', portraitAvifUrl: '/assets/char_murugan.avif', accentColor: '#24b47e', tagline: 'Wielder of the Golden Vel' },
-  { id: 'hel', slug: 'hel', name: 'Hel', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_hel.png', portraitWebpUrl: '/assets/char_hel.webp', portraitAvifUrl: '/assets/char_hel.avif', accentColor: '#865cd6', tagline: 'Mistress of Twin Realms' },
-  { id: 'artemis', slug: 'artemis', name: 'Artemis', role: 'Myth', mythology: 'Greek', portraitUrl: '/assets/char_artemis.png', portraitWebpUrl: '/assets/char_artemis.webp', portraitAvifUrl: '/assets/char_artemis.avif', accentColor: '#2ea371', tagline: 'Silver Arrow of the Moon' },
-  { id: 'loki', slug: 'loki', name: 'Loki', role: 'Champion', mythology: 'Norse', portraitUrl: '/assets/char_loki.png', portraitWebpUrl: '/assets/char_loki.webp', portraitAvifUrl: '/assets/char_loki.avif', accentColor: '#37b864', tagline: 'Master of Shadow Trickery' },
-  { id: 'zeus', slug: 'zeus', name: 'Zeus', role: 'Champion', mythology: 'Greek', portraitUrl: '/assets/char_zeus.png', portraitWebpUrl: '/assets/char_zeus.webp', portraitAvifUrl: '/assets/char_zeus.avif', accentColor: '#4eb8ff', tagline: 'Thunder Sovereign of Olympus' },
-  { id: 'athena', slug: 'athena', name: 'Athena', role: 'Champion', mythology: 'Greek', portraitUrl: '/assets/char_athena.png', portraitWebpUrl: '/assets/char_athena.webp', portraitAvifUrl: '/assets/char_athena.avif', accentColor: '#4287f5', tagline: 'Tactician of the Aegis' },
-  { id: 'thor', slug: 'thor', name: 'Thor', role: 'Champion', mythology: 'Norse', portraitUrl: '/assets/char_thor.png', portraitWebpUrl: '/assets/char_thor.webp', portraitAvifUrl: '/assets/char_thor.avif', accentColor: '#e0632b', tagline: 'Stormbreaker of Asgard' },
+  // Champions (tier 0)
+  { id: 'athena', slug: 'athena', name: 'Athena', role: 'Champion', mythology: 'Greek', portraitUrl: '/assets/char_athena.png', portraitWebpUrl: '/assets/char_athena.webp', portraitAvifUrl: '/assets/char_athena.avif', accentColor: '#4287f5', tagline: 'Goddess of wisdom. Guards the line behind her owl shield.' },
+  { id: 'ares', slug: 'ares', name: 'Ares', role: 'Champion', mythology: 'Greek', portraitUrl: '/assets/char_ares.png', portraitWebpUrl: '/assets/char_ares.webp', portraitAvifUrl: '/assets/char_ares.avif', accentColor: '#d93829', tagline: 'God of war. Charges in with his broad sword.' },
+  { id: 'artemis', slug: 'artemis', name: 'Artemis', role: 'Champion', mythology: 'Greek', portraitUrl: '/assets/char_artemis.png', portraitWebpUrl: '/assets/char_artemis.webp', portraitAvifUrl: '/assets/char_artemis.avif', accentColor: '#2ea371', tagline: 'Huntress of the moon. Picks off enemies from the back line.' },
+  { id: 'empusa', slug: 'empusa', name: 'Empusa', role: 'Champion', mythology: 'Greek', portraitUrl: '/assets/char_empusa.png', portraitWebpUrl: '/assets/char_empusa.webp', portraitAvifUrl: '/assets/char_empusa.avif', accentColor: '#9b3a72', tagline: 'Night spirit with one leg of bronze. Tears into her prey.' },
+  { id: 'murugan', slug: 'murugan', name: 'Murugan', role: 'Champion', mythology: 'Hindu', portraitUrl: '/assets/char_murugan.png', portraitWebpUrl: '/assets/char_murugan.webp', portraitAvifUrl: '/assets/char_murugan.avif', accentColor: '#24b47e', tagline: 'Commander of the gods. Hurls his holy spear, the Vel.' },
+  { id: 'yama', slug: 'yama', name: 'Yama', role: 'Champion', mythology: 'Hindu', portraitUrl: '/assets/char_yama.png', portraitWebpUrl: '/assets/char_yama.webp', portraitAvifUrl: '/assets/char_yama.avif', accentColor: '#56418c', tagline: 'Lord of the dead. His mace ends every argument.' },
+  // Myths (tier 1)
+  { id: 'hercules', slug: 'hercules', name: 'Hercules', role: 'Myth', mythology: 'Roman', portraitUrl: '/assets/char_hercules.png', portraitWebpUrl: '/assets/char_hercules.webp', portraitAvifUrl: '/assets/char_hercules.avif', accentColor: '#f2aa24', tagline: 'The strongest of all heroes. Needs no weapon but his fists.' },
+  { id: 'agni', slug: 'agni', name: 'Agni', role: 'Myth', mythology: 'Hindu', portraitUrl: '/assets/char_agni.png', portraitWebpUrl: '/assets/char_agni.webp', portraitAvifUrl: '/assets/char_agni.avif', accentColor: '#e85527', tagline: 'God of fire. Throws the sacred flame into the crowd.' },
+  { id: 'skadi', slug: 'skadi', name: 'Skadi', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_skadi.png', portraitWebpUrl: '/assets/char_skadi.webp', portraitAvifUrl: '/assets/char_skadi.avif', accentColor: '#45b6f7', tagline: 'Goddess of winter and the hunt. Shoots from afar.' },
+  { id: 'surtr', slug: 'surtr', name: 'Surtr', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_surtr.png', portraitWebpUrl: '/assets/char_surtr.webp', portraitAvifUrl: '/assets/char_surtr.avif', accentColor: '#d94c1a', tagline: 'Fire giant of Muspelheim. Devastating molten strikes.' },
+  { id: 'ra', slug: 'ra', name: 'Ra', role: 'Myth', mythology: 'Egyptian', portraitUrl: '/assets/char_ra.png', portraitWebpUrl: '/assets/char_ra.webp', portraitAvifUrl: '/assets/char_ra.avif', accentColor: '#f5b82e', tagline: 'The sun itself. Builds relentless radiant heat.' },
+  { id: 'loki', slug: 'loki', name: 'Loki', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_loki.png', portraitWebpUrl: '/assets/char_loki.webp', portraitAvifUrl: '/assets/char_loki.avif', accentColor: '#37b864', tagline: 'The trickster god. Strikes fast with two daggers.' },
+  { id: 'hel', slug: 'hel', name: 'Hel', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_hel.png', portraitWebpUrl: '/assets/char_hel.webp', portraitAvifUrl: '/assets/char_hel.avif', accentColor: '#865cd6', tagline: 'Queen of the Norse underworld. Commands risen allies.' },
+  { id: 'thor', slug: 'thor', name: 'Thor', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_thor.png', portraitWebpUrl: '/assets/char_thor.webp', portraitAvifUrl: '/assets/char_thor.avif', accentColor: '#e0632b', tagline: 'God of thunder. Calls lightning down with his hammer.' },
+  { id: 'odin', slug: 'odin', name: 'Odin', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_odin.png', portraitWebpUrl: '/assets/char_odin.webp', portraitAvifUrl: '/assets/char_odin.avif', accentColor: '#2d61b8', tagline: 'The one-eyed Allfather. Throws his spear from range.' },
+  { id: 'achilles', slug: 'achilles', name: 'Achilles', role: 'Myth', mythology: 'Greek', portraitUrl: '/assets/char_achilles.png', portraitWebpUrl: '/assets/char_achilles.webp', portraitAvifUrl: '/assets/char_achilles.avif', accentColor: '#e0a31e', tagline: 'Hero of the Trojan War. Strikes hard with his golden blade.' },
+  { id: 'atalanta', slug: 'atalanta', name: 'Atalanta', role: 'Myth', mythology: 'Greek', portraitUrl: '/assets/char_atalanta.png', portraitWebpUrl: '/assets/char_atalanta.webp', portraitAvifUrl: '/assets/char_atalanta.avif', accentColor: '#3fa857', tagline: 'The swift huntress. Reliable ranged precision.' },
+  { id: 'heimdall', slug: 'heimdall', name: 'Heimdall', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_heimdall.png', portraitWebpUrl: '/assets/char_heimdall.webp', portraitAvifUrl: '/assets/char_heimdall.avif', accentColor: '#d9b02e', tagline: 'Watchman of the gods. Holds the front line.' },
+  { id: 'hades', slug: 'hades', name: 'Hades', role: 'Myth', mythology: 'Greek', portraitUrl: '/assets/char_hades.png', portraitWebpUrl: '/assets/char_hades.webp', portraitAvifUrl: '/assets/char_hades.avif', accentColor: '#52427a', tagline: 'Ruler of the underworld. Surprises from beneath the arena.' },
+  { id: 'valkyrie', slug: 'valkyrie', name: 'Valkyrie', role: 'Myth', mythology: 'Norse', portraitUrl: '/assets/char_valkyrie.png', portraitWebpUrl: '/assets/char_valkyrie.webp', portraitAvifUrl: '/assets/char_valkyrie.avif', accentColor: '#4f95e8', tagline: 'Chooser of the fallen. Sweeps the line with her great axe.' },
+  { id: 'asclepius', slug: 'asclepius', name: 'Asclepius', role: 'Myth', mythology: 'Greek', portraitUrl: '/assets/char_asclepius.png', portraitWebpUrl: '/assets/char_asclepius.webp', portraitAvifUrl: '/assets/char_asclepius.avif', accentColor: '#28b087', tagline: 'God of medicine. Keeps allies standing from behind.' },
+  { id: 'cupid', slug: 'cupid', name: 'Cupid', role: 'Myth', mythology: 'Roman', portraitUrl: '/assets/char_cupid.png', portraitWebpUrl: '/assets/char_cupid.webp', portraitAvifUrl: '/assets/char_cupid.avif', accentColor: '#e35478', tagline: 'The little god of love. Fires rapid heart arrows.' },
+  { id: 'cyclops', slug: 'cyclops', name: 'Cyclops', role: 'Myth', mythology: 'Greek', portraitUrl: '/assets/char_cyclops.png', portraitWebpUrl: '/assets/char_cyclops.webp', portraitAvifUrl: '/assets/char_cyclops.avif', accentColor: '#7c8b99', tagline: 'One-eyed giant. Tough frontline boulder thrower.' },
+  { id: 'talos', slug: 'talos', name: 'Talos', role: 'Myth', mythology: 'Greek', portraitUrl: '/assets/char_talos.png', portraitWebpUrl: '/assets/char_talos.webp', portraitAvifUrl: '/assets/char_talos.avif', accentColor: '#c47c2b', tagline: 'Bronze giant built to guard Crete. Crushing greatsword swings.' },
+  { id: 'karuppan', slug: 'karuppan', name: 'Karuppan', role: 'Myth', mythology: 'Hindu', portraitUrl: '/assets/char_karuppan.png', portraitWebpUrl: '/assets/char_karuppan.webp', portraitAvifUrl: '/assets/char_karuppan.avif', accentColor: '#b8532a', tagline: 'Guardian of the village. Charges forth on his white steed.' },
+  { id: 'arjuna', slug: 'arjuna', name: 'Arjuna', role: 'Myth', mythology: 'Hindu', portraitUrl: '/assets/char_arjuna.png', portraitWebpUrl: '/assets/char_arjuna.webp', portraitAvifUrl: '/assets/char_arjuna.avif', accentColor: '#2b95cc', tagline: 'The archer who never misses. Fires arrows of divine light.' },
+  { id: 'sekhmet', slug: 'sekhmet', name: 'Sekhmet', role: 'Myth', mythology: 'Egyptian', portraitUrl: '/assets/char_sekhmet.png', portraitWebpUrl: '/assets/char_sekhmet.webp', portraitAvifUrl: '/assets/char_sekhmet.avif', accentColor: '#de8b22', tagline: 'Lioness of war and healing. Commands the front line.' },
+  { id: 'lancelot', slug: 'lancelot', name: 'Lancelot', role: 'Myth', mythology: 'Arthurian', portraitUrl: '/assets/char_lancelot.png', portraitWebpUrl: '/assets/char_lancelot.webp', portraitAvifUrl: '/assets/char_lancelot.avif', accentColor: '#3d79d1', tagline: 'First knight of the Round Table. Unstoppable lance charge.' },
+  { id: 'gilgamesh', slug: 'gilgamesh', name: 'Gilgamesh', role: 'Myth', mythology: 'Mesopotamian', portraitUrl: '/assets/char_gilgamesh.png', portraitWebpUrl: '/assets/char_gilgamesh.webp', portraitAvifUrl: '/assets/char_gilgamesh.avif', accentColor: '#c98820', tagline: 'Giant king of Uruk. Shakes the arena on landing.' },
+  { id: 'shango', slug: 'shango', name: 'Shango', role: 'Myth', mythology: 'Yoruba', portraitUrl: '/assets/char_shango.png', portraitWebpUrl: '/assets/char_shango.webp', portraitAvifUrl: '/assets/char_shango.avif', accentColor: '#d64324', tagline: 'King of thunder and fire. Returning double axe.' },
 ];
 
 const ANNOUNCEMENT_SEED = [
@@ -179,9 +225,9 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444401',
     title: 'The Ultimate Mini Myths Guide',
-    creatorName: 'Mythic Forge',
+    creatorName: 'Mythic Forge (Sample)',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/videos',
     thumbnailUrl: '/assets/creator_featured_guide.png',
     thumbnailWebpUrl: '/assets/creator_featured_guide.webp',
     durationSeconds: 860,
@@ -195,9 +241,9 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444402',
     title: 'Best Beginner Decks',
-    creatorName: 'AstraPlays',
+    creatorName: 'AstraPlays (Sample)',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/videos',
     thumbnailUrl: '/assets/creator_beginner_decks.png',
     thumbnailWebpUrl: '/assets/creator_beginner_decks.webp',
     durationSeconds: 760,
@@ -211,9 +257,9 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444403',
     title: 'Road to the Top League',
-    creatorName: 'Kaveri Arena',
+    creatorName: 'Kaveri Arena (Sample)',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/streams',
     thumbnailUrl: '/assets/creator_top_league.png',
     thumbnailWebpUrl: '/assets/creator_top_league.webp',
     durationSeconds: 585,
@@ -227,9 +273,9 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444404',
     title: 'Insane Comebacks',
-    creatorName: 'Surya Tactix',
+    creatorName: 'Surya Tactix (Sample)',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/shorts',
     thumbnailUrl: '/assets/creator_comebacks.png',
     thumbnailWebpUrl: '/assets/creator_comebacks.webp',
     durationSeconds: 310,
@@ -243,9 +289,9 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444405',
     title: 'Master Your Champions',
-    creatorName: 'Valhalla Vault',
+    creatorName: 'Valhalla Vault (Sample)',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/playlists',
     thumbnailUrl: '/assets/creator_champions.png',
     thumbnailWebpUrl: '/assets/creator_champions.webp',
     durationSeconds: 500,
@@ -259,9 +305,9 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444406',
     title: 'Estrategias de Panteón',
-    creatorName: 'MitoLatino',
+    creatorName: 'MitoLatino (Sample)',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
-    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/videos',
     thumbnailUrl: '/assets/creator_beginner_decks.png',
     thumbnailWebpUrl: '/assets/creator_beginner_decks.webp',
     durationSeconds: 615,
@@ -274,6 +320,112 @@ const CREATORS_SEED: CreatorVideo[] = [
   },
 ];
 
+function buildEventView(state: MockPersistedState): {
+  event: NonNullable<SeasonalEventResponse['event']>;
+  contribution: PlayerContributionResponse;
+} {
+  const now = Date.now();
+  const isGrace = state.scenario === 'grace_period';
+  const isReadyBox = state.scenario === 'ready_box';
+  const isIneligible = state.scenario === 'ineligible';
+
+  const globalProgress = isReadyBox ? 52400 : isGrace ? 51800 : 38420;
+  const contributionCount = isIneligible ? 2 : 24;
+  const minimumRequired = 5;
+  const isEligible = contributionCount >= minimumRequired;
+
+  const statusFor = (
+    id: string,
+    targetCount: number
+  ): NonNullable<SeasonalEventResponse['event']>['milestones'][number]['status'] => {
+    if (state.claimedMilestones.includes(id)) return 'claimed';
+    if (isGrace && id === 's1_moondust_100') return 'expired';
+    if (globalProgress < targetCount) return 'locked_progress';
+    if (!isEligible) return 'locked_ineligible';
+    return 'claimable';
+  };
+
+  const event: NonNullable<SeasonalEventResponse['event']> = {
+    id: '55555555-5555-4555-8555-555555555501',
+    seasonCode: 'S1',
+    seasonName: 'Season 1',
+    title: 'UNITED PANTHEONS',
+    description: 'Complete 50,000 duels together!',
+    objectiveLabel: 'Verified Duels',
+    bannerUrl: '/assets/banner_united_pantheons.png',
+    startsAt: new Date(now - (isGrace ? 29 : 7) * 86_400_000).toISOString(),
+    endsAt: new Date(now + (isGrace ? -1 : 21) * 86_400_000).toISOString(),
+    claimGraceEndsAt: new Date(now + (isGrace ? 3 : 25) * 86_400_000).toISOString(),
+    serverNow: new Date(now).toISOString(),
+    status: isGrace ? 'grace_period' : 'active',
+    globalProgress,
+    targetCount: 50000,
+    minimumContribution: minimumRequired,
+    hasBonusMilestones: true,
+    milestones: [
+      {
+        id: 's1_gold_500',
+        title: '500 Gold',
+        rewardType: 'gold',
+        rewardAmount: 500,
+        iconUrl: '/assets/reward_gold.png',
+        targetCount: 15000,
+        isBonus: false,
+        status: statusFor('s1_gold_500', 15000),
+        claimedAt: state.claimedMilestones.includes('s1_gold_500') ? new Date(now).toISOString() : null,
+        receiptId: state.claimedMilestones.includes('s1_gold_500') ? 'RCP-MOCK-GOLD' : null,
+      },
+      {
+        id: 's1_moondust_100',
+        title: '100 Moondust',
+        rewardType: 'moondust',
+        rewardAmount: 100,
+        iconUrl: '/assets/reward_moondust.png',
+        targetCount: 30000,
+        isBonus: false,
+        status: statusFor('s1_moondust_100', 30000),
+        claimedAt: state.claimedMilestones.includes('s1_moondust_100') ? new Date(now).toISOString() : null,
+        receiptId: state.claimedMilestones.includes('s1_moondust_100') ? 'RCP-MOCK-DUST' : null,
+      },
+      {
+        id: 's1_myth_box',
+        title: 'Olympus Myth Box',
+        rewardType: 'myth_box',
+        rewardAmount: 1,
+        iconUrl: '/assets/box_olympus.png',
+        targetCount: 50000,
+        isBonus: false,
+        status: statusFor('s1_myth_box', 50000),
+        claimedAt: state.claimedMilestones.includes('s1_myth_box') ? new Date(now).toISOString() : null,
+        receiptId: state.claimedMilestones.includes('s1_myth_box') ? 'RCP-MOCK-BOX' : null,
+      },
+      {
+        id: 's1_bonus_box',
+        title: 'Bonus Myth Box',
+        rewardType: 'myth_box',
+        rewardAmount: 1,
+        iconUrl: '/assets/box_olympus.png',
+        targetCount: 65000,
+        isBonus: true,
+        status: statusFor('s1_bonus_box', 65000),
+        claimedAt: state.claimedMilestones.includes('s1_bonus_box') ? new Date(now).toISOString() : null,
+        receiptId: state.claimedMilestones.includes('s1_bonus_box') ? 'RCP-MOCK-BONUS' : null,
+      },
+    ],
+  };
+
+  const contribution: PlayerContributionResponse = {
+    eventId: event.id,
+    contributionCount,
+    minimumRequired,
+    isEligible,
+    remainingToEligibility: Math.max(0, minimumRequired - contributionCount),
+    lastVerifiedMatchAt: new Date(now - 3600_000).toISOString(),
+  };
+
+  return { event, contribution };
+}
+
 function computeNotifications(state: MockPersistedState): NotificationSummary {
   const unreadAnnouncementIds = ANNOUNCEMENT_SEED.map((a) => a.id).filter(
     (id) => !state.readAnnouncements.includes(id)
@@ -283,9 +435,10 @@ function computeNotifications(state: MockPersistedState): NotificationSummary {
   const newsUnread = unreadAnnouncementIds.length + (needsDailyVote ? 1 : 0) + (hasUnvotedPoll ? 1 : 0);
 
   const feedIds = CREATORS_SEED.filter((v) => !v.isFeatured).map((v) => v.id);
-  const claimableMilestoneIds = ['s1_gold_500', 's1_moondust_100'].filter(
-    (id) => !state.claimedMilestones.includes(id)
-  );
+  const { event } = buildEventView(state);
+  const claimableMilestoneIds = event.milestones
+    .filter((m) => m.status === 'claimable')
+    .map((m) => m.id);
   const eventsUnread = claimableMilestoneIds.length + 1;
 
   return {
@@ -520,6 +673,9 @@ export function installStandaloneMockFetch(): void {
     }
 
     if (endpoint === '/v1/news' && method === 'GET') {
+      if (state.scenario === 'offline_error') {
+        return errResponse(503, 'SERVICE_UNAVAILABLE', 'Simulated network outage for preview error recovery inspection.');
+      }
       const loc = parsed.searchParams.get('locale') ?? state.locale;
       const items = buildAnnouncements(state, loc);
       const summaryItems: AnnouncementSummary[] = items.map(
@@ -582,8 +738,8 @@ export function installStandaloneMockFetch(): void {
               { characterId: 'skadi', characterName: 'Skadi', role: 'Myth', portraitUrl: '/assets/char_skadi.webp', sharePercent: 15 },
             ],
             topNerfs: [
-              { characterId: 'loki', characterName: 'Loki', role: 'Champion', portraitUrl: '/assets/char_loki.webp', sharePercent: 31 },
-              { characterId: 'artemis', characterName: 'Artemis', role: 'Myth', portraitUrl: '/assets/char_artemis.webp', sharePercent: 22 },
+              { characterId: 'loki', characterName: 'Loki', role: 'Myth', portraitUrl: '/assets/char_loki.webp', sharePercent: 31 },
+              { characterId: 'artemis', characterName: 'Artemis', role: 'Champion', portraitUrl: '/assets/char_artemis.webp', sharePercent: 22 },
               { characterId: 'surtr', characterName: 'Surtr', role: 'Myth', portraitUrl: '/assets/char_surtr.webp', sharePercent: 14 },
             ],
             developerSummary:
@@ -597,13 +753,13 @@ export function installStandaloneMockFetch(): void {
             participationTier: 'Standard Participation',
             topBuffs: [
               { characterId: 'ra', characterName: 'Ra', role: 'Myth', portraitUrl: '/assets/char_ra.webp', sharePercent: 26 },
-              { characterId: 'murugan', characterName: 'Murugan', role: 'Myth', portraitUrl: '/assets/char_murugan.webp', sharePercent: 19 },
+              { characterId: 'murugan', characterName: 'Murugan', role: 'Champion', portraitUrl: '/assets/char_murugan.webp', sharePercent: 19 },
               { characterId: 'hel', characterName: 'Hel', role: 'Myth', portraitUrl: '/assets/char_hel.webp', sharePercent: 14 },
             ],
             topNerfs: [
-              { characterId: 'loki', characterName: 'Loki', role: 'Champion', portraitUrl: '/assets/char_loki.webp', sharePercent: 29 },
+              { characterId: 'loki', characterName: 'Loki', role: 'Myth', portraitUrl: '/assets/char_loki.webp', sharePercent: 29 },
               { characterId: 'surtr', characterName: 'Surtr', role: 'Myth', portraitUrl: '/assets/char_surtr.webp', sharePercent: 20 },
-              { characterId: 'zeus', characterName: 'Zeus', role: 'Champion', portraitUrl: '/assets/char_zeus.webp', sharePercent: 13 },
+              { characterId: 'ares', characterName: 'Ares', role: 'Champion', portraitUrl: '/assets/char_ares.webp', sharePercent: 13 },
             ],
             developerSummary: 'Baseline launch telemetry review across Myth and Champion pairings.',
           },
@@ -649,20 +805,25 @@ export function installStandaloneMockFetch(): void {
     }
 
     if (endpoint === '/v1/creators/videos' && method === 'GET') {
+      if (state.scenario === 'offline_error') {
+        return errResponse(503, 'SERVICE_UNAVAILABLE', 'Simulated network outage for preview error recovery inspection.');
+      }
       const language = parsed.searchParams.get('language') ?? 'All';
       const category = (parsed.searchParams.get('category') ?? 'All') as CreatorCategory;
       const limit = Number(parsed.searchParams.get('limit') ?? '3');
+      const offset = Number(parsed.searchParams.get('cursor') ?? '0') || 0;
       const feed = CREATORS_SEED.filter((v) => !v.isFeatured);
       const matching = feed.filter(
         (v) =>
           (language === 'All' || v.language === language) &&
           (category === 'All' || v.category === category)
       );
-      const items = matching.slice(0, limit);
+      const items = matching.slice(offset, offset + limit);
+      const nextOffset = offset + limit;
       const availableLanguages = ['All', ...Array.from(new Set(feed.map((v) => v.language)))];
       const res: CreatorVideosResponse = {
         items,
-        nextCursor: matching.length > limit ? String(limit) : null,
+        nextCursor: matching.length > nextOffset ? String(nextOffset) : null,
         totalMatching: matching.length,
         availableLanguages,
       };
@@ -670,123 +831,48 @@ export function installStandaloneMockFetch(): void {
     }
 
     if (endpoint === '/v1/events/community' && method === 'GET') {
-      const now = Date.now();
-      const res: SeasonalEventResponse = {
-        event: {
-          id: '55555555-5555-4555-8555-555555555501',
-          seasonCode: 'S1',
-          seasonName: 'Season 1',
-          title: 'UNITED PANTHEONS',
-          description: 'Complete 50,000 duels together!',
-          objectiveLabel: 'Verified Duels',
-          bannerUrl: '/assets/banner_united_pantheons.png',
-          startsAt: new Date(now - 7 * 86_400_000).toISOString(),
-          endsAt: new Date(now + 21 * 86_400_000).toISOString(),
-          claimGraceEndsAt: new Date(now + 25 * 86_400_000).toISOString(),
-          serverNow: new Date(now).toISOString(),
-          status: 'active',
-          globalProgress: 38420,
-          targetCount: 50000,
-          minimumContribution: 5,
-          hasBonusMilestones: true,
-          milestones: [
-            {
-              id: 's1_gold_500',
-              title: '500 Gold',
-              rewardType: 'gold',
-              rewardAmount: 500,
-              iconUrl: '/assets/reward_gold.png',
-              targetCount: 15000,
-              isBonus: false,
-              status: state.claimedMilestones.includes('s1_gold_500') ? 'claimed' : 'claimable',
-              claimedAt: state.claimedMilestones.includes('s1_gold_500') ? new Date(now).toISOString() : null,
-              receiptId: state.claimedMilestones.includes('s1_gold_500') ? 'RCP-MOCK-GOLD' : null,
-            },
-            {
-              id: 's1_moondust_100',
-              title: '100 Moondust',
-              rewardType: 'moondust',
-              rewardAmount: 100,
-              iconUrl: '/assets/reward_moondust.png',
-              targetCount: 30000,
-              isBonus: false,
-              status: state.claimedMilestones.includes('s1_moondust_100') ? 'claimed' : 'claimable',
-              claimedAt: state.claimedMilestones.includes('s1_moondust_100')
-                ? new Date(now).toISOString()
-                : null,
-              receiptId: state.claimedMilestones.includes('s1_moondust_100') ? 'RCP-MOCK-DUST' : null,
-            },
-            {
-              id: 's1_myth_box',
-              title: 'Myth Box',
-              rewardType: 'myth_box',
-              rewardAmount: 1,
-              iconUrl: '/assets/reward_myth_box.png',
-              targetCount: 50000,
-              isBonus: false,
-              status: 'locked_progress',
-              claimedAt: null,
-              receiptId: null,
-            },
-            {
-              id: 's1_bonus_box',
-              title: 'Bonus Myth Box',
-              rewardType: 'myth_box',
-              rewardAmount: 1,
-              iconUrl: '/assets/reward_myth_box.png',
-              targetCount: 65000,
-              isBonus: true,
-              status: 'locked_progress',
-              claimedAt: null,
-              receiptId: null,
-            },
-          ],
-        },
-      };
+      if (state.scenario === 'offline_error') {
+        return errResponse(503, 'SERVICE_UNAVAILABLE', 'Simulated network outage for preview error recovery inspection.');
+      }
+      const { event } = buildEventView(state);
+      const res: SeasonalEventResponse = { event };
       return jsonResponse(res);
     }
 
     if (endpoint === '/v1/events/contribution' && method === 'GET') {
-      const res: PlayerContributionResponse = {
-        eventId: '55555555-5555-4555-8555-555555555501',
-        contributionCount: 24,
-        minimumRequired: 5,
-        isEligible: true,
-        remainingToEligibility: 0,
-        lastVerifiedMatchAt: new Date(Date.now() - 3600_000).toISOString(),
-      };
-      return jsonResponse(res);
+      const { contribution } = buildEventView(state);
+      return jsonResponse(contribution);
     }
 
     if (endpoint.startsWith('/v1/milestones/') && endpoint.endsWith('/claim') && method === 'POST') {
       const milestoneId = decodeURIComponent(endpoint.replace('/v1/milestones/', '').replace('/claim', ''));
-      if (!['s1_gold_500', 's1_moondust_100'].includes(milestoneId)) {
+      const { event } = buildEventView(state);
+      const target = event.milestones.find((m) => m.id === milestoneId);
+      if (!target) {
+        return errResponse(404, 'MILESTONE_NOT_FOUND', 'Milestone not found.');
+      }
+      if (target.status === 'expired') {
+        return errResponse(410, 'CLAIM_EXPIRED', 'Claim grace window expired for this milestone.');
+      }
+      if (target.status === 'locked_ineligible') {
+        return errResponse(403, 'NOT_ELIGIBLE', 'Play 5 verified duels to qualify for seasonal rewards.');
+      }
+      if (target.status === 'locked_progress') {
         return errResponse(400, 'MILESTONE_LOCKED', 'Milestone target not yet reached.');
       }
       if (!state.claimedMilestones.includes(milestoneId)) {
         state.claimedMilestones.push(milestoneId);
         saveState(state);
       }
-      const res: ClaimMilestoneResponse =
-        milestoneId === 's1_gold_500'
-          ? {
-              milestoneId,
-              status: 'claimed',
-              receiptId: `RCP-${Date.now().toString().slice(-6)}`,
-              rewardType: 'gold',
-              rewardAmount: 500,
-              rewardLabel: '500 Gold',
-              claimedAt: new Date().toISOString(),
-            }
-          : {
-              milestoneId,
-              status: 'claimed',
-              receiptId: `RCP-${Date.now().toString().slice(-6)}`,
-              rewardType: 'moondust',
-              rewardAmount: 100,
-              rewardLabel: '100 Moondust',
-              claimedAt: new Date().toISOString(),
-            };
+      const res: ClaimMilestoneResponse = {
+        milestoneId,
+        status: 'claimed',
+        receiptId: `RCP-${Date.now().toString().slice(-6)}`,
+        rewardType: target.rewardType,
+        rewardAmount: target.rewardAmount,
+        rewardLabel: target.title,
+        claimedAt: new Date().toISOString(),
+      };
       return jsonResponse(res);
     }
 
@@ -841,7 +927,7 @@ export function installStandaloneMockFetch(): void {
             title: "Champion's Trial",
             description: 'Put your flagship Champions to the test in the Season 1 finale.',
             iconKey: 'flame',
-            iconUrl: '/assets/icon_flame.png',
+            iconUrl: '/assets/icon_blessing.png',
             startsAt: new Date(now + 11 * 86_400_000).toISOString(),
             endsAt: new Date(now + 18 * 86_400_000).toISOString(),
             status: 'upcoming',
@@ -855,21 +941,30 @@ export function installStandaloneMockFetch(): void {
 
     if (endpoint === '/v1/redeem' && method === 'POST') {
       const code = String(reqBody.code ?? '').trim().toUpperCase();
-      if (code !== 'MYTHS2026') {
-        return errResponse(404, 'CODE_INVALID', 'Invalid or expired code. Try MYTHS2026 in demo mode!');
+      if (code !== 'MYTHS2026' && code !== 'OLYMPUSBOX') {
+        return errResponse(404, 'CODE_INVALID', 'Invalid or expired code. Try MYTHS2026 or OLYMPUSBOX!');
       }
       if (state.redeemedCodes.includes(code)) {
-        return errResponse(409, 'CODE_ALREADY_REDEEMED', 'You have already redeemed MYTHS2026.');
+        return errResponse(409, 'CODE_ALREADY_REDEEMED', `You have already redeemed ${code}.`);
       }
       state.redeemedCodes.push(code);
       saveState(state);
-      const res: RedeemCodeResponse = {
-        success: true,
-        rewardLabel: '250 Gold',
-        rewardType: 'gold',
-        rewardAmount: 250,
-        receiptId: `RDM-${Date.now().toString().slice(-6)}`,
-      };
+      const res: RedeemCodeResponse =
+        code === 'OLYMPUSBOX'
+          ? {
+              success: true,
+              rewardLabel: '1x Olympus Box',
+              rewardType: 'myth_box',
+              rewardAmount: 1,
+              receiptId: `RDM-${Date.now().toString().slice(-6)}`,
+            }
+          : {
+              success: true,
+              rewardLabel: '250 Gold',
+              rewardType: 'gold',
+              rewardAmount: 250,
+              receiptId: `RDM-${Date.now().toString().slice(-6)}`,
+            };
       return jsonResponse(res);
     }
 

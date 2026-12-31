@@ -213,6 +213,7 @@ export function App() {
   }, [applyPreferences, bootstrapQuery, exchangeMutation]);
 
   const handleSwitchTab = (next: CommunityTab) => {
+    void sfxPlayer.preload();
     if (next === activeTab) return;
     scrollPositions.current[activeTab] = window.scrollY;
     sfxPlayer.play('tab_switch');
@@ -333,9 +334,9 @@ export function App() {
 
         <main className="mm-main" tabIndex={-1}>
           {bootstrapQuery.isError && !data ? (
-            <GamePanel>
+            <GamePanel variant="cream">
               <div className="mm-stack" style={{ textAlign: 'center', paddingBlock: 12 }}>
-                <h2 className="mm-display">{t('common.errorTitle')}</h2>
+                <h2 className="mm-display mm-section-title" style={{ justifyContent: 'center' }}>{t('common.errorTitle')}</h2>
                 <GameButton variant="gold" onClick={() => void bootstrapQuery.refetch()}>
                   {t('common.errorRetry')}
                 </GameButton>
@@ -382,9 +383,20 @@ export function App() {
           closeLabel={t('common.close')}
           onClose={() => setCloseFallbackOpen(false)}
         >
-          <p style={{ lineHeight: 1.5, fontSize: 14 }}>
+          <p style={{ lineHeight: 1.5, fontSize: 14, color: 'var(--mm-cream-ink)' }}>
             Inside Mini Myths on iOS/Android, tapping Close sends{' '}
-            <code>closeCommunity</code> via UniWebView 6 and returns smoothly to the native Home screen.
+            <code
+              style={{
+                background: '#e3d8bc',
+                color: '#164882',
+                padding: '1px 5px',
+                borderRadius: 4,
+                fontWeight: 800,
+              }}
+            >
+              closeCommunity
+            </code>{' '}
+            via UniWebView 6 and returns smoothly to the native Home screen.
           </p>
           <GameButton variant="gold" onClick={() => setCloseFallbackOpen(false)}>
             {t('common.continue')}

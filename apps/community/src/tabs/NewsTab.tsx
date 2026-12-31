@@ -16,13 +16,20 @@ import {
 import {
   ArchiveIcon,
   BalanceScaleIcon,
+  ChampionsCrownIcon,
   ChevronIcon,
+  DiscordIcon,
+  FeedbackBugIcon,
   GameButton,
   GameModal,
   GamePanel,
   GamePicture,
-  RiveCelebration,
+  MythsHelmetIcon,
+  RedditIcon,
+  RedeemTicketIcon,
+  RewardShowcase,
   sfxPlayer,
+  YouTubeIcon,
 } from '@minimyths/ui';
 import { unityBridge } from '@minimyths/unity-bridge';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -36,10 +43,10 @@ function renderSafeParagraphs(markdown: string) {
   return markdown.split(/\n{2,}/).map((block, idx) => {
     const parts = block.split(/(\*\*[^*]+\*\*)/g);
     return (
-      <p key={idx} style={{ lineHeight: 1.5, color: '#e6f1ff', fontSize: 14, fontWeight: 600 }}>
+      <p key={idx} style={{ lineHeight: 1.55, color: 'var(--mm-cream-ink)', fontSize: 14, fontWeight: 700 }}>
         {parts.map((part, pIdx) =>
           part.startsWith('**') && part.endsWith('**') ? (
-            <strong key={pIdx} style={{ color: '#ffd447', fontWeight: 900 }}>
+            <strong key={pIdx} style={{ color: '#14498a', fontWeight: 900 }}>
               {part.slice(2, -2)}
             </strong>
           ) : (
@@ -93,7 +100,11 @@ export function NewsTab({
 
   const [redeemOpen, setRedeemOpen] = useState(false);
   const [redeemCodeInput, setRedeemCodeInput] = useState('');
-  const [redeemedReward, setRedeemedReward] = useState<{ label: string; receiptId: string } | null>(null);
+  const [redeemedReward, setRedeemedReward] = useState<{
+    label: string;
+    rewardType: 'gold' | 'moondust' | 'myth_box' | 'gems' | 'bundle';
+    receiptId: string;
+  } | null>(null);
 
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackCategory, setFeedbackCategory] = useState<FeedbackCategory>('bug');
@@ -215,7 +226,7 @@ export function NewsTab({
     try {
       const res = await redeemMutation.mutateAsync({ code: redeemCodeInput.trim() });
       sfxPlayer.play('reward_claim');
-      setRedeemedReward({ label: res.rewardLabel, receiptId: res.receiptId });
+      setRedeemedReward({ label: res.rewardLabel, rewardType: res.rewardType, receiptId: res.receiptId });
       analyticsMutation.mutate({ eventName: 'redeem_attempted', tab: 'news', metadata: { success: true } });
       unityBridge.send('presentReward', {
         receiptId: res.receiptId,
@@ -362,7 +373,7 @@ export function NewsTab({
 
       {/* Daily Buff or Nerf Voting */}
       {featureFlags.balanceVotingEnabled && (
-        <GamePanel>
+        <GamePanel variant="cream">
           <div className="mm-section-heading">
             <h2 className="mm-display mm-section-title">
               <BalanceScaleIcon />
@@ -395,6 +406,7 @@ export function NewsTab({
                     alt={buffChar.name}
                     width={82}
                     height={82}
+                    fit="contain"
                   />
                 ) : (
                   <span className="mm-vote-plus">+</span>
@@ -422,6 +434,7 @@ export function NewsTab({
                     alt={nerfChar.name}
                     width={82}
                     height={82}
+                    fit="contain"
                   />
                 ) : (
                   <span className="mm-vote-plus">+</span>
@@ -434,19 +447,7 @@ export function NewsTab({
           </div>
 
           {voteStatus?.hasVotedToday ? (
-            <div
-              data-testid="voted-today-badge"
-              style={{
-                textAlign: 'center',
-                padding: '9px 12px',
-                borderRadius: 10,
-                background: 'rgba(30, 122, 54, 0.28)',
-                border: '1.5px solid #79e88a',
-                color: '#8ff59f',
-                fontWeight: 900,
-                fontSize: 14,
-              }}
-            >
+            <div data-testid="voted-today-badge" className="mm-voted-banner">
               ✓ {t('news.balance.votedToday')}
             </div>
           ) : (
@@ -488,7 +489,7 @@ export function NewsTab({
 
       {/* General Community Poll */}
       {featureFlags.pollsEnabled && (
-        <GamePanel>
+        <GamePanel variant="cream">
           <div className="mm-section-heading">
             <h2 className="mm-display mm-section-title">{t('news.poll.heading')}</h2>
             {activePoll && (
@@ -500,7 +501,7 @@ export function NewsTab({
 
           {activePoll ? (
             <>
-              <p style={{ fontWeight: 800, fontSize: 15, color: '#ffffff' }}>{activePoll.question}</p>
+              <p className="mm-poll-question">{activePoll.question}</p>
               <div className="mm-stack">
                 {activePoll.options.map((opt) => {
                   const chosen = activePoll.hasVoted
@@ -520,7 +521,7 @@ export function NewsTab({
                     >
                       <div className="mm-row mm-between">
                         <span>{opt.label}</span>
-                        <span style={{ color: '#ffd447', fontWeight: 900 }}>
+                        <span className="mm-poll-option-pct">
                           {activePoll.hasVoted
                             ? `${opt.percentage ?? 0}%`
                             : chosen
@@ -543,7 +544,7 @@ export function NewsTab({
 
               {activePoll.hasVoted ? (
                 <div className="mm-row mm-between" style={{ fontSize: 13, fontWeight: 800 }}>
-                  <span style={{ color: '#79e88a' }}>✓ {t('news.poll.recorded')}</span>
+                  <span style={{ color: '#167a29' }}>✓ {t('news.poll.recorded')}</span>
                   <span className="mm-muted">
                     {t('news.poll.totalVotes', {
                       count: formatLocalizedNumber(activePoll.totalVotes ?? 0, locale),
@@ -591,30 +592,36 @@ export function NewsTab({
           <GameButton
             variant="blue"
             size="sm"
+            className="mm-btn--discord"
             onClick={() => handleOpenExternal(links.discordUrl, 'Discord')}
           >
-            {t('news.communityLinks.discord')}
+            <DiscordIcon />
+            <span>{t('news.communityLinks.discord')}</span>
           </GameButton>
           <GameButton
             variant="blue"
             size="sm"
+            className="mm-btn--youtube"
             onClick={() => handleOpenExternal(links.youtubeUrl, 'YouTube')}
           >
-            {t('news.communityLinks.youtube')}
+            <YouTubeIcon />
+            <span>{t('news.communityLinks.youtube')}</span>
           </GameButton>
           <GameButton
             variant="blue"
             size="sm"
+            className="mm-btn--reddit"
             onClick={() => handleOpenExternal(links.redditUrl, 'Reddit')}
           >
-            {t('news.communityLinks.reddit')}
+            <RedditIcon />
+            <span>{t('news.communityLinks.reddit')}</span>
           </GameButton>
         </div>
 
         <div className="mm-twocol">
           {featureFlags.redeemCodesEnabled && (
             <GameButton
-              variant="blue"
+              variant="gold"
               size="sm"
               data-testid="open-redeem-modal"
               onClick={() => {
@@ -623,7 +630,8 @@ export function NewsTab({
                 setRedeemOpen(true);
               }}
             >
-              {t('news.communityLinks.redeemCode')}
+              <RedeemTicketIcon />
+              <span>{t('news.communityLinks.redeemCode')}</span>
             </GameButton>
           )}
           {featureFlags.bugReportsEnabled && (
@@ -636,7 +644,8 @@ export function NewsTab({
                 setFeedbackOpen(true);
               }}
             >
-              {t('news.communityLinks.bugFeedback')}
+              <FeedbackBugIcon />
+              <span>{t('news.communityLinks.bugFeedback')}</span>
             </GameButton>
           )}
         </div>
@@ -730,7 +739,8 @@ export function NewsTab({
             data-testid="roster-tab-myths"
             onClick={() => setPickerRole('Myth')}
           >
-            {t('news.balance.tabMyths')}
+            <MythsHelmetIcon />
+            <span>{t('news.balance.tabMyths')}</span>
           </GameButton>
           <GameButton
             variant={pickerRole === 'Champion' ? 'gold' : 'blue'}
@@ -738,7 +748,8 @@ export function NewsTab({
             data-testid="roster-tab-champions"
             onClick={() => setPickerRole('Champion')}
           >
-            {t('news.balance.tabChampions')}
+            <ChampionsCrownIcon />
+            <span>{t('news.balance.tabChampions')}</span>
           </GameButton>
         </div>
 
@@ -767,10 +778,11 @@ export function NewsTab({
                     alt={char.name}
                     width={62}
                     height={62}
+                    fit="contain"
                   />
                 </div>
                 <span style={{ fontWeight: 900, fontSize: 12 }}>{char.name}</span>
-                <span style={{ fontSize: 10, color: '#9cc1ea', fontWeight: 700 }}>
+                <span className="mm-roster-origin">
                   {disabled ? t('news.balance.alreadyAssignedOther') : char.mythology}
                 </span>
               </button>
@@ -814,7 +826,7 @@ export function NewsTab({
             </span>
             <div className="mm-twocol">
               <div className="mm-stack">
-                <h3 className="mm-display" style={{ color: '#79e88a', fontSize: 15 }}>
+                <h3 style={{ fontFamily: 'var(--mm-font-display)', color: '#167a29', fontSize: 16 }}>
                   ↑ {t('news.balance.topBuffs')}
                 </h3>
                 {currentReport.topBuffs.map((entry) => (
@@ -836,7 +848,7 @@ export function NewsTab({
                 ))}
               </div>
               <div className="mm-stack">
-                <h3 className="mm-display" style={{ color: '#ff8a8f', fontSize: 15 }}>
+                <h3 style={{ fontFamily: 'var(--mm-font-display)', color: '#c62828', fontSize: 16 }}>
                   ↓ {t('news.balance.topNerfs')}
                 </h3>
                 {currentReport.topNerfs.map((entry) => (
@@ -901,8 +913,8 @@ export function NewsTab({
         ) : (
           <div className="mm-stack">
             {(pollArchiveQuery.data?.polls ?? []).map((ap) => (
-              <GamePanel key={ap.id}>
-                <strong style={{ fontSize: 14 }}>{ap.question}</strong>
+              <GamePanel key={ap.id} variant="cream">
+                <strong style={{ fontSize: 14, color: 'var(--mm-cream-ink)' }}>{ap.question}</strong>
                 <div className="mm-stack">
                   {ap.options.map((o) => (
                     <div key={o.id} className="mm-stack" style={{ gap: 4 }}>
@@ -930,16 +942,29 @@ export function NewsTab({
         onClose={() => setRedeemOpen(false)}
       >
         {redeemedReward ? (
-          <div className="mm-stack" style={{ textAlign: 'center', justifyItems: 'center' }}>
-            <RiveCelebration active reducedMotion={reducedMotion} appPaused={appPaused} />
-            <h3 className="mm-display" style={{ color: '#ffd447', fontSize: 22 }}>
+          <div className="mm-stack" style={{ width: '100%', justifyItems: 'center', gap: 8 }}>
+            <h3 className="mm-display" style={{ fontSize: 18, margin: 0, textAlign: 'center' }}>
               {t('news.redeem.successTitle')}
             </h3>
-            <strong style={{ fontSize: 18 }}>{redeemedReward.label}</strong>
-            <p className="mm-muted">{t('news.redeem.successDetail')}</p>
-            <GameButton variant="gold" fullWidth onClick={() => setRedeemOpen(false)}>
-              {t('common.continue')}
-            </GameButton>
+            <RewardShowcase
+              rewardType={redeemedReward.rewardType}
+              rewardLabel={redeemedReward.label}
+              iconUrl={
+                redeemedReward.rewardType === 'moondust'
+                  ? '/assets/reward_moondust.png'
+                  : redeemedReward.rewardType === 'myth_box'
+                    ? '/assets/box_olympus.png'
+                    : '/assets/reward_gold.png'
+              }
+              receiptId={redeemedReward.receiptId}
+              reducedMotion={reducedMotion}
+              appPaused={appPaused}
+              continueLabel={t('common.continue')}
+              tapOpenLabel={t('events.tapToOpen')}
+              tapAgainLabel={t('events.tapAgain')}
+              oneMoreLabel={t('events.oneMore')}
+              onContinue={() => setRedeemOpen(false)}
+            />
           </div>
         ) : (
           <>
@@ -976,7 +1001,7 @@ export function NewsTab({
       >
         {feedbackReceipt ? (
           <div className="mm-stack" style={{ textAlign: 'center' }}>
-            <h3 className="mm-display" style={{ color: '#79e88a', fontSize: 21 }}>
+            <h3 style={{ fontFamily: 'var(--mm-font-display)', color: '#167a29', fontSize: 21 }}>
               ✓ {t('news.feedback.successTitle')}
             </h3>
             <div className="mm-timer-box">

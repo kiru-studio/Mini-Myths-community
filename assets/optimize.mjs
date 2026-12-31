@@ -14,21 +14,42 @@ for (const dir of outDirs) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
+// Clean stale Zeus assets if present in output directories
+for (const dir of outDirs) {
+  for (const ext of ['png', 'webp', 'avif']) {
+    const stale = path.join(dir, `char_zeus.${ext}`);
+    if (fs.existsSync(stale)) fs.unlinkSync(stale);
+  }
+}
+
 const files = fs.readdirSync(rawDir).filter((f) => f.endsWith('.png'));
 const manifest = {};
 
 for (const file of files) {
   const stem = file.replace(/\.png$/, '');
   const inputPath = path.join(rawDir, file);
-  const isCharacterOrIcon = stem.startsWith('char_') || stem.startsWith('reward_') || stem.startsWith('icon_');
-  const resizeOpts = isCharacterOrIcon ? { width: 192, height: 192, fit: 'contain' } : undefined;
+  const isCharacterOrIcon =
+    stem.startsWith('char_') ||
+    stem.startsWith('reward_') ||
+    stem.startsWith('icon_') ||
+    stem.startsWith('box_');
+  const isWideUi = stem === 'banner_victory' || stem === 'laurel_frame' || stem === 'card_back';
 
-  const img = sharp(inputPath).median(3);
-  const resized = resizeOpts ? img.resize(resizeOpts) : img;
+  let img = sharp(inputPath);
+  if (isCharacterOrIcon) {
+    const size = stem.startsWith('box_') ? 256 : 192;
+    img = img.resize({ width: size, height: size, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } });
+  } else if (isWideUi) {
+    img = img.resize({ width: 512, height: 512, fit: 'inside', withoutEnlargement: true });
+  } else if (stem.startsWith('creator_')) {
+    img = img.resize({ width: 640, height: 360, fit: 'cover' });
+  } else if (stem.startsWith('banner_')) {
+    img = img.resize({ width: 960, height: 510, fit: 'cover' });
+  }
 
-  const webpBuf = await resized.clone().webp({ quality: 84, effort: 5 }).toBuffer();
-  const avifBuf = await resized.clone().avif({ quality: 62, effort: 4 }).toBuffer();
-  const pngBuf = await resized.clone().png({ compressionLevel: 9, palette: true }).toBuffer();
+  const webpBuf = await img.clone().webp({ quality: 86, effort: 5 }).toBuffer();
+  const avifBuf = await img.clone().avif({ quality: 64, effort: 4 }).toBuffer();
+  const pngBuf = await img.clone().png({ compressionLevel: 9, palette: true }).toBuffer();
 
   for (const dir of outDirs) {
     fs.writeFileSync(path.join(dir, `${stem}.webp`), webpBuf);
@@ -48,4 +69,4 @@ for (const dir of outDirs) {
   fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 }
 
-console.log(`Optimized ${files.length} Blender assets into WebP, AVIF, and PNG.`);
+console.log(`Optimized ${files.length} Mini Myths assets into WebP, AVIF, and PNG.`);

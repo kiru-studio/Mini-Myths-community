@@ -45,16 +45,16 @@ describe('Community UI Component Boundaries & Interactions', () => {
                   tagline: 'Lion Hero',
                 },
                 {
-                  id: 'loki',
-                  slug: 'loki',
-                  name: 'Loki',
+                  id: 'athena',
+                  slug: 'athena',
+                  name: 'Athena',
                   role: 'Champion',
-                  mythology: 'Norse',
-                  portraitUrl: '/assets/char_loki.png',
-                  portraitWebpUrl: '/assets/char_loki.webp',
-                  portraitAvifUrl: '/assets/char_loki.avif',
-                  accentColor: '#37b864',
-                  tagline: 'Trickster',
+                  mythology: 'Greek',
+                  portraitUrl: '/assets/char_athena.png',
+                  portraitWebpUrl: '/assets/char_athena.webp',
+                  portraitAvifUrl: '/assets/char_athena.avif',
+                  accentColor: '#4287f5',
+                  tagline: 'Goddess of wisdom.',
                 },
               ],
             }),
@@ -109,7 +109,7 @@ describe('Community UI Component Boundaries & Interactions', () => {
 
     fireEvent.click(screen.getByTestId('pick-nerf-slot'));
     fireEvent.click(screen.getByTestId('roster-tab-champions'));
-    expect(await screen.findByTestId('roster-char-loki')).toBeEnabled();
+    expect(await screen.findByTestId('roster-char-athena')).toBeEnabled();
 
     vi.unstubAllGlobals();
   });
@@ -143,7 +143,7 @@ describe('Community UI Component Boundaries & Interactions', () => {
                 title: 'Road to Top League',
                 creatorName: 'Kaveri Arena',
                 creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
-                videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/streams',
                 thumbnailUrl: '/assets/creator_top_league.png',
                 durationSeconds: 500,
                 durationFormatted: '08:20',

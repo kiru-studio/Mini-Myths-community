@@ -4,9 +4,9 @@
     "avif": "/assets/banner_age_of_myths.avif",
     "png": "/assets/banner_age_of_myths.png",
     "bytes": {
-      "webp": 21302,
-      "avif": 15913,
-      "png": 147964
+      "webp": 25630,
+      "avif": 20535,
+      "png": 138865
     }
   },
   "banner_balance_update": {
@@ -14,9 +14,9 @@
     "avif": "/assets/banner_balance_update.avif",
     "png": "/assets/banner_balance_update.png",
     "bytes": {
-      "webp": 20806,
-      "avif": 15926,
-      "png": 144547
+      "webp": 39878,
+      "avif": 30043,
+      "png": 123600
     }
   },
   "banner_season_one": {
@@ -24,9 +24,9 @@
     "avif": "/assets/banner_season_one.avif",
     "png": "/assets/banner_season_one.png",
     "bytes": {
-      "webp": 21778,
-      "avif": 16277,
-      "png": 153094
+      "webp": 39002,
+      "avif": 30283,
+      "png": 126854
     }
   },
   "banner_united_pantheons": {
@@ -34,9 +34,89 @@
     "avif": "/assets/banner_united_pantheons.avif",
     "png": "/assets/banner_united_pantheons.png",
     "bytes": {
-      "webp": 17838,
-      "avif": 13263,
-      "png": 147113
+      "webp": 22844,
+      "avif": 19046,
+      "png": 152865
+    }
+  },
+  "banner_victory": {
+    "webp": "/assets/banner_victory.webp",
+    "avif": "/assets/banner_victory.avif",
+    "png": "/assets/banner_victory.png",
+    "bytes": {
+      "webp": 15500,
+      "avif": 8982,
+      "png": 35507
+    }
+  },
+  "box_crystal": {
+    "webp": "/assets/box_crystal.webp",
+    "avif": "/assets/box_crystal.avif",
+    "png": "/assets/box_crystal.png",
+    "bytes": {
+      "webp": 9032,
+      "avif": 7671,
+      "png": 13651
+    }
+  },
+  "box_olympus": {
+    "webp": "/assets/box_olympus.webp",
+    "avif": "/assets/box_olympus.avif",
+    "png": "/assets/box_olympus.png",
+    "bytes": {
+      "webp": 8790,
+      "avif": 7164,
+      "png": 12148
+    }
+  },
+  "box_royal": {
+    "webp": "/assets/box_royal.webp",
+    "avif": "/assets/box_royal.avif",
+    "png": "/assets/box_royal.png",
+    "bytes": {
+      "webp": 7952,
+      "avif": 6821,
+      "png": 12410
+    }
+  },
+  "box_stone": {
+    "webp": "/assets/box_stone.webp",
+    "avif": "/assets/box_stone.avif",
+    "png": "/assets/box_stone.png",
+    "bytes": {
+      "webp": 7696,
+      "avif": 6414,
+      "png": 14214
+    }
+  },
+  "box_wooden": {
+    "webp": "/assets/box_wooden.webp",
+    "avif": "/assets/box_wooden.avif",
+    "png": "/assets/box_wooden.png",
+    "bytes": {
+      "webp": 7380,
+      "avif": 6211,
+      "png": 12332
+    }
+  },
+  "card_back": {
+    "webp": "/assets/card_back.webp",
+    "avif": "/assets/card_back.avif",
+    "png": "/assets/card_back.png",
+    "bytes": {
+      "webp": 42790,
+      "avif": 21627,
+      "png": 97090
+    }
+  },
+  "char_achilles": {
+    "webp": "/assets/char_achilles.webp",
+    "avif": "/assets/char_achilles.avif",
+    "png": "/assets/char_achilles.png",
+    "bytes": {
+      "webp": 8992,
+      "avif": 6511,
+      "png": 12462
     }
   },
   "char_agni": {
@@ -44,9 +124,29 @@
     "avif": "/assets/char_agni.avif",
     "png": "/assets/char_agni.png",
     "bytes": {
-      "webp": 5624,
-      "avif": 4549,
-      "png": 7893
+      "webp": 10116,
+      "avif": 8019,
+      "png": 12772
+    }
+  },
+  "char_ares": {
+    "webp": "/assets/char_ares.webp",
+    "avif": "/assets/char_ares.avif",
+    "png": "/assets/char_ares.png",
+    "bytes": {
+      "webp": 8092,
+      "avif": 5770,
+      "png": 11459
+    }
+  },
+  "char_arjuna": {
+    "webp": "/assets/char_arjuna.webp",
+    "avif": "/assets/char_arjuna.avif",
+    "png": "/assets/char_arjuna.png",
+    "bytes": {
+      "webp": 10522,
+      "avif": 7600,
+      "png": 15045
     }
   },
   "char_artemis": {
@@ -54,9 +154,29 @@
     "avif": "/assets/char_artemis.avif",
     "png": "/assets/char_artemis.png",
     "bytes": {
-      "webp": 4936,
-      "avif": 4293,
-      "png": 7943
+      "webp": 11504,
+      "avif": 7848,
+      "png": 16123
+    }
+  },
+  "char_asclepius": {
+    "webp": "/assets/char_asclepius.webp",
+    "avif": "/assets/char_asclepius.avif",
+    "png": "/assets/char_asclepius.png",
+    "bytes": {
+      "webp": 9920,
+      "avif": 7403,
+      "png": 14241
+    }
+  },
+  "char_atalanta": {
+    "webp": "/assets/char_atalanta.webp",
+    "avif": "/assets/char_atalanta.avif",
+    "png": "/assets/char_atalanta.png",
+    "bytes": {
+      "webp": 9358,
+      "avif": 7077,
+      "png": 11749
     }
   },
   "char_athena": {
@@ -64,9 +184,69 @@
     "avif": "/assets/char_athena.avif",
     "png": "/assets/char_athena.png",
     "bytes": {
-      "webp": 5280,
-      "avif": 4245,
-      "png": 7802
+      "webp": 9968,
+      "avif": 6971,
+      "png": 12919
+    }
+  },
+  "char_cupid": {
+    "webp": "/assets/char_cupid.webp",
+    "avif": "/assets/char_cupid.avif",
+    "png": "/assets/char_cupid.png",
+    "bytes": {
+      "webp": 9320,
+      "avif": 7044,
+      "png": 15914
+    }
+  },
+  "char_cyclops": {
+    "webp": "/assets/char_cyclops.webp",
+    "avif": "/assets/char_cyclops.avif",
+    "png": "/assets/char_cyclops.png",
+    "bytes": {
+      "webp": 7690,
+      "avif": 5889,
+      "png": 12892
+    }
+  },
+  "char_empusa": {
+    "webp": "/assets/char_empusa.webp",
+    "avif": "/assets/char_empusa.avif",
+    "png": "/assets/char_empusa.png",
+    "bytes": {
+      "webp": 8182,
+      "avif": 6244,
+      "png": 12976
+    }
+  },
+  "char_gilgamesh": {
+    "webp": "/assets/char_gilgamesh.webp",
+    "avif": "/assets/char_gilgamesh.avif",
+    "png": "/assets/char_gilgamesh.png",
+    "bytes": {
+      "webp": 8182,
+      "avif": 5985,
+      "png": 14982
+    }
+  },
+  "char_hades": {
+    "webp": "/assets/char_hades.webp",
+    "avif": "/assets/char_hades.avif",
+    "png": "/assets/char_hades.png",
+    "bytes": {
+      "webp": 8782,
+      "avif": 6142,
+      "png": 13696
+    }
+  },
+  "char_heimdall": {
+    "webp": "/assets/char_heimdall.webp",
+    "avif": "/assets/char_heimdall.avif",
+    "png": "/assets/char_heimdall.png",
+    "bytes": {
+      "webp": 8572,
+      "avif": 6576,
+      "png": 13406
     }
   },
   "char_hel": {
@@ -74,9 +254,9 @@
     "avif": "/assets/char_hel.avif",
     "png": "/assets/char_hel.png",
     "bytes": {
-      "webp": 5716,
-      "avif": 4630,
-      "png": 7840
+      "webp": 9104,
+      "avif": 6383,
+      "png": 14388
     }
   },
   "char_hercules": {
@@ -84,9 +264,29 @@
     "avif": "/assets/char_hercules.avif",
     "png": "/assets/char_hercules.png",
     "bytes": {
-      "webp": 5750,
-      "avif": 4813,
-      "png": 8989
+      "webp": 8804,
+      "avif": 6401,
+      "png": 14078
+    }
+  },
+  "char_karuppan": {
+    "webp": "/assets/char_karuppan.webp",
+    "avif": "/assets/char_karuppan.avif",
+    "png": "/assets/char_karuppan.png",
+    "bytes": {
+      "webp": 9408,
+      "avif": 7000,
+      "png": 12043
+    }
+  },
+  "char_lancelot": {
+    "webp": "/assets/char_lancelot.webp",
+    "avif": "/assets/char_lancelot.avif",
+    "png": "/assets/char_lancelot.png",
+    "bytes": {
+      "webp": 7676,
+      "avif": 5713,
+      "png": 11147
     }
   },
   "char_loki": {
@@ -94,9 +294,9 @@
     "avif": "/assets/char_loki.avif",
     "png": "/assets/char_loki.png",
     "bytes": {
-      "webp": 5806,
-      "avif": 4709,
-      "png": 7837
+      "webp": 8272,
+      "avif": 5925,
+      "png": 12856
     }
   },
   "char_murugan": {
@@ -104,9 +304,19 @@
     "avif": "/assets/char_murugan.avif",
     "png": "/assets/char_murugan.png",
     "bytes": {
-      "webp": 5304,
-      "avif": 4292,
-      "png": 7636
+      "webp": 12826,
+      "avif": 9090,
+      "png": 15121
+    }
+  },
+  "char_odin": {
+    "webp": "/assets/char_odin.webp",
+    "avif": "/assets/char_odin.avif",
+    "png": "/assets/char_odin.png",
+    "bytes": {
+      "webp": 9774,
+      "avif": 6734,
+      "png": 14292
     }
   },
   "char_ra": {
@@ -114,9 +324,29 @@
     "avif": "/assets/char_ra.avif",
     "png": "/assets/char_ra.png",
     "bytes": {
-      "webp": 5988,
-      "avif": 4638,
-      "png": 8065
+      "webp": 8900,
+      "avif": 6315,
+      "png": 11823
+    }
+  },
+  "char_sekhmet": {
+    "webp": "/assets/char_sekhmet.webp",
+    "avif": "/assets/char_sekhmet.avif",
+    "png": "/assets/char_sekhmet.png",
+    "bytes": {
+      "webp": 10022,
+      "avif": 7226,
+      "png": 12298
+    }
+  },
+  "char_shango": {
+    "webp": "/assets/char_shango.webp",
+    "avif": "/assets/char_shango.avif",
+    "png": "/assets/char_shango.png",
+    "bytes": {
+      "webp": 9436,
+      "avif": 7097,
+      "png": 14155
     }
   },
   "char_skadi": {
@@ -124,9 +354,9 @@
     "avif": "/assets/char_skadi.avif",
     "png": "/assets/char_skadi.png",
     "bytes": {
-      "webp": 5012,
-      "avif": 4473,
-      "png": 8460
+      "webp": 11066,
+      "avif": 7694,
+      "png": 15580
     }
   },
   "char_surtr": {
@@ -134,9 +364,19 @@
     "avif": "/assets/char_surtr.avif",
     "png": "/assets/char_surtr.png",
     "bytes": {
-      "webp": 5614,
-      "avif": 4503,
-      "png": 8182
+      "webp": 9262,
+      "avif": 6376,
+      "png": 14480
+    }
+  },
+  "char_talos": {
+    "webp": "/assets/char_talos.webp",
+    "avif": "/assets/char_talos.avif",
+    "png": "/assets/char_talos.png",
+    "bytes": {
+      "webp": 7800,
+      "avif": 6023,
+      "png": 12647
     }
   },
   "char_thor": {
@@ -144,19 +384,29 @@
     "avif": "/assets/char_thor.avif",
     "png": "/assets/char_thor.png",
     "bytes": {
-      "webp": 5050,
-      "avif": 4327,
-      "png": 7966
+      "webp": 7898,
+      "avif": 6189,
+      "png": 13558
     }
   },
-  "char_zeus": {
-    "webp": "/assets/char_zeus.webp",
-    "avif": "/assets/char_zeus.avif",
-    "png": "/assets/char_zeus.png",
+  "char_valkyrie": {
+    "webp": "/assets/char_valkyrie.webp",
+    "avif": "/assets/char_valkyrie.avif",
+    "png": "/assets/char_valkyrie.png",
     "bytes": {
-      "webp": 5152,
-      "avif": 4292,
-      "png": 7826
+      "webp": 11272,
+      "avif": 7862,
+      "png": 15612
+    }
+  },
+  "char_yama": {
+    "webp": "/assets/char_yama.webp",
+    "avif": "/assets/char_yama.avif",
+    "png": "/assets/char_yama.png",
+    "bytes": {
+      "webp": 11854,
+      "avif": 8493,
+      "png": 17696
     }
   },
   "creator_beginner_decks": {
@@ -164,9 +414,9 @@
     "avif": "/assets/creator_beginner_decks.avif",
     "png": "/assets/creator_beginner_decks.png",
     "bytes": {
-      "webp": 12582,
-      "avif": 9558,
-      "png": 81875
+      "webp": 13430,
+      "avif": 11439,
+      "png": 70780
     }
   },
   "creator_champions": {
@@ -174,9 +424,9 @@
     "avif": "/assets/creator_champions.avif",
     "png": "/assets/creator_champions.png",
     "bytes": {
-      "webp": 12366,
-      "avif": 9527,
-      "png": 74240
+      "webp": 14520,
+      "avif": 12757,
+      "png": 79177
     }
   },
   "creator_comebacks": {
@@ -184,9 +434,9 @@
     "avif": "/assets/creator_comebacks.avif",
     "png": "/assets/creator_comebacks.png",
     "bytes": {
-      "webp": 11252,
-      "avif": 8838,
-      "png": 77431
+      "webp": 21840,
+      "avif": 16745,
+      "png": 68838
     }
   },
   "creator_featured_guide": {
@@ -194,9 +444,9 @@
     "avif": "/assets/creator_featured_guide.avif",
     "png": "/assets/creator_featured_guide.png",
     "bytes": {
-      "webp": 12358,
-      "avif": 9561,
-      "png": 74920
+      "webp": 24356,
+      "avif": 18627,
+      "png": 70229
     }
   },
   "creator_top_league": {
@@ -204,9 +454,59 @@
     "avif": "/assets/creator_top_league.avif",
     "png": "/assets/creator_top_league.png",
     "bytes": {
-      "webp": 12502,
-      "avif": 9660,
-      "png": 76189
+      "webp": 25834,
+      "avif": 19500,
+      "png": 69862
+    }
+  },
+  "icon_arrow_down": {
+    "webp": "/assets/icon_arrow_down.webp",
+    "avif": "/assets/icon_arrow_down.avif",
+    "png": "/assets/icon_arrow_down.png",
+    "bytes": {
+      "webp": 5972,
+      "avif": 3199,
+      "png": 13045
+    }
+  },
+  "icon_arrow_up": {
+    "webp": "/assets/icon_arrow_up.webp",
+    "avif": "/assets/icon_arrow_up.avif",
+    "png": "/assets/icon_arrow_up.png",
+    "bytes": {
+      "webp": 5722,
+      "avif": 3184,
+      "png": 12360
+    }
+  },
+  "icon_blessing": {
+    "webp": "/assets/icon_blessing.webp",
+    "avif": "/assets/icon_blessing.avif",
+    "png": "/assets/icon_blessing.png",
+    "bytes": {
+      "webp": 5284,
+      "avif": 3374,
+      "png": 11055
+    }
+  },
+  "icon_cards": {
+    "webp": "/assets/icon_cards.webp",
+    "avif": "/assets/icon_cards.avif",
+    "png": "/assets/icon_cards.png",
+    "bytes": {
+      "webp": 7934,
+      "avif": 4236,
+      "png": 10718
+    }
+  },
+  "icon_check": {
+    "webp": "/assets/icon_check.webp",
+    "avif": "/assets/icon_check.avif",
+    "png": "/assets/icon_check.png",
+    "bytes": {
+      "webp": 4698,
+      "avif": 3252,
+      "png": 10242
     }
   },
   "icon_crown": {
@@ -214,9 +514,9 @@
     "avif": "/assets/icon_crown.avif",
     "png": "/assets/icon_crown.png",
     "bytes": {
-      "webp": 3946,
-      "avif": 3356,
-      "png": 5406
+      "webp": 8226,
+      "avif": 4475,
+      "png": 10836
     }
   },
   "icon_flame": {
@@ -224,9 +524,59 @@
     "avif": "/assets/icon_flame.avif",
     "png": "/assets/icon_flame.png",
     "bytes": {
-      "webp": 2926,
-      "avif": 2838,
-      "png": 4803
+      "webp": 5284,
+      "avif": 3374,
+      "png": 11055
+    }
+  },
+  "icon_helmet": {
+    "webp": "/assets/icon_helmet.webp",
+    "avif": "/assets/icon_helmet.avif",
+    "png": "/assets/icon_helmet.png",
+    "bytes": {
+      "webp": 9036,
+      "avif": 4914,
+      "png": 13539
+    }
+  },
+  "icon_laurel": {
+    "webp": "/assets/icon_laurel.webp",
+    "avif": "/assets/icon_laurel.avif",
+    "png": "/assets/icon_laurel.png",
+    "bytes": {
+      "webp": 10084,
+      "avif": 6308,
+      "png": 13048
+    }
+  },
+  "icon_lock": {
+    "webp": "/assets/icon_lock.webp",
+    "avif": "/assets/icon_lock.avif",
+    "png": "/assets/icon_lock.png",
+    "bytes": {
+      "webp": 7114,
+      "avif": 4197,
+      "png": 11988
+    }
+  },
+  "icon_pattern_laurel": {
+    "webp": "/assets/icon_pattern_laurel.webp",
+    "avif": "/assets/icon_pattern_laurel.avif",
+    "png": "/assets/icon_pattern_laurel.png",
+    "bytes": {
+      "webp": 11624,
+      "avif": 7024,
+      "png": 15063
+    }
+  },
+  "icon_scroll": {
+    "webp": "/assets/icon_scroll.webp",
+    "avif": "/assets/icon_scroll.avif",
+    "png": "/assets/icon_scroll.png",
+    "bytes": {
+      "webp": 9898,
+      "avif": 5524,
+      "png": 13200
     }
   },
   "icon_shield": {
@@ -234,9 +584,9 @@
     "avif": "/assets/icon_shield.avif",
     "png": "/assets/icon_shield.png",
     "bytes": {
-      "webp": 3336,
-      "avif": 2985,
-      "png": 5195
+      "webp": 3904,
+      "avif": 3310,
+      "png": 6152
     }
   },
   "icon_swords": {
@@ -244,9 +594,19 @@
     "avif": "/assets/icon_swords.avif",
     "png": "/assets/icon_swords.png",
     "bytes": {
-      "webp": 4064,
-      "avif": 3300,
-      "png": 3768
+      "webp": 10668,
+      "avif": 6316,
+      "png": 13644
+    }
+  },
+  "icon_temple": {
+    "webp": "/assets/icon_temple.webp",
+    "avif": "/assets/icon_temple.avif",
+    "png": "/assets/icon_temple.png",
+    "bytes": {
+      "webp": 9968,
+      "avif": 5000,
+      "png": 10955
     }
   },
   "icon_trophy": {
@@ -254,9 +614,19 @@
     "avif": "/assets/icon_trophy.avif",
     "png": "/assets/icon_trophy.png",
     "bytes": {
-      "webp": 4892,
-      "avif": 3767,
-      "png": 5487
+      "webp": 9498,
+      "avif": 5047,
+      "png": 13207
+    }
+  },
+  "laurel_frame": {
+    "webp": "/assets/laurel_frame.webp",
+    "avif": "/assets/laurel_frame.avif",
+    "png": "/assets/laurel_frame.png",
+    "bytes": {
+      "webp": 40052,
+      "avif": 28170,
+      "png": 83386
     }
   },
   "reward_gold": {
@@ -264,9 +634,9 @@
     "avif": "/assets/reward_gold.avif",
     "png": "/assets/reward_gold.png",
     "bytes": {
-      "webp": 2932,
-      "avif": 2425,
-      "png": 4514
+      "webp": 14098,
+      "avif": 9236,
+      "png": 17955
     }
   },
   "reward_moondust": {
@@ -274,9 +644,9 @@
     "avif": "/assets/reward_moondust.avif",
     "png": "/assets/reward_moondust.png",
     "bytes": {
-      "webp": 3984,
-      "avif": 3096,
-      "png": 4922
+      "webp": 12762,
+      "avif": 6596,
+      "png": 18303
     }
   },
   "reward_myth_box": {
@@ -284,9 +654,29 @@
     "avif": "/assets/reward_myth_box.avif",
     "png": "/assets/reward_myth_box.png",
     "bytes": {
-      "webp": 3066,
-      "avif": 2628,
-      "png": 4767
+      "webp": 6320,
+      "avif": 5185,
+      "png": 8295
+    }
+  },
+  "reward_stardust": {
+    "webp": "/assets/reward_stardust.webp",
+    "avif": "/assets/reward_stardust.avif",
+    "png": "/assets/reward_stardust.png",
+    "bytes": {
+      "webp": 13870,
+      "avif": 8422,
+      "png": 17301
+    }
+  },
+  "reward_sundust": {
+    "webp": "/assets/reward_sundust.webp",
+    "avif": "/assets/reward_sundust.avif",
+    "png": "/assets/reward_sundust.png",
+    "bytes": {
+      "webp": 15696,
+      "avif": 9079,
+      "png": 17948
     }
   }
 }

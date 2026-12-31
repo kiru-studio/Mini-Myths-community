@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { sfxPlayer } from './sfx.js';
+import { sfxPlayer, type SoundKey } from './sfx.js';
 
 export type GameButtonVariant = 'gold' | 'blue' | 'green' | 'red' | 'purple' | 'inset';
 
@@ -7,16 +7,7 @@ export interface GameButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>
   variant?: GameButtonVariant;
   size?: 'md' | 'sm' | 'icon';
   fullWidth?: boolean;
-  soundKey?:
-    | 'button_press'
-    | 'tab_switch'
-    | 'modal_open'
-    | 'modal_close'
-    | 'vote_select'
-    | 'vote_submit'
-    | 'reward_claim'
-    | 'success_chime'
-    | 'error_buzz';
+  soundKey?: SoundKey;
   children: ReactNode;
 }
 

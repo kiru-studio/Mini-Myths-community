@@ -1,19 +1,14 @@
 import type { ReactNode } from 'react';
 
 export interface GamePanelProps {
-  variant?: 'default' | 'hero' | 'featured' | 'purple';
+  variant?: 'default' | 'cream' | 'hero' | 'featured' | 'purple' | 'royal';
   className?: string;
   children: ReactNode;
 }
 
-export function GamePanel({ variant = 'default', className = '', children }: GamePanelProps) {
-  const classes = [
-    'mm-panel',
-    variant !== 'default' ? `mm-panel--${variant}` : '',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
+export function GamePanel({ variant = 'cream', className = '', children }: GamePanelProps) {
+  const normalized = variant === 'default' ? 'cream' : variant;
+  const classes = ['mm-panel', `mm-panel--${normalized}`, className].filter(Boolean).join(' ');
   return <section className={classes}>{children}</section>;
 }
 
@@ -24,6 +19,7 @@ export interface GamePictureProps {
   alt: string;
   width?: number | undefined;
   height?: number | undefined;
+  fit?: 'cover' | 'contain' | undefined;
   className?: string | undefined;
   eager?: boolean | undefined;
 }
@@ -35,9 +31,11 @@ export function GamePicture({
   alt,
   width,
   height,
+  fit,
   className = '',
   eager = false,
 }: GamePictureProps) {
+  const resolvedFit = fit ?? (width && height && width === height ? 'contain' : 'cover');
   const stem = src.replace(/\.(png|webp|avif)$/i, '');
   const resolvedAvif = avifSrc ?? `${stem}.avif`;
   const resolvedWebp = webpSrc ?? `${stem}.webp`;
@@ -59,7 +57,7 @@ export function GamePicture({
           height={height}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          style={{ width: '100%', height: '100%', objectFit: resolvedFit, display: 'block' }}
         />
       </picture>
     );
@@ -76,7 +74,7 @@ export function GamePicture({
         height={height}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
-        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        style={{ width: '100%', height: '100%', objectFit: resolvedFit, display: 'block' }}
       />
     </picture>
   );

@@ -1,20 +1,46 @@
 -- 002_seed.sql: Production-structured initial dataset for local/staging environments
 
--- Characters (8 Myths + 4 Champions)
+-- Authentic 30 active Characters matching Mini-Verse RosterDatabase.asset (6 Champions + 24 Myths)
 INSERT INTO characters (id, slug, name, role, mythology, portrait_base_path, accent_color, tagline, sort_order) VALUES
-  ('hercules', 'hercules', 'Hercules', 'Myth', 'Greek', '/assets/char_hercules', '#f2aa24', 'Unstoppable Lion Champion', 10),
-  ('agni', 'agni', 'Agni', 'Myth', 'Hindu', '/assets/char_agni', '#e85527', 'Lord of Sacred Flame', 20),
-  ('skadi', 'skadi', 'Skadi', 'Myth', 'Norse', '/assets/char_skadi', '#45b6f7', 'Huntress of Winter Peaks', 30),
-  ('surtr', 'surtr', 'Surtr', 'Myth', 'Norse', '/assets/char_surtr', '#d94c1a', 'Sovereign of Muspelheim', 40),
-  ('ra', 'ra', 'Ra', 'Myth', 'Egyptian', '/assets/char_ra', '#f5b82e', 'Keeper of the Solar Disc', 50),
-  ('murugan', 'murugan', 'Murugan', 'Myth', 'Hindu', '/assets/char_murugan', '#24b47e', 'Wielder of the Golden Vel', 60),
-  ('hel', 'hel', 'Hel', 'Myth', 'Norse', '/assets/char_hel', '#865cd6', 'Mistress of Twin Realms', 70),
-  ('artemis', 'artemis', 'Artemis', 'Myth', 'Greek', '/assets/char_artemis', '#2ea371', 'Silver Arrow of the Moon', 80),
-  ('loki', 'loki', 'Loki', 'Champion', 'Norse', '/assets/char_loki', '#37b864', 'Master of Shadow Trickery', 90),
-  ('zeus', 'zeus', 'Zeus', 'Champion', 'Greek', '/assets/char_zeus', '#4eb8ff', 'Thunder Sovereign of Olympus', 100),
-  ('athena', 'athena', 'Athena', 'Champion', 'Greek', '/assets/char_athena', '#4287f5', 'Tactician of the Aegis', 110),
-  ('thor', 'thor', 'Thor', 'Champion', 'Norse', '/assets/char_thor', '#e0632b', 'Stormbreaker of Asgard', 120)
-ON CONFLICT (id) DO NOTHING;
+  ('athena', 'athena', 'Athena', 'Champion', 'Greek', '/assets/char_athena', '#4287f5', 'Goddess of wisdom. Guards the line behind her owl shield.', 10),
+  ('ares', 'ares', 'Ares', 'Champion', 'Greek', '/assets/char_ares', '#d93829', 'God of war. Charges in with his broad sword.', 20),
+  ('artemis', 'artemis', 'Artemis', 'Champion', 'Greek', '/assets/char_artemis', '#2ea371', 'Huntress of the moon. Picks off enemies from the back line.', 30),
+  ('empusa', 'empusa', 'Empusa', 'Champion', 'Greek', '/assets/char_empusa', '#9b3a72', 'Night spirit with one leg of bronze. Tears into her prey.', 40),
+  ('murugan', 'murugan', 'Murugan', 'Champion', 'Hindu', '/assets/char_murugan', '#24b47e', 'Commander of the gods. Hurls his holy spear, the Vel.', 50),
+  ('yama', 'yama', 'Yama', 'Champion', 'Hindu', '/assets/char_yama', '#56418c', 'Lord of the dead. His mace ends every argument.', 60),
+  ('hercules', 'hercules', 'Hercules', 'Myth', 'Roman', '/assets/char_hercules', '#f2aa24', 'The strongest of all heroes. Needs no weapon but his fists.', 70),
+  ('agni', 'agni', 'Agni', 'Myth', 'Hindu', '/assets/char_agni', '#e85527', 'God of fire. Throws the sacred flame into the crowd.', 80),
+  ('skadi', 'skadi', 'Skadi', 'Myth', 'Norse', '/assets/char_skadi', '#45b6f7', 'Goddess of winter and the hunt. Shoots from afar.', 90),
+  ('surtr', 'surtr', 'Surtr', 'Myth', 'Norse', '/assets/char_surtr', '#d94c1a', 'Fire giant of Muspelheim. Devastating molten strikes.', 100),
+  ('ra', 'ra', 'Ra', 'Myth', 'Egyptian', '/assets/char_ra', '#f5b82e', 'The sun itself. Builds relentless radiant heat.', 110),
+  ('loki', 'loki', 'Loki', 'Myth', 'Norse', '/assets/char_loki', '#37b864', 'The trickster god. Strikes fast with two daggers.', 120),
+  ('hel', 'hel', 'Hel', 'Myth', 'Norse', '/assets/char_hel', '#865cd6', 'Queen of the Norse underworld. Commands risen allies.', 130),
+  ('thor', 'thor', 'Thor', 'Myth', 'Norse', '/assets/char_thor', '#e0632b', 'God of thunder. Calls lightning down with his hammer.', 140),
+  ('odin', 'odin', 'Odin', 'Myth', 'Norse', '/assets/char_odin', '#2d61b8', 'The one-eyed Allfather. Throws his spear from range.', 150),
+  ('achilles', 'achilles', 'Achilles', 'Myth', 'Greek', '/assets/char_achilles', '#e0a31e', 'Hero of the Trojan War. Strikes hard with his golden blade.', 160),
+  ('atalanta', 'atalanta', 'Atalanta', 'Myth', 'Greek', '/assets/char_atalanta', '#3fa857', 'The swift huntress. Reliable ranged precision.', 170),
+  ('heimdall', 'heimdall', 'Heimdall', 'Myth', 'Norse', '/assets/char_heimdall', '#d9b02e', 'Watchman of the gods. Holds the front line.', 180),
+  ('hades', 'hades', 'Hades', 'Myth', 'Greek', '/assets/char_hades', '#52427a', 'Ruler of the underworld. Surprises from beneath the arena.', 190),
+  ('valkyrie', 'valkyrie', 'Valkyrie', 'Myth', 'Norse', '/assets/char_valkyrie', '#4f95e8', 'Chooser of the fallen. Sweeps the line with her great axe.', 200),
+  ('asclepius', 'asclepius', 'Asclepius', 'Myth', 'Greek', '/assets/char_asclepius', '#28b087', 'God of medicine. Keeps allies standing from behind.', 210),
+  ('cupid', 'cupid', 'Cupid', 'Myth', 'Roman', '/assets/char_cupid', '#e35478', 'The little god of love. Fires rapid heart arrows.', 220),
+  ('cyclops', 'cyclops', 'Cyclops', 'Myth', 'Greek', '/assets/char_cyclops', '#7c8b99', 'One-eyed giant. Tough frontline boulder thrower.', 230),
+  ('talos', 'talos', 'Talos', 'Myth', 'Greek', '/assets/char_talos', '#c47c2b', 'Bronze giant built to guard Crete. Crushing greatsword swings.', 240),
+  ('karuppan', 'karuppan', 'Karuppan', 'Myth', 'Hindu', '/assets/char_karuppan', '#b8532a', 'Guardian of the village. Charges forth on his white steed.', 250),
+  ('arjuna', 'arjuna', 'Arjuna', 'Myth', 'Hindu', '/assets/char_arjuna', '#2b95cc', 'The archer who never misses. Fires arrows of divine light.', 260),
+  ('sekhmet', 'sekhmet', 'Sekhmet', 'Myth', 'Egyptian', '/assets/char_sekhmet', '#de8b22', 'Lioness of war and healing. Commands the front line.', 270),
+  ('lancelot', 'lancelot', 'Lancelot', 'Myth', 'Arthurian', '/assets/char_lancelot', '#3d79d1', 'First knight of the Round Table. Unstoppable lance charge.', 280),
+  ('gilgamesh', 'gilgamesh', 'Gilgamesh', 'Myth', 'Mesopotamian', '/assets/char_gilgamesh', '#c98820', 'Giant king of Uruk. Shakes the arena on landing.', 290),
+  ('shango', 'shango', 'Shango', 'Myth', 'Yoruba', '/assets/char_shango', '#d64324', 'King of thunder and fire. Returning double axe.', 300)
+ON CONFLICT (id) DO UPDATE SET
+  slug = EXCLUDED.slug,
+  name = EXCLUDED.name,
+  role = EXCLUDED.role,
+  mythology = EXCLUDED.mythology,
+  portrait_base_path = EXCLUDED.portrait_base_path,
+  accent_color = EXCLUDED.accent_color,
+  tagline = EXCLUDED.tagline,
+  sort_order = EXCLUDED.sort_order;
 
 -- Announcements (with EN/ES/TA/HI/AR translations)
 INSERT INTO announcements (
@@ -106,8 +132,8 @@ INSERT INTO balance_monthly_reports (
       {"characterId":"skadi","characterName":"Skadi","role":"Myth","portraitUrl":"/assets/char_skadi.webp","sharePercent":15}
     ]'::jsonb,
     '[
-      {"characterId":"loki","characterName":"Loki","role":"Champion","portraitUrl":"/assets/char_loki.webp","sharePercent":31},
-      {"characterId":"artemis","characterName":"Artemis","role":"Myth","portraitUrl":"/assets/char_artemis.webp","sharePercent":22},
+      {"characterId":"loki","characterName":"Loki","role":"Myth","portraitUrl":"/assets/char_loki.webp","sharePercent":31},
+      {"characterId":"artemis","characterName":"Artemis","role":"Champion","portraitUrl":"/assets/char_artemis.webp","sharePercent":22},
       {"characterId":"surtr","characterName":"Surtr","role":"Myth","portraitUrl":"/assets/char_surtr.webp","sharePercent":14}
     ]'::jsonb,
     'Players highlighted Loki shadow burst pressure in higher leagues while requesting early-round durability for Hercules.',
@@ -122,19 +148,22 @@ INSERT INTO balance_monthly_reports (
     'Standard Participation',
     '[
       {"characterId":"ra","characterName":"Ra","role":"Myth","portraitUrl":"/assets/char_ra.webp","sharePercent":26},
-      {"characterId":"murugan","characterName":"Murugan","role":"Myth","portraitUrl":"/assets/char_murugan.webp","sharePercent":19},
+      {"characterId":"murugan","characterName":"Murugan","role":"Champion","portraitUrl":"/assets/char_murugan.webp","sharePercent":19},
       {"characterId":"hel","characterName":"Hel","role":"Myth","portraitUrl":"/assets/char_hel.webp","sharePercent":14}
     ]'::jsonb,
     '[
-      {"characterId":"loki","characterName":"Loki","role":"Champion","portraitUrl":"/assets/char_loki.webp","sharePercent":29},
+      {"characterId":"loki","characterName":"Loki","role":"Myth","portraitUrl":"/assets/char_loki.webp","sharePercent":29},
       {"characterId":"surtr","characterName":"Surtr","role":"Myth","portraitUrl":"/assets/char_surtr.webp","sharePercent":20},
-      {"characterId":"zeus","characterName":"Zeus","role":"Champion","portraitUrl":"/assets/char_zeus.webp","sharePercent":13}
+      {"characterId":"ares","characterName":"Ares","role":"Champion","portraitUrl":"/assets/char_ares.webp","sharePercent":13}
     ]'::jsonb,
     'Baseline launch telemetry review across Myth and Champion pairings.',
     'published',
     date_trunc('month', now() AT TIME ZONE 'UTC') - interval '1 month' + interval '2 hours'
   )
-ON CONFLICT (month_key) DO NOTHING;
+ON CONFLICT (month_key) DO UPDATE SET
+  top_buffs = EXCLUDED.top_buffs,
+  top_nerfs = EXCLUDED.top_nerfs,
+  developer_summary = EXCLUDED.developer_summary;
 
 -- Active Community Poll & Archived Poll
 INSERT INTO polls (id, question, description, workflow_state, starts_at, closes_at) VALUES
@@ -176,7 +205,7 @@ INSERT INTO creator_videos (
     'The Ultimate Mini Myths Guide',
     'Mythic Forge',
     'https://www.youtube.com/@MiniMythsOfficial',
-    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/@MiniMythsOfficial/videos',
     '/assets/creator_featured_guide',
     860,
     'English',
@@ -192,7 +221,7 @@ INSERT INTO creator_videos (
     'Best Beginner Decks',
     'AstraPlays',
     'https://www.youtube.com/@MiniMythsOfficial',
-    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/@MiniMythsOfficial/videos',
     '/assets/creator_beginner_decks',
     760,
     'English',
@@ -208,7 +237,7 @@ INSERT INTO creator_videos (
     'Road to the Top League',
     'Kaveri Arena',
     'https://www.youtube.com/@MiniMythsOfficial',
-    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/@MiniMythsOfficial/streams',
     '/assets/creator_top_league',
     585,
     'Tamil',
@@ -224,7 +253,7 @@ INSERT INTO creator_videos (
     'Insane Comebacks',
     'Surya Tactix',
     'https://www.youtube.com/@MiniMythsOfficial',
-    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/@MiniMythsOfficial/shorts',
     '/assets/creator_comebacks',
     310,
     'Hindi',
@@ -240,7 +269,7 @@ INSERT INTO creator_videos (
     'Master Your Champions',
     'Valhalla Vault',
     'https://www.youtube.com/@MiniMythsOfficial',
-    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/@MiniMythsOfficial/playlists',
     '/assets/creator_champions',
     500,
     'English',
@@ -256,7 +285,7 @@ INSERT INTO creator_videos (
     'Estrategias de Panteón',
     'MitoLatino',
     'https://www.youtube.com/@MiniMythsOfficial',
-    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/@MiniMythsOfficial/videos',
     '/assets/creator_beginner_decks',
     615,
     'Spanish',
@@ -267,7 +296,8 @@ INSERT INTO creator_videos (
     'published',
     now() - interval '6 days'
   )
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET
+  video_url = EXCLUDED.video_url;
 
 -- Seasonal Community Event
 INSERT INTO seasonal_events (
@@ -295,9 +325,11 @@ INSERT INTO event_milestones (
 ) VALUES
   ('s1_gold_500', '55555555-5555-4555-8555-555555555501', '500 Gold', 'gold', 500, '/assets/reward_gold', 15000, FALSE, 1),
   ('s1_moondust_100', '55555555-5555-4555-8555-555555555501', '100 Moondust', 'moondust', 100, '/assets/reward_moondust', 30000, FALSE, 2),
-  ('s1_myth_box', '55555555-5555-4555-8555-555555555501', 'Myth Box', 'myth_box', 1, '/assets/reward_myth_box', 50000, FALSE, 3),
-  ('s1_bonus_box', '55555555-5555-4555-8555-555555555501', 'Bonus Myth Box', 'myth_box', 1, '/assets/reward_myth_box', 65000, TRUE, 4)
-ON CONFLICT (id) DO NOTHING;
+  ('s1_myth_box', '55555555-5555-4555-8555-555555555501', 'Olympus Myth Box', 'myth_box', 1, '/assets/box_olympus', 50000, FALSE, 3),
+  ('s1_bonus_box', '55555555-5555-4555-8555-555555555501', 'Bonus Myth Box', 'myth_box', 1, '/assets/box_olympus', 65000, TRUE, 4)
+ON CONFLICT (id) DO UPDATE SET
+  title = EXCLUDED.title,
+  icon_base = EXCLUDED.icon_base;
 
 -- Weekly Event Calendar (Schedule & info only; gameplay remains in Unity Home)
 INSERT INTO weekly_events (
@@ -328,10 +360,11 @@ INSERT INTO weekly_events (
     '66666666-6666-4666-8666-666666666604',
     'S1', 4, 'Champion''s Trial',
     'Put your flagship Champions to the test in the Season 1 finale.',
-    'flame', '/assets/icon_flame',
+    'flame', '/assets/icon_blessing',
     now() + interval '11 days', now() + interval '18 days', 'weekly_champions_trial', 'published'
   )
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET
+  icon_base = EXCLUDED.icon_base;
 
 -- Initial Redeem Code (dev/staging verification; managed via LiveOps in prod)
 INSERT INTO redeem_codes (code, reward_type, reward_amount, reward_label, max_redemptions, expires_at, active) VALUES

@@ -119,7 +119,8 @@
     "becomeTitle": "क्रिएटर बनें",
     "becomeSubtitle": "बनाएं, साझा करें और फ़ीचर हों!",
     "join": "जुड़ें",
-    "versionPrefix": "v{{version}}"
+    "versionPrefix": "v{{version}}",
+    "previewBadge": "प्रीव्यू सूची"
   },
   "events": {
     "globalProgress": "वैश्विक प्रगति",
@@ -138,6 +139,9 @@
     "bonusBanner": "बोनस माइलस्टोन · {{target}}",
     "gracePeriodBanner": "सीज़न समाप्त · दावा {{time}} में बंद होगा",
     "rewardClaimedTitle": "रिवॉर्ड प्राप्त हुआ!",
+    "tapToOpen": "खोलने के लिए टैप करें!",
+    "tapAgain": "फिर से टैप करें!",
+    "oneMore": "एक बार और!",
     "calendarHeading": "इवेंट कैलेंडर",
     "goToEvent": "इवेंट पर जाएं",
     "weekLabel": "सप्ताह {{num}}",

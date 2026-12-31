@@ -13,7 +13,7 @@ import {
   GamePanel,
   GamePicture,
   LockIcon,
-  RiveCelebration,
+  RewardShowcase,
   sfxPlayer,
 } from '@minimyths/ui';
 import { unityBridge } from '@minimyths/unity-bridge';
@@ -42,6 +42,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
   const [homeFallbackWeek, setHomeFallbackWeek] = useState<WeeklyEvent | null>(null);
   const [claimedModal, setClaimedModal] = useState<{
     label: string;
+    rewardType: 'gold' | 'moondust' | 'myth_box' | 'gems' | 'bundle';
     iconUrl: string;
     receiptId: string;
   } | null>(null);
@@ -70,7 +71,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         milestoneId: milestone.id,
         idempotencyKey: `claim:${ev.id}:${milestone.id}`,
       });
-      sfxPlayer.play('reward_claim');
+      sfxPlayer.play(milestone.rewardType === 'myth_box' ? 'tab_switch' : 'reward_claim');
       analyticsMutation.mutate({
         eventName: 'milestone_claimed',
         tab: 'events',
@@ -88,6 +89,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
       if (!sentToUnity.sent) {
         setClaimedModal({
           label: milestone.title,
+          rewardType: res.rewardType,
           iconUrl: milestone.iconUrl,
           receiptId: res.receiptId,
         });
@@ -121,8 +123,19 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
       {/* Season-Long Community Event */}
       {eventQuery.isLoading ? (
         <div className="mm-panel mm-panel--hero">
-          <div className="mm-skeleton" style={{ height: 320 }} />
+          <div className="mm-skeleton" style={{ height: 340 }} />
         </div>
+      ) : eventQuery.isError ? (
+        <GamePanel variant="cream">
+          <div className="mm-stack" style={{ textAlign: 'center', paddingBlock: 12 }}>
+            <h2 className="mm-display mm-section-title" style={{ justifyContent: 'center' }}>
+              {t('common.errorTitle')}
+            </h2>
+            <GameButton variant="gold" onClick={() => void eventQuery.refetch()}>
+              {t('common.errorRetry')}
+            </GameButton>
+          </div>
+        </GamePanel>
       ) : ev ? (
         <GamePanel variant="hero">
           <div className="mm-hero-media">
@@ -136,9 +149,9 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
             </span>
           </div>
 
-          <div className="mm-hero-body" style={{ gap: 14 }}>
+          <div className="mm-hero-body mm-panel--cream" style={{ gap: 13, border: 0, borderRadius: 0, boxShadow: 'none' }}>
             <div style={{ textAlign: 'center', display: 'grid', gap: 4 }}>
-              <h2 className="mm-display" style={{ fontSize: 22 }}>
+              <h2 className="mm-display mm-section-title" style={{ justifyContent: 'center', fontSize: 22 }}>
                 {ev.title}
               </h2>
               <p className="mm-muted">{ev.description}</p>
@@ -189,27 +202,27 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                 <div
                   key={m.id}
                   data-testid={`milestone-card-${m.id}`}
-                  className={`mm-reward-card ${m.status === 'claimable' ? 'is-claimable' : ''}`}
+                  className={`mm-reward-card ${
+                    m.status === 'claimable' ? 'is-claimable' : m.status === 'claimed' ? 'is-claimed' : ''
+                  }`}
                 >
-                  <span className="mm-muted" style={{ fontSize: 11 }}>
+                  <span className="mm-muted" style={{ fontSize: 11.5, fontWeight: 900 }}>
                     {formatLocalizedNumber(m.targetCount, locale, true)}
                   </span>
                   <div className="mm-reward-icon">
-                    <GamePicture src={m.iconUrl} alt={m.title} width={56} height={56} />
+                    <GamePicture src={m.iconUrl} alt={m.title} width={60} height={60} fit="contain" />
                   </div>
                   <strong className="mm-reward-title">{m.title}</strong>
 
                   <div className="mm-reward-footer">
                     {m.status === 'claimed' ? (
-                      <span style={{ color: '#79e88a', fontWeight: 900, fontSize: 12 }}>
-                        ✓ {t('events.claimed')}
-                      </span>
+                      <span className="mm-claimed-tag">✓ {t('events.claimed')}</span>
                     ) : m.status === 'claimable' ? (
                       <GameButton
                         variant="gold"
                         size="sm"
                         fullWidth
-                        soundKey="reward_claim"
+                        soundKey={m.rewardType === 'myth_box' ? 'tab_switch' : 'reward_claim'}
                         data-testid={`claim-milestone-${m.id}`}
                         disabled={claimMutation.isPending}
                         onClick={() => void handleClaimMilestone(m)}
@@ -217,15 +230,15 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                         {t('events.claim')}
                       </GameButton>
                     ) : m.status === 'pending_reconciliation' ? (
-                      <span style={{ color: '#ffd447', fontWeight: 800, fontSize: 11 }}>
+                      <span style={{ color: '#b56002', fontWeight: 900, fontSize: 11 }}>
                         {t('events.pendingReconciliation')}
                       </span>
                     ) : m.status === 'expired' ? (
-                      <span className="mm-muted" style={{ fontSize: 11 }}>
+                      <span className="mm-muted" style={{ fontSize: 11, fontWeight: 800 }}>
                         {t('events.expired')}
                       </span>
                     ) : (
-                      <span className="mm-row" style={{ gap: 4, fontSize: 11, color: '#9fc2ec', fontWeight: 800 }}>
+                      <span className="mm-locked-tag">
                         <LockIcon />
                         <span>
                           {m.status === 'locked_ineligible'
@@ -242,27 +255,30 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
             {/* Player Contribution & Eligibility */}
             <button
               type="button"
-              className="mm-archive-row"
+              className="mm-contrib-bar"
               data-testid="open-eligibility-modal"
               onClick={() => setEligibilityOpen(true)}
             >
-              <div className="mm-stack" style={{ gap: 2 }}>
-                <span>{t('events.yourContribution')}</span>
-                <span
-                  style={{
-                    fontSize: 12,
-                    color: isEligible ? '#79e88a' : '#ffd447',
-                    fontWeight: 800,
-                  }}
-                >
-                  {isEligible
-                    ? `✓ ${t('events.eligible')}`
-                    : t('events.notEligible', { remaining: Math.max(0, minimumRequired - contributionCount) })}
-                </span>
+              <div className="mm-row" style={{ gap: 9 }}>
+                <img src="/assets/icon_laurel.png" alt="" width={28} height={28} style={{ objectFit: 'contain' }} />
+                <div className="mm-stack" style={{ gap: 1 }}>
+                  <span style={{ fontWeight: 900, fontSize: 14 }}>{t('events.yourContribution')}</span>
+                  <span
+                    style={{
+                      fontSize: 12,
+                      color: isEligible ? '#167a29' : '#c25400',
+                      fontWeight: 900,
+                    }}
+                  >
+                    {isEligible
+                      ? `✓ ${t('events.eligible')}`
+                      : t('events.notEligible', { remaining: Math.max(0, minimumRequired - contributionCount) })}
+                  </span>
+                </div>
               </div>
-              <strong style={{ color: '#ffd447', fontSize: 15 }}>
+              <span className="mm-contrib-duels">
                 {t('events.duelsUnit', { count: formatLocalizedNumber(contributionCount, locale) })} ⓘ
-              </strong>
+              </span>
             </button>
 
             {/* Optional Bonus Milestones (rendered only when configured) */}
@@ -291,7 +307,9 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
       {/* Weekly Event Calendar (Schedule & Home Deep-Link Only) */}
       <div className="mm-section-heading">
         <h2 className="mm-display mm-section-title">{t('events.calendarHeading')}</h2>
-        {calendarQuery.data && <span className="mm-muted">{calendarQuery.data.seasonName}</span>}
+        {calendarQuery.data && (
+          <span className="mm-badge mm-badge--dark">{calendarQuery.data.seasonName}</span>
+        )}
       </div>
 
       <div className="mm-timeline">
@@ -310,9 +328,9 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
             <div className="mm-week-card">
               {w.status === 'live' && (
                 <div className="mm-row mm-between" style={{ fontSize: 12, fontWeight: 900 }}>
-                  <span style={{ color: '#79e88a' }}>● {t('common.liveNow')}</span>
+                  <span className="mm-live-pill">● {t('common.liveNow')}</span>
                   {w.countdownSeconds !== null && (
-                    <span style={{ color: '#ffd447' }}>
+                    <span style={{ color: '#9b5802', fontWeight: 900 }}>
                       {t('events.endsIn', { time: formatCountdownDuration(w.countdownSeconds) })}
                     </span>
                   )}
@@ -327,10 +345,10 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
               >
                 <div className="mm-row mm-grow">
                   <div className="mm-week-icon">
-                    <GamePicture src={w.iconUrl} alt={w.title} width={38} height={38} />
+                    <GamePicture src={w.iconUrl} alt={w.title} width={40} height={40} fit="contain" />
                   </div>
                   <div className="mm-stack" style={{ gap: 2 }}>
-                    <strong style={{ fontSize: 15, color: '#ffffff' }}>{w.title}</strong>
+                    <strong style={{ fontSize: 15.5, color: 'var(--mm-cream-ink)' }}>{w.title}</strong>
                     <span className="mm-muted" style={{ fontSize: 12 }}>
                       {formatLocalizedDateRange(w.startsAt, w.endsAt, locale)}
                     </span>
@@ -340,7 +358,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                       </span>
                     )}
                     {w.status === 'upcoming' && w.countdownSeconds !== null && (
-                      <span style={{ fontSize: 11, color: '#ffd447', fontWeight: 800 }}>
+                      <span style={{ fontSize: 11.5, color: '#9b5802', fontWeight: 900 }}>
                         {t('events.startsIn', { time: formatCountdownDuration(w.countdownSeconds) })}
                       </span>
                     )}
@@ -371,7 +389,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         closeLabel={t('common.close')}
         onClose={() => setEligibilityOpen(false)}
       >
-        <p style={{ lineHeight: 1.5, fontSize: 14 }}>
+        <p style={{ lineHeight: 1.5, fontSize: 14, color: 'var(--mm-cream-ink)', fontWeight: 700 }}>
           {t('events.eligibilityModalBody', { min: minimumRequired })}
         </p>
         <div className="mm-timer-box">
@@ -394,21 +412,26 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
           <div key={bm.id} className="mm-row mm-between">
             <div className="mm-row">
               <div className="mm-reward-icon">
-                <GamePicture src={bm.iconUrl} alt={bm.title} width={56} height={56} />
+                <GamePicture src={bm.iconUrl} alt={bm.title} width={56} height={56} fit="contain" />
               </div>
               <div className="mm-stack" style={{ gap: 2 }}>
-                <strong>{bm.title}</strong>
+                <strong style={{ color: 'var(--mm-cream-ink)' }}>{bm.title}</strong>
                 <span className="mm-muted">
                   {formatLocalizedNumber(bm.targetCount, locale)} {ev?.objectiveLabel}
                 </span>
               </div>
             </div>
             {bm.status === 'claimable' ? (
-              <GameButton variant="gold" size="sm" onClick={() => void handleClaimMilestone(bm)}>
+              <GameButton
+                variant="gold"
+                size="sm"
+                data-testid={`claim-milestone-${bm.id}`}
+                onClick={() => void handleClaimMilestone(bm)}
+              >
                 {t('events.claim')}
               </GameButton>
             ) : bm.status === 'claimed' ? (
-              <span style={{ color: '#79e88a', fontWeight: 900 }}>✓ {t('events.claimed')}</span>
+              <span className="mm-claimed-tag">✓ {t('events.claimed')}</span>
             ) : (
               <LockIcon />
             )}
@@ -428,7 +451,9 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
             <span className="mm-muted">
               {formatLocalizedDateRange(selectedWeek.startsAt, selectedWeek.endsAt, locale)}
             </span>
-            <p style={{ lineHeight: 1.5, fontSize: 14 }}>{selectedWeek.description}</p>
+            <p style={{ lineHeight: 1.5, fontSize: 14, color: 'var(--mm-cream-ink)', fontWeight: 700 }}>
+              {selectedWeek.description}
+            </p>
             {selectedWeek.status === 'live' && (
               <GameButton
                 variant="gold"
@@ -446,7 +471,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         )}
       </GameModal>
 
-      {/* Modal: Reward Claimed Celebration (browser fallback when native Unity overlay absent) */}
+      {/* Modal: Interactive Reward / Myth Box Opening Celebration */}
       <GameModal
         open={Boolean(claimedModal)}
         title={t('events.rewardClaimedTitle')}
@@ -454,18 +479,19 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         onClose={() => setClaimedModal(null)}
       >
         {claimedModal && (
-          <div className="mm-stack" style={{ justifyItems: 'center', textAlign: 'center' }}>
-            <RiveCelebration active reducedMotion={reducedMotion} appPaused={appPaused} />
-            <div style={{ width: 92, height: 92 }}>
-              <GamePicture src={claimedModal.iconUrl} alt={claimedModal.label} width={92} height={92} />
-            </div>
-            <h3 className="mm-display" style={{ fontSize: 22, color: '#ffd447' }}>
-              {claimedModal.label}
-            </h3>
-            <GameButton variant="gold" fullWidth onClick={() => setClaimedModal(null)}>
-              {t('common.continue')}
-            </GameButton>
-          </div>
+          <RewardShowcase
+            rewardType={claimedModal.rewardType}
+            rewardLabel={claimedModal.label}
+            iconUrl={claimedModal.iconUrl}
+            receiptId={claimedModal.receiptId}
+            reducedMotion={reducedMotion}
+            appPaused={appPaused}
+            continueLabel={t('common.continue')}
+            tapOpenLabel={t('events.tapToOpen')}
+            tapAgainLabel={t('events.tapAgain')}
+            oneMoreLabel={t('events.oneMore')}
+            onContinue={() => setClaimedModal(null)}
+          />
         )}
       </GameModal>
 
@@ -476,7 +502,9 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         closeLabel={t('common.close')}
         onClose={() => setHomeFallbackWeek(null)}
       >
-        <p style={{ lineHeight: 1.5, fontSize: 14 }}>{t('events.homeFallbackBody')}</p>
+        <p style={{ lineHeight: 1.5, fontSize: 14, color: 'var(--mm-cream-ink)', fontWeight: 700 }}>
+          {t('events.homeFallbackBody')}
+        </p>
         <GameButton variant="gold" onClick={() => setHomeFallbackWeek(null)}>
           {t('common.continue')}
         </GameButton>

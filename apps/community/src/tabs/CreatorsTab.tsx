@@ -71,7 +71,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
 
   const handleLanguageSelect = (lang: string) => {
     setLanguage(lang);
-    setLimit(3); // Reset pagination when changing filter
+    setLimit(3);
     setLangMenuOpen(false);
     analyticsMutation.mutate({
       eventName: 'creator_filter_changed',
@@ -82,7 +82,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
 
   const handleCategorySelect = (cat: CreatorCategory) => {
     setCategory(cat);
-    setLimit(3); // Reset pagination when changing filter
+    setLimit(3);
     analyticsMutation.mutate({
       eventName: 'creator_filter_changed',
       tab: 'creators',
@@ -94,6 +94,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
   const videos = videosQuery.data?.items ?? [];
   const availableLanguages = videosQuery.data?.availableLanguages ?? ['All'];
   const hasMore = Boolean(videosQuery.data?.nextCursor);
+  const isMockMode = import.meta.env.VITE_STANDALONE_MOCK === 'true';
 
   return (
     <div className="mm-tab-stage">
@@ -105,9 +106,14 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
               <TabCreatorsIcon active={false} />
               <span>{t('creators.featuredHeading')}</span>
             </h2>
+            {isMockMode && (
+              <span className="mm-badge mm-badge--dark" data-testid="creators-preview-badge">
+                {t('creators.previewBadge')}
+              </span>
+            )}
           </div>
 
-          <GamePanel variant="featured">
+          <GamePanel variant="featured" className="mm-featured-layout">
             <button
               type="button"
               className="mm-video-thumb-btn"
@@ -128,22 +134,24 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
               <button
                 type="button"
                 className="mm-text-link mm-display"
-                style={{ fontSize: 19 }}
+                style={{ fontSize: 18 }}
                 onClick={() => openVideo(featured)}
               >
                 {featured.title}
               </button>
-              <button
-                type="button"
-                className="mm-channel-link"
-                onClick={() => openChannel(featured)}
-              >
-                {featured.creatorName} ↗
-              </button>
-              <span className="mm-muted">
-                {featured.language} · {formatRelativeTime(featured.publishedAt, locale)} ·{' '}
-                {t('creators.versionPrefix', { version: featured.gameVersion })}
-              </span>
+              <div className="mm-row mm-between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="mm-channel-link"
+                  onClick={() => openChannel(featured)}
+                >
+                  {featured.creatorName} ↗
+                </button>
+                <span className="mm-muted" style={{ fontSize: 12 }}>
+                  {featured.language} · {formatRelativeTime(featured.publishedAt, locale)} ·{' '}
+                  {t('creators.versionPrefix', { version: featured.gameVersion })}
+                </span>
+              </div>
             </div>
           </GamePanel>
         </>
@@ -199,16 +207,16 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
         ))}
       </div>
 
-      {/* Curated Video List */}
+      {/* Curated Video List inside clean Cream Feed Card */}
       {videosQuery.isLoading ? (
         <div className="mm-stack">
-          <div className="mm-skeleton" style={{ height: 92 }} />
-          <div className="mm-skeleton" style={{ height: 92 }} />
+          <div className="mm-skeleton" style={{ height: 96 }} />
+          <div className="mm-skeleton" style={{ height: 96 }} />
         </div>
       ) : videos.length === 0 ? (
-        <GamePanel>
+        <GamePanel variant="cream">
           <div style={{ textAlign: 'center', display: 'grid', gap: 10, paddingBlock: 10 }}>
-            <h3 className="mm-display" style={{ fontSize: 18 }}>
+            <h3 className="mm-display mm-section-title" style={{ justifyContent: 'center' }}>
               {t('creators.emptyTitle')}
             </h3>
             <p className="mm-muted">{t('creators.emptySubtitle')}</p>
@@ -226,7 +234,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
           </div>
         </GamePanel>
       ) : (
-        <div>
+        <GamePanel variant="cream" className="mm-creator-feed">
           {videos.map((v) => (
             <article key={v.id} className="mm-creator-row" data-testid={`creator-video-${v.id}`}>
               <button
@@ -262,7 +270,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
               </div>
             </article>
           ))}
-        </div>
+        </GamePanel>
       )}
 
       {/* Conditional Load More */}

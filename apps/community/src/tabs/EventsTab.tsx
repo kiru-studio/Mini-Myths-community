@@ -260,7 +260,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
               onClick={() => setEligibilityOpen(true)}
             >
               <div className="mm-row" style={{ gap: 9 }}>
-                <img src="/assets/icon_laurel.png" alt="" width={28} height={28} style={{ objectFit: 'contain' }} />
+                <img src="/assets/icon_laurel.png?v=20261231b" alt="" width={28} height={28} style={{ objectFit: 'contain' }} />
                 <div className="mm-stack" style={{ gap: 1 }}>
                   <span style={{ fontWeight: 900, fontSize: 14 }}>{t('events.yourContribution')}</span>
                   <span

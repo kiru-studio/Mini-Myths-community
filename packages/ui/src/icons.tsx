@@ -1,7 +1,7 @@
 export function BrandShieldIcon({ className = '' }: { className?: string }) {
   return (
     <img
-      src="/assets/icon_temple.png"
+      src="/assets/icon_temple.png?v=20261231b"
       alt=""
       width={40}
       height={40}
@@ -15,7 +15,7 @@ export function BrandShieldIcon({ className = '' }: { className?: string }) {
 export function TabNewsIcon({ active }: { active?: boolean }) {
   return (
     <img
-      src="/assets/icon_scroll.png"
+      src="/assets/icon_scroll.png?v=20261231b"
       alt=""
       width={22}
       height={22}
@@ -33,7 +33,7 @@ export function TabNewsIcon({ active }: { active?: boolean }) {
 export function TabCreatorsIcon({ active }: { active?: boolean }) {
   return (
     <img
-      src="/assets/icon_cards.png"
+      src="/assets/icon_cards.png?v=20261231b"
       alt=""
       width={22}
       height={22}
@@ -51,7 +51,7 @@ export function TabCreatorsIcon({ active }: { active?: boolean }) {
 export function TabEventsIcon({ active }: { active?: boolean }) {
   return (
     <img
-      src="/assets/icon_trophy.png"
+      src="/assets/icon_trophy.png?v=20261231b"
       alt=""
       width={22}
       height={22}
@@ -69,7 +69,7 @@ export function TabEventsIcon({ active }: { active?: boolean }) {
 export function MythsHelmetIcon() {
   return (
     <img
-      src="/assets/icon_helmet.png"
+      src="/assets/icon_helmet.png?v=20261231b"
       alt=""
       width={20}
       height={20}
@@ -82,7 +82,7 @@ export function MythsHelmetIcon() {
 export function ChampionsCrownIcon() {
   return (
     <img
-      src="/assets/icon_crown.png"
+      src="/assets/icon_crown.png?v=20261231b"
       alt=""
       width={20}
       height={20}
@@ -117,7 +117,7 @@ export function ChevronIcon({ direction = 'right' }: { direction?: 'left' | 'rig
 export function ArchiveIcon() {
   return (
     <img
-      src="/assets/icon_scroll.png"
+      src="/assets/icon_scroll.png?v=20261231b"
       alt=""
       width={20}
       height={20}
@@ -151,7 +151,7 @@ export function BalanceScaleIcon() {
 export function LockIcon() {
   return (
     <img
-      src="/assets/icon_lock.png"
+      src="/assets/icon_lock.png?v=20261231b"
       alt=""
       width={18}
       height={18}

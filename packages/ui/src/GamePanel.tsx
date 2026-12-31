@@ -24,6 +24,15 @@ export interface GamePictureProps {
   eager?: boolean | undefined;
 }
 
+const ASSET_REV = 'v=20261231b';
+
+function withAssetRevision(url: string): string {
+  if (url.startsWith('/assets/') && !url.includes('?')) {
+    return `${url}?${ASSET_REV}`;
+  }
+  return url;
+}
+
 export function GamePicture({
   src,
   webpSrc,
@@ -65,10 +74,10 @@ export function GamePicture({
 
   return (
     <picture className={className} style={{ display: 'block', width: '100%', height: '100%' }}>
-      <source srcSet={resolvedAvif} type="image/avif" />
-      <source srcSet={resolvedWebp} type="image/webp" />
+      <source srcSet={withAssetRevision(resolvedAvif)} type="image/avif" />
+      <source srcSet={withAssetRevision(resolvedWebp)} type="image/webp" />
       <img
-        src={resolvedPng}
+        src={withAssetRevision(resolvedPng)}
         alt={alt}
         width={width}
         height={height}

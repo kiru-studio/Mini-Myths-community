@@ -43,6 +43,28 @@ export function GamePicture({
   const resolvedWebp = webpSrc ?? `${stem}.webp`;
   const resolvedPng = src.endsWith('.png') ? src : `${stem}.png`;
 
+  const assetMap =
+    typeof window !== 'undefined'
+      ? (window as unknown as { __MM_ASSET_MAP__?: Record<string, string> }).__MM_ASSET_MAP__
+      : undefined;
+  const inlinedSrc = assetMap?.[resolvedWebp] ?? assetMap?.[resolvedPng] ?? assetMap?.[src];
+
+  if (inlinedSrc) {
+    return (
+      <picture className={className} style={{ display: 'block', width: '100%', height: '100%' }}>
+        <img
+          src={inlinedSrc}
+          alt={alt}
+          width={width}
+          height={height}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        />
+      </picture>
+    );
+  }
+
   return (
     <picture className={className} style={{ display: 'block', width: '100%', height: '100%' }}>
       <source srcSet={resolvedAvif} type="image/avif" />

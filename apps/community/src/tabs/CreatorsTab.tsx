@@ -1,14 +1,8 @@
 import type { CreatorCategory, CreatorVideo, SocialLinks } from '@minimyths/contracts';
 import { formatRelativeTime, useTranslation } from '@minimyths/localization';
-import {
-  ChevronIcon,
-  GameButton,
-  GamePanel,
-  GamePicture,
-  TabCreatorsIcon,
-} from '@minimyths/ui';
+import { GameButton, GamePanel, GamePicture, TabCreatorsIcon } from '@minimyths/ui';
 import { unityBridge } from '@minimyths/unity-bridge';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { communityHooks, useToast } from '../context/CommunityContext.js';
 
 export interface CreatorsTabProps {
@@ -22,26 +16,16 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
   const { t } = useTranslation();
   const { showToast } = useToast();
 
-  const [language, setLanguage] = useState<string>('All');
   const [category, setCategory] = useState<CreatorCategory>('All');
   const [limit, setLimit] = useState<number>(3);
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const featuredQuery = communityHooks.useFeaturedCreatorQuery();
-  const videosQuery = communityHooks.useCreatorVideosQuery(language, category, limit);
+  const featuredQuery = communityHooks.useFeaturedCreatorQuery(locale);
+  const videosQuery = communityHooks.useCreatorVideosQuery(locale, category, limit);
   const analyticsMutation = communityHooks.useAnalyticsEventMutation();
 
   useEffect(() => {
-    const onDocClick = (ev: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(ev.target as Node)) {
-        setLangMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, []);
+    setLimit(3);
+  }, [locale]);
 
   const openVideo = (video: CreatorVideo) => {
     analyticsMutation.mutate({
@@ -69,30 +53,18 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
     }
   };
 
-  const handleLanguageSelect = (lang: string) => {
-    setLanguage(lang);
-    setLimit(3);
-    setLangMenuOpen(false);
-    analyticsMutation.mutate({
-      eventName: 'creator_filter_changed',
-      tab: 'creators',
-      metadata: { language: lang, category },
-    });
-  };
-
   const handleCategorySelect = (cat: CreatorCategory) => {
     setCategory(cat);
     setLimit(3);
     analyticsMutation.mutate({
       eventName: 'creator_filter_changed',
       tab: 'creators',
-      metadata: { language, category: cat },
+      metadata: { locale, category: cat },
     });
   };
 
   const featured = featuredQuery.data?.featured;
   const videos = videosQuery.data?.items ?? [];
-  const availableLanguages = videosQuery.data?.availableLanguages ?? ['All'];
   const hasMore = Boolean(videosQuery.data?.nextCursor);
   const isMockMode = import.meta.env.VITE_STANDALONE_MOCK === 'true';
 
@@ -157,39 +129,9 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
         </>
       )}
 
-      {/* Creator Feed Header + Language Dropdown */}
+      {/* Creator Feed Header */}
       <div className="mm-section-heading">
         <h2 className="mm-display mm-section-title">{t('creators.feedHeading')}</h2>
-
-        <div className="mm-lang-dropdown" ref={dropdownRef}>
-          <GameButton
-            variant="inset"
-            size="sm"
-            data-testid="creator-language-btn"
-            aria-expanded={langMenuOpen}
-            onClick={() => setLangMenuOpen((prev) => !prev)}
-          >
-            <span>{language === 'All' ? t('creators.allLanguages') : language}</span>
-            <ChevronIcon direction="down" />
-          </GameButton>
-
-          {langMenuOpen && (
-            <div className="mm-lang-menu" role="menu">
-              {availableLanguages.map((lang) => (
-                <GameButton
-                  key={lang}
-                  variant={lang === language ? 'gold' : 'inset'}
-                  size="sm"
-                  data-testid={`lang-option-${lang}`}
-                  onClick={() => handleLanguageSelect(lang)}
-                >
-                  {lang === 'All' ? t('creators.allLanguages') : lang}
-                  {lang === language ? ' ✓' : ''}
-                </GameButton>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
 
       {/* Category Filter Ribbon */}
@@ -224,7 +166,6 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
               variant="gold"
               data-testid="reset-creator-filters"
               onClick={() => {
-                setLanguage('All');
                 setCategory('All');
                 setLimit(3);
               }}

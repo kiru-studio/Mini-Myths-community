@@ -220,11 +220,16 @@ test.describe('Mini Myths Community Full-Stack E2E & Visual Verification', () =>
     await expect(page.getByTestId('feedback-reference-id')).toContainText('MM-');
     await page.getByRole('button', { name: 'CONTINUE' }).click();
 
-    // Creators Tab: aspect ratio, language+category filters, empty reset, load more
+    // Creators Tab: no language dropdown, English default priority + fallback, category filters, load more
     const tabSwitchStart = Date.now();
     await page.getByTestId('tab-creators').click();
     await expect(page.getByText('The Ultimate Mini Myths Guide')).toBeVisible();
     const firstTabSwitchMs = Date.now() - tabSwitchStart;
+    await expect(page.getByTestId('creator-language-btn')).toHaveCount(0);
+    await expect(page.locator('.mm-creator-row').nth(0)).toContainText('Best Beginner Decks');
+    await expect(page.locator('.mm-creator-row').nth(0)).toContainText('English');
+    await expect(page.locator('.mm-creator-row').nth(1)).toContainText('Master Your Champions');
+    await expect(page.locator('.mm-creator-row').nth(1)).toContainText('English');
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'e2e-02-creators.png'), fullPage: true });
 
@@ -236,16 +241,42 @@ test.describe('Mini Myths Community Full-Stack E2E & Visual Verification', () =>
     });
     expect(aspectOk).toBe(true);
 
-    await page.getByTestId('creator-language-btn').click();
-    await page.getByTestId('lang-option-Tamil').click();
-    await expect(page.getByText('Road to the Top League')).toBeVisible();
+    // Category filters keep fallback languages accessible cleanly
+    await page.getByTestId('category-btn-Gameplay').click();
+    await expect(page.locator('.mm-creator-row').first()).toContainText('Road to the Top League');
+    await expect(page.locator('.mm-creator-row').first()).toContainText('Tamil');
+
+    await page.getByTestId('category-btn-Highlights').click();
+    await expect(page.locator('.mm-creator-row').first()).toContainText('Insane Comebacks');
 
     await page.getByTestId('category-btn-Guides').click();
-    await expect(page.getByText('No matching videos')).toBeVisible();
-    await page.getByTestId('reset-creator-filters').click();
+    await expect(page.getByTestId('creators-load-more')).toHaveCount(0);
+
+    await page.getByTestId('category-btn-All').click();
     await expect(page.getByTestId('creators-load-more')).toBeVisible();
     await page.getByTestId('creators-load-more').click();
-    await expect(page.getByText('Master Your Champions')).toBeVisible();
+    await expect(page.getByText('Estrategias de Panteón')).toBeVisible();
+
+    // Native game language preference (ta) prioritizes Tamil creator video to top
+    await page.evaluate(() => {
+      window.__miniMythsBridgeReceive?.({
+        version: 1,
+        requestId: 'bridge-creators-ta',
+        action: 'updatePreferences',
+        payload: { locale: 'ta' },
+      });
+    });
+    await expect(page.locator('.mm-creator-row').nth(0)).toContainText('Road to the Top League');
+    await expect(page.locator('.mm-creator-row').nth(0)).toContainText('Tamil');
+    await page.evaluate(() => {
+      window.__miniMythsBridgeReceive?.({
+        version: 1,
+        requestId: 'bridge-creators-en',
+        action: 'updatePreferences',
+        payload: { locale: 'en' },
+      });
+    });
+    await expect(page.locator('.mm-creator-row').nth(0)).toContainText('Best Beginner Decks');
 
     // Events Tab: seasonal challenge, claim reward, weekly calendar
     await page.getByTestId('tab-events').click();

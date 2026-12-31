@@ -461,4 +461,32 @@ describe('Mini Myths Community Production API & PostgreSQL 17 Integration', () =
     });
     expect(postDelBootstrap.json().authenticated).toBe(false);
   });
+
+  it('prioritizes creator videos matching player game locale while preserving fallback languages', async () => {
+    const enRes = await app.inject({
+      method: 'GET',
+      url: '/v1/creators/videos?locale=en&category=All&limit=10',
+    });
+    expect(enRes.statusCode).toBe(200);
+    const enItems = (enRes.json() as { items: Array<{ language: string }> }).items;
+    expect(enItems.slice(0, 2).every((v) => v.language === 'English')).toBe(true);
+    expect(enItems.some((v) => v.language === 'Tamil')).toBe(true);
+
+    const taRes = await app.inject({
+      method: 'GET',
+      url: '/v1/creators/videos?locale=ta&category=All&limit=10',
+    });
+    expect(taRes.statusCode).toBe(200);
+    const taItems = (taRes.json() as { items: Array<{ language: string }> }).items;
+    expect(taItems[0]?.language).toBe('Tamil');
+    expect(taItems.slice(1, 3).every((v) => v.language === 'English')).toBe(true);
+
+    const hlRes = await app.inject({
+      method: 'GET',
+      url: '/v1/creators/videos?locale=en&category=Highlights&limit=10',
+    });
+    expect(hlRes.statusCode).toBe(200);
+    const hlItems = (hlRes.json() as { items: Array<{ language: string }> }).items;
+    expect(hlItems[0]?.language).toBe('Hindi');
+  });
 });

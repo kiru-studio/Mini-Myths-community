@@ -116,17 +116,19 @@ describe('Community UI Component Boundaries & Interactions', () => {
     vi.unstubAllGlobals();
   });
 
-  it('CreatorsTab handles empty combined filters with reset recovery and conditional pagination', async () => {
+  it('CreatorsTab removes language dropdown, retains video language metadata, and supports category reset & inherited locale', async () => {
     await initCommunityI18n('en');
 
+    const requestedUrls: string[] = [];
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
+        requestedUrls.push(url);
         if (url.includes('/v1/creators/featured')) {
           return new Response(JSON.stringify({ featured: null }), { status: 200 });
         }
-        if (url.includes('language=Tamil') && url.includes('category=Guides')) {
+        if (url.includes('category=Guides')) {
           return new Response(
             JSON.stringify({
               items: [],
@@ -165,27 +167,70 @@ describe('Community UI Component Boundaries & Interactions', () => {
       })
     );
 
-    render(
-      wrapWithQuery(
+    const qc = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const { rerender } = render(
+      <QueryClientProvider client={qc}>
         <CreatorsTab
           locale="en"
           links={{ discordUrl: null, youtubeUrl: null, redditUrl: null, becomeCreatorUrl: null }}
         />
-      )
+      </QueryClientProvider>
     );
 
     expect(await screen.findByText('Road to Top League')).toBeInTheDocument();
+    expect(screen.getByText(/Tamil/)).toBeInTheDocument();
+    expect(screen.queryByTestId('creator-language-btn')).not.toBeInTheDocument();
     expect(screen.queryByTestId('creators-load-more')).not.toBeInTheDocument();
+    expect(screen.getByTestId('category-btn-All')).toBeInTheDocument();
+    expect(screen.getByTestId('category-btn-Guides')).toBeInTheDocument();
+    expect(screen.getByTestId('category-btn-Gameplay')).toBeInTheDocument();
+    expect(screen.getByTestId('category-btn-Highlights')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId('creator-language-btn'));
-    fireEvent.click(await screen.findByTestId('lang-option-Tamil'));
     fireEvent.click(screen.getByTestId('category-btn-Guides'));
-
     expect(await screen.findByText('No matching videos')).toBeInTheDocument();
+    expect(screen.getByText('Try selecting another category filter.')).toBeInTheDocument();
+
     fireEvent.click(screen.getByTestId('reset-creator-filters'));
     expect(await screen.findByText('Road to Top League')).toBeInTheDocument();
 
+    rerender(
+      <QueryClientProvider client={qc}>
+        <CreatorsTab
+          locale="ta"
+          links={{ discordUrl: null, youtubeUrl: null, redditUrl: null, becomeCreatorUrl: null }}
+        />
+      </QueryClientProvider>
+    );
+
+    await screen.findByText('Road to Top League');
+    expect(requestedUrls.some((u) => u.includes('/v1/creators/videos?locale=ta'))).toBe(true);
+
     vi.unstubAllGlobals();
+  });
+
+  it('Mock backend prioritizes creator videos matching inherited game locale with other languages as fallback', async () => {
+    const { installStandaloneMockFetch } = await import(
+      '../../apps/community/src/mock/standaloneBackend.js'
+    );
+    window.history.replaceState({}, '', '/');
+    installStandaloneMockFetch();
+
+    const enRes = await fetch('/api/v1/creators/videos?locale=en&category=All&limit=5');
+    const enJson = (await enRes.json()) as { items: Array<{ language: string; title: string }> };
+    expect(enJson.items.slice(0, 2).every((v) => v.language === 'English')).toBe(true);
+    expect(enJson.items.some((v) => v.language !== 'English')).toBe(true);
+
+    const taRes = await fetch('/api/v1/creators/videos?locale=ta&category=All&limit=5');
+    const taJson = (await taRes.json()) as { items: Array<{ language: string; title: string }> };
+    expect(taJson.items[0]?.language).toBe('Tamil');
+    expect(taJson.items.slice(1, 3).every((v) => v.language === 'English')).toBe(true);
+
+    const fallbackRes = await fetch('/api/v1/creators/videos?locale=en&category=Highlights&limit=3');
+    const fallbackJson = (await fallbackRes.json()) as { items: Array<{ language: string; category: string }> };
+    expect(fallbackJson.items.length).toBeGreaterThan(0);
+    expect(fallbackJson.items[0]?.language).toBe('Hindi');
   });
 
   it('EventsTab separates seasonal claims from Home weekly event calendar', async () => {

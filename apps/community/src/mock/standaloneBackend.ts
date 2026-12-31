@@ -238,6 +238,33 @@ const ANNOUNCEMENT_SEED = [
   },
 ];
 
+const LOCALE_TO_VIDEO_LANGUAGE: Record<string, string> = {
+  en: 'English',
+  es: 'Spanish',
+  ta: 'Tamil',
+  hi: 'Hindi',
+  ar: 'Arabic',
+};
+
+function resolvePreferredVideoLanguage(localeParam?: string | null): string {
+  const base = (localeParam ?? 'en').toLowerCase().split(/[-_]/)[0] ?? 'en';
+  return LOCALE_TO_VIDEO_LANGUAGE[base] ?? 'English';
+}
+
+function prioritizeVideosByLanguage(videos: CreatorVideo[], preferredLanguage: string): CreatorVideo[] {
+  const target = preferredLanguage.toLowerCase();
+  const rank = (videoLanguage: string): number => {
+    const normalized = videoLanguage.toLowerCase();
+    if (normalized === target) return 0;
+    if (normalized === 'english') return 1;
+    return 2;
+  };
+  return videos
+    .map((video, index) => ({ video, index, score: rank(video.language) }))
+    .sort((a, b) => a.score - b.score || a.index - b.index)
+    .map((entry) => entry.video);
+}
+
 const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444401',
@@ -822,23 +849,32 @@ export function installStandaloneMockFetch(): void {
     }
 
     if (endpoint === '/v1/creators/featured' && method === 'GET') {
-      return jsonResponse({ featured: CREATORS_SEED.find((c) => c.isFeatured) ?? null });
+      const localeParam = parsed.searchParams.get('locale') ?? state.locale;
+      const preferredLanguage = resolvePreferredVideoLanguage(localeParam);
+      const featuredCandidates = prioritizeVideosByLanguage(
+        CREATORS_SEED.filter((c) => c.isFeatured),
+        preferredLanguage
+      );
+      return jsonResponse({ featured: featuredCandidates[0] ?? null });
     }
 
     if (endpoint === '/v1/creators/videos' && method === 'GET') {
       if (state.scenario === 'offline_error') {
         return errResponse(503, 'SERVICE_UNAVAILABLE', 'Simulated network outage for preview error recovery inspection.');
       }
-      const language = parsed.searchParams.get('language') ?? 'All';
+      const localeParam = parsed.searchParams.get('locale') ?? state.locale;
+      const preferredLanguage = resolvePreferredVideoLanguage(localeParam);
+      const legacyLanguage = parsed.searchParams.get('language');
       const category = (parsed.searchParams.get('category') ?? 'All') as CreatorCategory;
       const limit = Number(parsed.searchParams.get('limit') ?? '3');
       const offset = Number(parsed.searchParams.get('cursor') ?? '0') || 0;
       const feed = CREATORS_SEED.filter((v) => !v.isFeatured);
-      const matching = feed.filter(
+      const filteredByCategory = feed.filter(
         (v) =>
-          (language === 'All' || v.language === language) &&
-          (category === 'All' || v.category === category)
+          (category === 'All' || v.category === category) &&
+          (!legacyLanguage || legacyLanguage === 'All' || v.language === legacyLanguage)
       );
+      const matching = prioritizeVideosByLanguage(filteredByCategory, preferredLanguage);
       const items = matching.slice(offset, offset + limit);
       const nextOffset = offset + limit;
       const availableLanguages = ['All', ...Array.from(new Set(feed.map((v) => v.language)))];

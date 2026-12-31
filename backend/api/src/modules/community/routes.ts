@@ -71,6 +71,23 @@ function resolveTranslation(
   };
 }
 
+function resolvePreferredVideoLanguage(locale?: string): string {
+  const base = (locale ?? 'en').toLowerCase().split(/[-_]/)[0] ?? 'en';
+  switch (base) {
+    case 'es':
+      return 'Spanish';
+    case 'ta':
+      return 'Tamil';
+    case 'hi':
+      return 'Hindi';
+    case 'ar':
+      return 'Arabic';
+    case 'en':
+    default:
+      return 'English';
+  }
+}
+
 export function registerCommunityRoutes(
   app: FastifyInstance,
   pool: Pool,
@@ -692,7 +709,14 @@ export function registerCommunityRoutes(
   });
 
   // 7. Creators Tab
-  app.get('/v1/creators/featured', async (_req, reply) => {
+  app.get('/v1/creators/featured', async (req, reply) => {
+    const query = z
+      .object({
+        locale: z.string().optional(),
+      })
+      .parse(req.query ?? {});
+    const preferredLanguage = resolvePreferredVideoLanguage(query.locale);
+
     const res = await pool.query<{
       id: string;
       title: string;
@@ -710,7 +734,16 @@ export function registerCommunityRoutes(
               duration_seconds, language, category, game_version, published_at
        FROM creator_videos
        WHERE workflow_state = 'published' AND is_featured = TRUE
-       ORDER BY sort_order ASC, published_at DESC LIMIT 1`
+       ORDER BY
+         CASE
+           WHEN LOWER(language) = LOWER($1) THEN 0
+           WHEN LOWER(language) = 'english' THEN 1
+           ELSE 2
+         END ASC,
+         sort_order ASC,
+         published_at DESC
+       LIMIT 1`,
+      [preferredLanguage]
     );
 
     const v = res.rows[0];
@@ -739,12 +772,14 @@ export function registerCommunityRoutes(
   app.get('/v1/creators/videos', async (req, reply) => {
     const query = z
       .object({
+        locale: z.string().optional(),
         language: z.string().default('All'),
         category: CreatorCategorySchema.default('All'),
         cursor: z.coerce.number().int().min(0).default(0),
         limit: z.coerce.number().int().min(1).max(30).default(3),
       })
       .parse(req.query ?? {});
+    const preferredLanguage = resolvePreferredVideoLanguage(query.locale);
 
     const langsRes = await pool.query<{ language: string }>(
       `SELECT DISTINCT language FROM creator_videos
@@ -771,7 +806,10 @@ export function registerCommunityRoutes(
     );
     const totalMatching = Number(countRes.rows[0]?.cnt ?? 0);
 
-    params.push(query.limit, query.cursor);
+    params.push(preferredLanguage, query.limit, query.cursor);
+    const prefIdx = params.length - 2;
+    const limitIdx = params.length - 1;
+    const offsetIdx = params.length;
     const listRes = await pool.query<{
       id: string;
       title: string;
@@ -789,8 +827,15 @@ export function registerCommunityRoutes(
               duration_seconds, language, category, game_version, published_at
        FROM creator_videos
        WHERE ${whereClause}
-       ORDER BY sort_order ASC, published_at DESC
-       LIMIT $${params.length - 1} OFFSET $${params.length}`,
+       ORDER BY
+         CASE
+           WHEN LOWER(language) = LOWER($${prefIdx}) THEN 0
+           WHEN LOWER(language) = 'english' THEN 1
+           ELSE 2
+         END ASC,
+         sort_order ASC,
+         published_at DESC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       params
     );
 

@@ -46,9 +46,9 @@ export const queryKeys = {
   balanceReports: () => ['balance', 'reports'] as const,
   pollActive: () => ['polls', 'active'] as const,
   pollArchive: () => ['polls', 'archive'] as const,
-  creatorFeatured: () => ['creators', 'featured'] as const,
-  creatorVideos: (language: string, category: CreatorCategory, limit: number) =>
-    ['creators', 'videos', language, category, limit] as const,
+  creatorFeatured: (locale = 'en') => ['creators', 'featured', locale] as const,
+  creatorVideos: (locale: string, category: CreatorCategory, limit: number) =>
+    ['creators', 'videos', locale, category, limit] as const,
   seasonalEvent: () => ['events', 'community'] as const,
   contribution: () => ['events', 'contribution'] as const,
   calendar: () => ['events', 'calendar'] as const,
@@ -205,28 +205,32 @@ export function createCommunityHooks(client: CommunityApiClient) {
         staleTime: 5 * 60_000,
       }),
 
-    useFeaturedCreatorQuery: () =>
+    useFeaturedCreatorQuery: (locale = 'en') =>
       useQuery({
-        queryKey: queryKeys.creatorFeatured(),
+        queryKey: queryKeys.creatorFeatured(locale),
         queryFn: () =>
-          client.request('/v1/creators/featured', FeaturedCreatorResponseSchema, {
-            cacheKey: 'creator_featured',
-            allowOfflineFallback: true,
-          }),
+          client.request(
+            `/v1/creators/featured?locale=${encodeURIComponent(locale)}`,
+            FeaturedCreatorResponseSchema,
+            {
+              cacheKey: `creator_featured_${locale}`,
+              allowOfflineFallback: true,
+            }
+          ),
         staleTime: 60_000,
       }),
 
-    useCreatorVideosQuery: (language: string, category: CreatorCategory, limit: number) =>
+    useCreatorVideosQuery: (locale: string, category: CreatorCategory, limit: number) =>
       useQuery({
-        queryKey: queryKeys.creatorVideos(language, category, limit),
+        queryKey: queryKeys.creatorVideos(locale, category, limit),
         queryFn: () => {
           const params = new URLSearchParams({
-            language,
+            locale,
             category,
             limit: String(limit),
           });
           return client.request(`/v1/creators/videos?${params.toString()}`, CreatorVideosResponseSchema, {
-            cacheKey: `creators_${language}_${category}_${limit}`,
+            cacheKey: `creators_${locale}_${category}_${limit}`,
             allowOfflineFallback: true,
           });
         },

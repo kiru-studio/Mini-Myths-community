@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-mock
+dist-vercel
+assets/raw
+docs
+legacy-poc
+tests
+unity-integration
+playwright-report
+test-results

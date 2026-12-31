@@ -32,12 +32,15 @@ const queryClient = new QueryClient({
 async function boot() {
   let toolbar: ReactNode = null;
   if (import.meta.env.VITE_STANDALONE_MOCK === 'true') {
-    const [{ installStandaloneMockFetch }, { StandaloneToolbar }] = await Promise.all([
-      import('./mock/standaloneBackend.js'),
-      import('./mock/StandaloneToolbar.js'),
-    ]);
+    const { installStandaloneMockFetch, isStandaloneDebugMode } = await import(
+      './mock/standaloneBackend.js'
+    );
     installStandaloneMockFetch();
-    toolbar = <StandaloneToolbar queryClient={queryClient} />;
+
+    if (isStandaloneDebugMode()) {
+      const { StandaloneToolbar } = await import('./mock/StandaloneToolbar.js');
+      toolbar = <StandaloneToolbar queryClient={queryClient} />;
+    }
   }
 
   createRoot(document.getElementById('root')!).render(

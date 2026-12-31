@@ -48,11 +48,28 @@ function defaultState(): MockPersistedState {
   };
 }
 
+export function isStandaloneDebugMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  const flag = params.get('debug');
+  return (
+    flag === '1' ||
+    flag === 'true' ||
+    window.location.pathname === '/debug' ||
+    window.location.pathname === '/debug/'
+  );
+}
+
 function loadState(): MockPersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
-    return { ...defaultState(), ...(JSON.parse(raw) as Partial<MockPersistedState>) };
+    const parsed = raw
+      ? { ...defaultState(), ...(JSON.parse(raw) as Partial<MockPersistedState>) }
+      : defaultState();
+    if (!isStandaloneDebugMode()) {
+      return { ...parsed, locale: 'en', scenario: 'active' };
+    }
+    return parsed;
   } catch {
     return defaultState();
   }
@@ -610,8 +627,12 @@ export function installStandaloneMockFetch(): void {
 
     if (endpoint === '/v1/session/exchange' && method === 'POST') {
       const requestedLoc = reqBody.locale as SupportedLocale | undefined;
-      if (requestedLoc && ['en', 'es', 'ta', 'hi', 'ar'].includes(requestedLoc)) {
-        state.locale = requestedLoc;
+      const effectiveLoc =
+        requestedLoc && ['en', 'es', 'ta', 'hi', 'ar'].includes(requestedLoc)
+          ? requestedLoc
+          : state.locale;
+      if (isStandaloneDebugMode() && effectiveLoc !== state.locale) {
+        state.locale = effectiveLoc;
         saveState(state);
       }
       return jsonResponse({
@@ -623,7 +644,7 @@ export function installStandaloneMockFetch(): void {
           avatarCharacterId: 'hercules',
           arenaLeague: 'Pantheon Challenger',
           preferences: {
-            locale: state.locale,
+            locale: effectiveLoc,
             sfxEnabled: true,
             musicEnabled: true,
             reducedMotion: false,

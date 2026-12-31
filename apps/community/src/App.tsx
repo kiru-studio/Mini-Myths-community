@@ -106,6 +106,9 @@ export function App() {
   }, [bootstrapQuery.isLoading, bootstrapQuery.data, exchangeMutation, locale]);
 
   // Apply safe-area insets & audio preferences & locale from Unity or Bootstrap
+  const bridgePrefsApplied = useRef(false);
+  const bootstrapPrefsApplied = useRef(false);
+
   const applyPreferences = useCallback(
     (prefs: {
       locale?: string | undefined;
@@ -136,6 +139,15 @@ export function App() {
     [i18n]
   );
 
+  // Inherit native player preferences from bootstrap when session starts with server-side game locale
+  useEffect(() => {
+    if (bootstrapPrefsApplied.current || bridgePrefsApplied.current) return;
+    const prefs = bootstrapQuery.data?.player?.preferences;
+    if (!prefs) return;
+    bootstrapPrefsApplied.current = true;
+    applyPreferences(prefs);
+  }, [bootstrapQuery.data?.player?.preferences, applyPreferences]);
+
   // Sync notifications summary to Unity Home indicator
   useEffect(() => {
     const notif = bootstrapQuery.data?.notifications;
@@ -163,7 +175,10 @@ export function App() {
       switch (msg.action) {
         case 'initializeSession': {
           if (msg.payload.initialTab) setActiveTab(msg.payload.initialTab);
-          if (msg.payload.preferences) applyPreferences(msg.payload.preferences);
+          if (msg.payload.preferences) {
+            bridgePrefsApplied.current = true;
+            applyPreferences(msg.payload.preferences);
+          }
           void exchangeMutation.mutateAsync({
             grant: msg.payload.grant,
             platform: msg.payload.platform,
@@ -173,10 +188,14 @@ export function App() {
           break;
         }
         case 'updatePreferences':
+          bridgePrefsApplied.current = true;
           applyPreferences(msg.payload);
           break;
         case 'updatePlayerContext':
-          if (msg.payload.locale) applyPreferences({ locale: msg.payload.locale });
+          if (msg.payload.locale) {
+            bridgePrefsApplied.current = true;
+            applyPreferences({ locale: msg.payload.locale });
+          }
           void bootstrapQuery.refetch();
           break;
         case 'inventoryUpdated':

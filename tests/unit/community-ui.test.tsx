@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { initCommunityI18n } from '../../packages/localization/src/index.js';
+import { App } from '../../apps/community/src/App.js';
+import { isStandaloneDebugMode } from '../../apps/community/src/mock/standaloneBackend.js';
 import { NewsTab } from '../../apps/community/src/tabs/NewsTab.js';
 import { CreatorsTab } from '../../apps/community/src/tabs/CreatorsTab.js';
 import { EventsTab } from '../../apps/community/src/tabs/EventsTab.js';
@@ -303,5 +305,87 @@ describe('Community UI Component Boundaries & Interactions', () => {
     expect(screen.getByText('Event ended')).toBeInTheDocument();
 
     vi.unstubAllGlobals();
+  });
+
+  it('isStandaloneDebugMode only enables developer sandbox for ?debug=1 or /debug', () => {
+    window.history.replaceState({}, '', '/');
+    expect(isStandaloneDebugMode()).toBe(false);
+
+    window.history.replaceState({}, '', '/?debug=1');
+    expect(isStandaloneDebugMode()).toBe(true);
+
+    window.history.replaceState({}, '', '/debug');
+    expect(isStandaloneDebugMode()).toBe(true);
+
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('App inherits native game locale from bootstrap preferences cleanly without UI language toggles', async () => {
+    await initCommunityI18n('en');
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/v1/bootstrap')) {
+          return new Response(
+            JSON.stringify({
+              serverTimeUtc: new Date().toISOString(),
+              authenticated: true,
+              player: {
+                playerTag: '#MYTH01',
+                displayName: 'TestHero',
+                avatarCharacterId: 'hercules',
+                arenaLeague: 'Pantheon Challenger',
+                preferences: {
+                  locale: 'es',
+                  sfxEnabled: true,
+                  musicEnabled: true,
+                  reducedMotion: false,
+                  safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
+                },
+              },
+              csrfToken: 'mock-csrf-token-value-1234',
+              sessionExpiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+              featureFlags: {
+                balanceVotingEnabled: false,
+                pollsEnabled: false,
+                creatorsEnabled: false,
+                seasonalEventEnabled: false,
+                redeemCodesEnabled: false,
+                bugReportsEnabled: false,
+              },
+              links: {
+                discordUrl: null,
+                youtubeUrl: null,
+                redditUrl: null,
+                becomeCreatorUrl: null,
+              },
+              notifications: {
+                totalUnread: 0,
+                hasActionRequired: false,
+                tabs: {
+                  news: { unreadCount: 0, hasActionRequired: false, unreadAnnouncementIds: [], needsDailyVote: false, hasUnvotedPoll: false },
+                  creators: { unreadCount: 0, newVideoIds: [] },
+                  events: { unreadCount: 0, claimableMilestoneIds: [], hasLiveWeeklyEvent: false },
+                },
+              },
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(JSON.stringify({ carousel: [], items: [], nextCursor: null, total: 0 }), { status: 200 });
+      })
+    );
+
+    render(wrapWithQuery(<App />));
+
+    expect(await screen.findByRole('heading', { name: 'NOTICIAS' })).toBeInTheDocument();
+    expect(screen.getByText('Archivo de Noticias')).toBeInTheDocument();
+    expect(screen.queryByTestId('standalone-preview-bar')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('preview-locale-en')).not.toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+    await initCommunityI18n('en');
   });
 });

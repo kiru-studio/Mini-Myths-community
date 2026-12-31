@@ -85,9 +85,12 @@ export function StandaloneToolbar({ queryClient }: { queryClient: QueryClient })
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
         <span style={{ fontWeight: 800, color: '#ffd447', letterSpacing: '0.03em' }}>
-          PREVIEW SANDBOX
+          DEBUG SANDBOX (?debug=1)
         </span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+        <div
+          style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}
+          title="Simulate native Mini Myths game language preference via bridge"
+        >
           {LOCALES.map((loc) => (
             <button
               key={loc.code}

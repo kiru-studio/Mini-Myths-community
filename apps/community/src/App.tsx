@@ -287,14 +287,7 @@ export function App() {
           <div className="mm-header-top">
             <div className="mm-brand-lockup">
               <BrandShieldIcon className="mm-brand-emblem" />
-              <div className="mm-stack" style={{ gap: 1 }}>
-                <h1 className="mm-display mm-header-title">{t('header.title')}</h1>
-                {data?.player && (
-                  <span className="mm-header-subtitle">
-                    {data.player.displayName} · {data.player.arenaLeague}
-                  </span>
-                )}
-              </div>
+              <h1 className="mm-display mm-header-title">{t('header.title')}</h1>
             </div>
 
             <GameButton
@@ -305,7 +298,7 @@ export function App() {
               aria-label={t('header.closeLabel')}
               onClick={handleCloseCommunity}
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
                 <path
                   d="M3 3l10 10M13 3L3 13"
                   stroke="#fff"
@@ -341,9 +334,11 @@ export function App() {
                   {tab === 'events' && <TabEventsIcon active={active} />}
                   <span>{t(`tabs.${tab}`)}</span>
                   {badgeCount > 0 && (
-                    <span className="mm-tab-dot" data-testid={`badge-${tab}`}>
-                      {badgeCount > 9 ? '9+' : badgeCount}
-                    </span>
+                    <span
+                      className="mm-tab-dot"
+                      data-testid={`badge-${tab}`}
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               );
@@ -380,10 +375,6 @@ export function App() {
             </Suspense>
           )}
         </main>
-
-        <footer className="mm-footer">
-          MINI MYTHS <span>✦</span> COMMUNITY
-        </footer>
 
         {toast && (
           <div

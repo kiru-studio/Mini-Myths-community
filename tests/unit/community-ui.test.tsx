@@ -407,10 +407,10 @@ describe('Community UI Component Boundaries & Interactions', () => {
                 becomeCreatorUrl: null,
               },
               notifications: {
-                totalUnread: 0,
-                hasActionRequired: false,
+                totalUnread: 2,
+                hasActionRequired: true,
                 tabs: {
-                  news: { unreadCount: 0, hasActionRequired: false, unreadAnnouncementIds: [], needsDailyVote: false, hasUnvotedPoll: false },
+                  news: { unreadCount: 2, hasActionRequired: true, unreadAnnouncementIds: [], needsDailyVote: true, hasUnvotedPoll: false },
                   creators: { unreadCount: 0, newVideoIds: [] },
                   events: { unreadCount: 0, claimableMilestoneIds: [], hasLiveWeeklyEvent: false },
                 },
@@ -425,8 +425,13 @@ describe('Community UI Component Boundaries & Interactions', () => {
 
     render(wrapWithQuery(<App />));
 
-    expect(await screen.findByRole('heading', { name: 'NOTICIAS' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'COMUNIDAD' })).toBeInTheDocument();
     expect(screen.getByText('Archivo de Noticias')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'NOTICIAS' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/TestHero/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/MINI MYTHS/i)).not.toBeInTheDocument();
+    expect(screen.getByTestId('badge-news')).toBeEmptyDOMElement();
+    expect(screen.queryByTestId('badge-creators')).not.toBeInTheDocument();
     expect(screen.queryByTestId('standalone-preview-bar')).not.toBeInTheDocument();
     expect(screen.queryByTestId('preview-locale-en')).not.toBeInTheDocument();
 

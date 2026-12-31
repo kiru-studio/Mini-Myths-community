@@ -149,9 +149,9 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
             </span>
           </div>
 
-          <div className="mm-hero-body mm-panel--cream" style={{ gap: 13, border: 0, borderRadius: 0, boxShadow: 'none' }}>
-            <div style={{ textAlign: 'center', display: 'grid', gap: 4 }}>
-              <h2 className="mm-display mm-section-title" style={{ justifyContent: 'center', fontSize: 22 }}>
+          <div className="mm-hero-body mm-panel--cream" style={{ gap: 9, padding: '11px 12px', border: 0, borderRadius: 0, boxShadow: 'none' }}>
+            <div style={{ textAlign: 'center', display: 'grid', gap: 3 }}>
+              <h2 className="mm-display mm-section-title" style={{ justifyContent: 'center', fontSize: 20 }}>
                 {ev.title}
               </h2>
               <p className="mm-muted">{ev.description}</p>
@@ -206,11 +206,11 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                     m.status === 'claimable' ? 'is-claimable' : m.status === 'claimed' ? 'is-claimed' : ''
                   }`}
                 >
-                  <span className="mm-muted" style={{ fontSize: 11.5, fontWeight: 900 }}>
+                  <span className="mm-muted" style={{ fontSize: 11, fontWeight: 900 }}>
                     {formatLocalizedNumber(m.targetCount, locale, true)}
                   </span>
                   <div className="mm-reward-icon">
-                    <GamePicture src={m.iconUrl} alt={m.title} width={60} height={60} fit="contain" />
+                    <GamePicture src={m.iconUrl} alt={m.title} width={52} height={52} fit="contain" />
                   </div>
                   <strong className="mm-reward-title">{m.title}</strong>
 
@@ -345,11 +345,11 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
               >
                 <div className="mm-row mm-grow">
                   <div className="mm-week-icon">
-                    <GamePicture src={w.iconUrl} alt={w.title} width={40} height={40} fit="contain" />
+                    <GamePicture src={w.iconUrl} alt={w.title} width={36} height={36} fit="contain" />
                   </div>
                   <div className="mm-stack" style={{ gap: 2 }}>
-                    <strong style={{ fontSize: 15.5, color: 'var(--mm-cream-ink)' }}>{w.title}</strong>
-                    <span className="mm-muted" style={{ fontSize: 12 }}>
+                    <strong style={{ fontSize: 14.5, color: 'var(--mm-cream-ink)' }}>{w.title}</strong>
+                    <span className="mm-muted" style={{ fontSize: 11.5 }}>
                       {formatLocalizedDateRange(w.startsAt, w.endsAt, locale)}
                     </span>
                     {w.status === 'past' && (
@@ -358,7 +358,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                       </span>
                     )}
                     {w.status === 'upcoming' && w.countdownSeconds !== null && (
-                      <span style={{ fontSize: 11.5, color: '#9b5802', fontWeight: 900 }}>
+                      <span style={{ fontSize: 11, color: '#9b5802', fontWeight: 900 }}>
                         {t('events.startsIn', { time: formatCountdownDuration(w.countdownSeconds) })}
                       </span>
                     )}
@@ -370,6 +370,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
               {w.status === 'live' && (
                 <GameButton
                   variant="gold"
+                  size="sm"
                   fullWidth
                   data-testid="go-to-home-event"
                   onClick={() => handleGoToHomeEvent(w)}

@@ -165,7 +165,12 @@ test.describe('Mini Myths Community Full-Stack E2E & Visual Verification', () =>
         },
       });
     }, grant);
-    await expect(page.getByText('E2EHero')).toBeVisible();
+    // Wait for bridge session exchange to populate unread notifications cleanly
+    await expect(page.getByTestId('badge-news')).toBeVisible();
+    await expect(page.getByTestId('badge-news')).toHaveText('');
+    await expect(page.locator('.mm-header-subtitle')).toHaveCount(0);
+    await expect(page.locator('.mm-footer')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'NEWS', exact: true })).toHaveCount(0);
 
     // Ensure zero horizontal overflow on 390px mobile viewport
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

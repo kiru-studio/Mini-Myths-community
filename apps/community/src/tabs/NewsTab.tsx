@@ -263,10 +263,6 @@ export function NewsTab({
 
   return (
     <div className="mm-tab-stage">
-      <div className="mm-section-heading">
-        <h2 className="mm-display mm-section-title">{t('news.heading')}</h2>
-      </div>
-
       {/* Official News Carousel */}
       {newsQuery.isLoading ? (
         <div className="mm-panel mm-panel--hero">
@@ -404,8 +400,8 @@ export function NewsTab({
                     webpSrc={buffChar.portraitWebpUrl}
                     avifSrc={buffChar.portraitAvifUrl}
                     alt={buffChar.name}
-                    width={82}
-                    height={82}
+                    width={70}
+                    height={70}
                     fit="contain"
                   />
                 ) : (
@@ -432,8 +428,8 @@ export function NewsTab({
                     webpSrc={nerfChar.portraitWebpUrl}
                     avifSrc={nerfChar.portraitAvifUrl}
                     alt={nerfChar.name}
-                    width={82}
-                    height={82}
+                    width={70}
+                    height={70}
                     fit="contain"
                   />
                 ) : (
@@ -584,8 +580,8 @@ export function NewsTab({
       )}
 
       {/* Community Links, Redeem Code, Bug & Feedback */}
-      <div className="mm-stack" style={{ gap: 10 }}>
-        <h3 className="mm-display" style={{ textAlign: 'center', fontSize: 17 }}>
+      <div className="mm-stack" style={{ gap: 8 }}>
+        <h3 className="mm-display mm-section-subtitle-sky">
           {t('news.communityLinks.heading')}
         </h3>
         <div className="mm-social-grid">
@@ -754,7 +750,7 @@ export function NewsTab({
         </div>
 
         <div className="mm-roster-grid">
-          {rosterFiltered.map((char) => {
+          {rosterFiltered.map((char, idx) => {
             const oppositeId = pickerMode === 'buff' ? selectedNerfId : selectedBuffId;
             const disabled = char.id === oppositeId;
             const isSelected = pickerCandidateId === char.id;
@@ -776,9 +772,10 @@ export function NewsTab({
                     webpSrc={char.portraitWebpUrl}
                     avifSrc={char.portraitAvifUrl}
                     alt={char.name}
-                    width={62}
-                    height={62}
+                    width={58}
+                    height={58}
                     fit="contain"
+                    eager={idx < 12}
                   />
                 </div>
                 <span style={{ fontWeight: 900, fontSize: 12 }}>{char.name}</span>

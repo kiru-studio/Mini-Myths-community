@@ -105,8 +105,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
             <div className="mm-stack" style={{ gap: 4 }}>
               <button
                 type="button"
-                className="mm-text-link mm-display"
-                style={{ fontSize: 18 }}
+                className="mm-featured-title"
                 onClick={() => openVideo(featured)}
               >
                 {featured.title}
@@ -188,7 +187,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
                 <span className="mm-duration-pill">{v.durationFormatted}</span>
               </button>
 
-              <div className="mm-stack" style={{ gap: 4 }}>
+              <div className="mm-stack" style={{ gap: 3 }}>
                 <button
                   type="button"
                   className="mm-text-link"
@@ -203,7 +202,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
                 >
                   {v.creatorName} ↗
                 </button>
-                <span className="mm-muted" style={{ fontSize: 12 }}>
+                <span className="mm-muted" style={{ fontSize: 11.5 }}>
                   {v.language} · {formatRelativeTime(v.publishedAt, locale)}
                   <br />
                   {t('creators.versionPrefix', { version: v.gameVersion })}
@@ -218,6 +217,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
       {hasMore && (
         <GameButton
           variant="blue"
+          size="sm"
           fullWidth
           data-testid="creators-load-more"
           onClick={() => setLimit((prev) => prev + 3)}
@@ -232,7 +232,14 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
           <div className="mm-row mm-grow">
             <TabCreatorsIcon active={false} />
             <div className="mm-stack" style={{ gap: 2 }}>
-              <h3 className="mm-display" style={{ fontSize: 16 }}>
+              <h3
+                className="mm-display"
+                style={{
+                  fontSize: 15.5,
+                  WebkitTextStroke: '1.5px #35167a',
+                  textShadow: '0 1.5px 0 #35167a',
+                }}
+              >
                 {t('creators.becomeTitle')}
               </h3>
               <span className="mm-muted" style={{ fontSize: 12 }}>

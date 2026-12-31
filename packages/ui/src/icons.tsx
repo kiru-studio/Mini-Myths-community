@@ -3,8 +3,8 @@ export function BrandShieldIcon({ className = '' }: { className?: string }) {
     <img
       src="/assets/icon_temple.png?v=20261231b"
       alt=""
-      width={40}
-      height={40}
+      width={32}
+      height={32}
       aria-hidden="true"
       className={className}
       style={{ objectFit: 'contain' }}
@@ -17,14 +17,14 @@ export function TabNewsIcon({ active }: { active?: boolean }) {
     <img
       src="/assets/icon_scroll.png?v=20261231b"
       alt=""
-      width={22}
-      height={22}
+      width={19}
+      height={19}
       aria-hidden="true"
       style={{
-        width: 22,
-        height: 22,
+        width: 19,
+        height: 19,
         objectFit: 'contain',
-        filter: active ? 'drop-shadow(0 1px 0 rgba(255,255,255,0.45))' : 'drop-shadow(0 1px 0 rgba(0,0,0,0.4))',
+        filter: active ? 'drop-shadow(0 1px 0 rgba(255,255,255,0.45))' : 'drop-shadow(0 1px 0 rgba(0,0,0,0.35))',
       }}
     />
   );
@@ -35,14 +35,14 @@ export function TabCreatorsIcon({ active }: { active?: boolean }) {
     <img
       src="/assets/icon_cards.png?v=20261231b"
       alt=""
-      width={22}
-      height={22}
+      width={19}
+      height={19}
       aria-hidden="true"
       style={{
-        width: 22,
-        height: 22,
+        width: 19,
+        height: 19,
         objectFit: 'contain',
-        filter: active ? 'drop-shadow(0 1px 0 rgba(255,255,255,0.45))' : 'drop-shadow(0 1px 0 rgba(0,0,0,0.4))',
+        filter: active ? 'drop-shadow(0 1px 0 rgba(255,255,255,0.45))' : 'drop-shadow(0 1px 0 rgba(0,0,0,0.35))',
       }}
     />
   );
@@ -53,14 +53,14 @@ export function TabEventsIcon({ active }: { active?: boolean }) {
     <img
       src="/assets/icon_trophy.png?v=20261231b"
       alt=""
-      width={22}
-      height={22}
+      width={19}
+      height={19}
       aria-hidden="true"
       style={{
-        width: 22,
-        height: 22,
+        width: 19,
+        height: 19,
         objectFit: 'contain',
-        filter: active ? 'drop-shadow(0 1px 0 rgba(255,255,255,0.45))' : 'drop-shadow(0 1px 0 rgba(0,0,0,0.4))',
+        filter: active ? 'drop-shadow(0 1px 0 rgba(255,255,255,0.45))' : 'drop-shadow(0 1px 0 rgba(0,0,0,0.35))',
       }}
     />
   );

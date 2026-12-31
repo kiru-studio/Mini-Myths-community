@@ -1,0 +1,150 @@
+{
+  "header": {
+    "title": "कम्युनिटी",
+    "closeLabel": "कम्युनिटी बंद करें",
+    "offlineBanner": "ऑफ़लाइन मोड — सहेजी गई सामग्री दिखाई जा रही है",
+    "retry": "पुनः प्रयास"
+  },
+  "tabs": {
+    "news": "समाचार",
+    "creators": "क्रिएटर्स",
+    "events": "इवेंट्स"
+  },
+  "common": {
+    "loading": "कम्युनिटी लोड हो रही है...",
+    "errorTitle": "कनेक्शन बाधित हुआ",
+    "errorRetry": "फिर कोशिश करें",
+    "close": "बंद करें",
+    "back": "वापस",
+    "continue": "जारी रखें",
+    "cancel": "रद्द करें",
+    "confirm": "पुष्टि करें",
+    "submit": "सबमिट करें",
+    "liveNow": "लाइव",
+    "ended": "समाप्त",
+    "all": "सभी"
+  },
+  "news": {
+    "heading": "समाचार",
+    "pinned": "पिन किया गया",
+    "readMore": "और पढ़ें",
+    "archive": "समाचार संग्रह",
+    "archiveEmpty": "अभी तक कोई घोषणा प्रकाशित नहीं हुई है।",
+    "backToArchive": "संग्रह पर वापस जाएं",
+    "prevSlide": "पिछली घोषणा",
+    "nextSlide": "अगली घोषणा",
+    "balance": {
+      "heading": "बफ़ या नर्फ़?",
+      "subtitle": "रोज़ाना बफ़ के लिए 1 और नर्फ़ के लिए 1 कैरेक्टर चुनें।",
+      "resetsIn": "रीसेट समय",
+      "buffSlot": "बफ़",
+      "nerfSlot": "नर्फ़",
+      "selectCharacter": "कैरेक्टर चुनें",
+      "submitVote": "दैनिक वोट सबमिट करें",
+      "votedToday": "आज वोट किया जा चुका",
+      "archiveButton": "वोटिंग परिणाम संग्रह",
+      "archiveTitle": "वोटिंग परिणाम संग्रह",
+      "archiveSubtitle": "पूर्ण मासिक रिपोर्ट",
+      "archiveEmpty": "अभी तक कोई मासिक रिपोर्ट प्रकाशित नहीं हुई है।",
+      "topBuffs": "शीर्ष बफ़",
+      "topNerfs": "शीर्ष नर्फ़",
+      "pickerTitleBuff": "बफ़ कैरेक्टर चुनें",
+      "pickerTitleNerf": "नर्फ़ कैरेक्टर चुनें",
+      "tabMyths": "मिथ्स",
+      "tabChampions": "चैंपियंस",
+      "confirmSelection": "चयन की पुष्टि करें",
+      "alreadyAssignedOther": "दूसरे स्लॉट में चुना गया",
+      "voteSuccess": "दैनिक बैलेंस वोट दर्ज हो गया!"
+    },
+    "poll": {
+      "heading": "कम्युनिटी पोल",
+      "closesIn": "बंद होने में",
+      "voteAction": "वोट करें",
+      "recorded": "वोट दर्ज हुआ",
+      "totalVotes": "{{count}} वोट",
+      "archiveButton": "पोल परिणाम संग्रह",
+      "archiveTitle": "पोल परिणाम संग्रह",
+      "archiveEmpty": "अभी तक कोई पुराना पोल नहीं है।",
+      "noActive": "अभी कोई सक्रिय पोल नहीं है।"
+    },
+    "communityLinks": {
+      "heading": "हमारी कम्युनिटी से जुड़ें",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "reddit": "Reddit",
+      "redeemCode": "कोड रिडीम करें",
+      "bugFeedback": "बग व फ़ीडबैक"
+    },
+    "redeem": {
+      "title": "कोड रिडीम करें",
+      "label": "अपना रिवॉर्ड कोड दर्ज करें",
+      "placeholder": "जैसे MYTHS2026",
+      "submit": "रिडीम करें",
+      "successTitle": "रिवॉर्ड मिला!",
+      "successDetail": "Mini Myths के आधिकारिक खाते में जोड़ा गया।"
+    },
+    "feedback": {
+      "title": "बग व फ़ीडबैक",
+      "categoryLabel": "श्रेणी",
+      "categories": {
+        "bug": "बग रिपोर्ट",
+        "feedback": "गेमप्ले फ़ीडबैक",
+        "localization": "अनुवाद समस्या",
+        "account": "अकाउंट व रिवॉर्ड"
+      },
+      "subjectLabel": "विषय",
+      "subjectPlaceholder": "संक्षिप्त सारांश",
+      "descriptionLabel": "विवरण",
+      "descriptionPlaceholder": "जो हुआ उसका विवरण लिखें...",
+      "submit": "रिपोर्ट भेजें",
+      "successTitle": "रिपोर्ट प्राप्त हुई",
+      "referenceLabel": "संदर्भ आईडी",
+      "successNote": "हमारी टीम हर सबमिशन की समीक्षा करती है।"
+    }
+  },
+  "creators": {
+    "featuredHeading": "फ़ीचर्ड वीडियो",
+    "feedHeading": "क्रिएटर वीडियो",
+    "allLanguages": "सभी भाषाएँ",
+    "categories": {
+      "All": "सभी",
+      "Guides": "गाइड्स",
+      "Gameplay": "गेमप्ले",
+      "Highlights": "हाइलाइट्स"
+    },
+    "loadMore": "और लोड करें",
+    "emptyTitle": "कोई मिलता वीडियो नहीं",
+    "emptySubtitle": "भाषा या श्रेणी फ़िल्टर बदलकर देखें।",
+    "resetFilters": "फ़िल्टर रीसेट करें",
+    "becomeTitle": "क्रिएटर बनें",
+    "becomeSubtitle": "बनाएं, साझा करें और फ़ीचर हों!",
+    "join": "जुड़ें",
+    "versionPrefix": "v{{version}}"
+  },
+  "events": {
+    "globalProgress": "वैश्विक प्रगति",
+    "duelsUnit": "{{count}} ड्यूल",
+    "claimed": "प्राप्त",
+    "claim": "दावा करें",
+    "lockedProgress": "लॉक्ड",
+    "lockedIneligible": "न्यूनतम {{min}}",
+    "expired": "समय समाप्त",
+    "pendingReconciliation": "सिंक हो रहा है...",
+    "yourContribution": "आपका योगदान",
+    "eligible": "रिवॉर्ड के लिए पात्र",
+    "notEligible": "पात्रता के लिए {{remaining}} और ड्यूल खेलें",
+    "eligibilityModalTitle": "योगदान विवरण",
+    "eligibilityModalBody": "केवल सत्यापित ड्यूल गिने जाते हैं। माइलस्टोन दावा करने के लिए न्यूनतम {{min}} ड्यूल आवश्यक हैं।",
+    "bonusBanner": "बोनस माइलस्टोन · {{target}}",
+    "gracePeriodBanner": "सीज़न समाप्त · दावा {{time}} में बंद होगा",
+    "rewardClaimedTitle": "रिवॉर्ड प्राप्त हुआ!",
+    "calendarHeading": "इवेंट कैलेंडर",
+    "goToEvent": "इवेंट पर जाएं",
+    "weekLabel": "सप्ताह {{num}}",
+    "eventEnded": "इवेंट समाप्त",
+    "startsIn": "{{time}} में शुरू",
+    "endsIn": "{{time}} शेष",
+    "homeFallbackTitle": "साप्ताहिक होम इवेंट",
+    "homeFallbackBody": "Mini Myths में यह बटन कम्युनिटी बंद करके होम पर साप्ताहिक इवेंट खोलता है।"
+  }
+}

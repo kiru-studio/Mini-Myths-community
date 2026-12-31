@@ -1,0 +1,150 @@
+{
+  "header": {
+    "title": "المجتمع",
+    "closeLabel": "إغلاق المجتمع",
+    "offlineBanner": "وضع عدم الاتصال — عرض المحتوى المخزن مؤقتاً",
+    "retry": "إعادة المحاولة"
+  },
+  "tabs": {
+    "news": "الأخبار",
+    "creators": "المبدعون",
+    "events": "الفعاليات"
+  },
+  "common": {
+    "loading": "جاري تحميل المجتمع...",
+    "errorTitle": "انقطع الاتصال",
+    "errorRetry": "حاول مرة أخرى",
+    "close": "إغلاق",
+    "back": "رجوع",
+    "continue": "متابعة",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "submit": "إرسال",
+    "liveNow": "مباشر الآن",
+    "ended": "انتهى",
+    "all": "الكل"
+  },
+  "news": {
+    "heading": "الأخبار",
+    "pinned": "مثبت",
+    "readMore": "اقرأ المزيد",
+    "archive": "أرشيف الأخبار",
+    "archiveEmpty": "لا توجد إعلانات منشورة بعد.",
+    "backToArchive": "العودة للأرشيف",
+    "prevSlide": "الإعلان السابق",
+    "nextSlide": "الإعلان التالي",
+    "balance": {
+      "heading": "تعزيز أم إضعاف؟",
+      "subtitle": "اختر شخصية للتعزيز وأخرى للإضعاف يومياً.",
+      "resetsIn": "يتجدد خلال",
+      "buffSlot": "تعزيز",
+      "nerfSlot": "إضعاف",
+      "selectCharacter": "اختر شخصية",
+      "submitVote": "إرسال التصويت اليومي",
+      "votedToday": "تم التصويت اليوم",
+      "archiveButton": "أرشيف نتائج التصويت",
+      "archiveTitle": "أرشيف نتائج التصويت",
+      "archiveSubtitle": "التقارير الشهرية المكتملة",
+      "archiveEmpty": "لم تنشر تقارير شهرية بعد.",
+      "topBuffs": "أعلى تعزيزات",
+      "topNerfs": "أعلى إضعافات",
+      "pickerTitleBuff": "اختر شخصية للتعزيز",
+      "pickerTitleNerf": "اختر شخصية للإضعاف",
+      "tabMyths": "الأساطير",
+      "tabChampions": "الأبطال",
+      "confirmSelection": "تأكيد الاختيار",
+      "alreadyAssignedOther": "مختارة في الخانة الأخرى",
+      "voteSuccess": "تم تسجيل التصويت اليومي!"
+    },
+    "poll": {
+      "heading": "استطلاع المجتمع",
+      "closesIn": "يغلق خلال",
+      "voteAction": "تصويت",
+      "recorded": "تم تسجيل صوتك",
+      "totalVotes": "{{count}} أصوات",
+      "archiveButton": "أرشيف الاستطلاعات",
+      "archiveTitle": "أرشيف الاستطلاعات",
+      "archiveEmpty": "لا توجد استطلاعات مؤرشفة.",
+      "noActive": "لا يوجد استطلاع نشط حالياً."
+    },
+    "communityLinks": {
+      "heading": "انضم إلى مجتمعنا",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "reddit": "Reddit",
+      "redeemCode": "استرداد رمز",
+      "bugFeedback": "بلاغ وملاحظات"
+    },
+    "redeem": {
+      "title": "استرداد رمز",
+      "label": "أدخل رمز المكافأة",
+      "placeholder": "مثال MYTHS2026",
+      "submit": "استرداد",
+      "successTitle": "تم منح المكافأة!",
+      "successDetail": "تمت الإضافة عبر اقتصاد Mini Myths الرسمي."
+    },
+    "feedback": {
+      "title": "بلاغ وملاحظات",
+      "categoryLabel": "الفئة",
+      "categories": {
+        "bug": "بلاغ عن خطأ",
+        "feedback": "ملاحظات اللعب",
+        "localization": "مشكلة ترجمة",
+        "account": "الحساب والمكافآت"
+      },
+      "subjectLabel": "الموضوع",
+      "subjectPlaceholder": "ملخص قصير",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "صف المشكلة أو شارك اقتراحك...",
+      "submit": "إرسال البلاغ",
+      "successTitle": "تم استلام البلاغ",
+      "referenceLabel": "رقم المرجع",
+      "successNote": "يراجع فريقنا جميع المشاركات."
+    }
+  },
+  "creators": {
+    "featuredHeading": "فيديو مميز",
+    "feedHeading": "فيديوهات المبدعين",
+    "allLanguages": "كل اللغات",
+    "categories": {
+      "All": "الكل",
+      "Guides": "أدلة",
+      "Gameplay": "لعب",
+      "Highlights": "لقطات"
+    },
+    "loadMore": "تحميل المزيد",
+    "emptyTitle": "لا توجد فيديوهات مطابقة",
+    "emptySubtitle": "جرب تغيير اللغة أو الفئة.",
+    "resetFilters": "إعادة ضبط الفلاتر",
+    "becomeTitle": "كن مبدعاً",
+    "becomeSubtitle": "أنشئ وشارك واحصل على فرصة الظهور!",
+    "join": "انضم",
+    "versionPrefix": "v{{version}}"
+  },
+  "events": {
+    "globalProgress": "التقدم العالمي",
+    "duelsUnit": "{{count}} مواجهة",
+    "claimed": "تم الاستلام",
+    "claim": "استلام",
+    "lockedProgress": "مقفل",
+    "lockedIneligible": "الحد الأدنى {{min}}",
+    "expired": "منتهي",
+    "pendingReconciliation": "جاري المزامنة...",
+    "yourContribution": "مساهمتك",
+    "eligible": "مؤهل للمكافآت",
+    "notEligible": "أكمل {{remaining}} مواجهات للتأهل",
+    "eligibilityModalTitle": "تفاصيل المساهمة",
+    "eligibilityModalBody": "تُحتسب المواجهات الموثقة فقط. يتطلب الأمر {{min}} مواجهات على الأقل.",
+    "bonusBanner": "هدف إضافي · {{target}}",
+    "gracePeriodBanner": "انتهى الموسم · يغلق الاستلام خلال {{time}}",
+    "rewardClaimedTitle": "تم استلام المكافأة!",
+    "calendarHeading": "تقويم الفعاليات",
+    "goToEvent": "الانتقال للفعالية",
+    "weekLabel": "الأسبوع {{num}}",
+    "eventEnded": "انتهت الفعالية",
+    "startsIn": "يبدأ خلال {{time}}",
+    "endsIn": "متبقي {{time}}",
+    "homeFallbackTitle": "الفعالية الأسبوعية",
+    "homeFallbackBody": "في اللعبة سيفتح هذا الزر الفعالية المباشرة على الشاشة الرئيسية."
+  }
+}

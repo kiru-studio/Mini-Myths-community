@@ -1,0 +1,292 @@
+{
+  "banner_age_of_myths": {
+    "webp": "/assets/banner_age_of_myths.webp",
+    "avif": "/assets/banner_age_of_myths.avif",
+    "png": "/assets/banner_age_of_myths.png",
+    "bytes": {
+      "webp": 21302,
+      "avif": 15913,
+      "png": 147964
+    }
+  },
+  "banner_balance_update": {
+    "webp": "/assets/banner_balance_update.webp",
+    "avif": "/assets/banner_balance_update.avif",
+    "png": "/assets/banner_balance_update.png",
+    "bytes": {
+      "webp": 20806,
+      "avif": 15926,
+      "png": 144547
+    }
+  },
+  "banner_season_one": {
+    "webp": "/assets/banner_season_one.webp",
+    "avif": "/assets/banner_season_one.avif",
+    "png": "/assets/banner_season_one.png",
+    "bytes": {
+      "webp": 21778,
+      "avif": 16277,
+      "png": 153094
+    }
+  },
+  "banner_united_pantheons": {
+    "webp": "/assets/banner_united_pantheons.webp",
+    "avif": "/assets/banner_united_pantheons.avif",
+    "png": "/assets/banner_united_pantheons.png",
+    "bytes": {
+      "webp": 17838,
+      "avif": 13263,
+      "png": 147113
+    }
+  },
+  "char_agni": {
+    "webp": "/assets/char_agni.webp",
+    "avif": "/assets/char_agni.avif",
+    "png": "/assets/char_agni.png",
+    "bytes": {
+      "webp": 5624,
+      "avif": 4549,
+      "png": 7893
+    }
+  },
+  "char_artemis": {
+    "webp": "/assets/char_artemis.webp",
+    "avif": "/assets/char_artemis.avif",
+    "png": "/assets/char_artemis.png",
+    "bytes": {
+      "webp": 4936,
+      "avif": 4293,
+      "png": 7943
+    }
+  },
+  "char_athena": {
+    "webp": "/assets/char_athena.webp",
+    "avif": "/assets/char_athena.avif",
+    "png": "/assets/char_athena.png",
+    "bytes": {
+      "webp": 5280,
+      "avif": 4245,
+      "png": 7802
+    }
+  },
+  "char_hel": {
+    "webp": "/assets/char_hel.webp",
+    "avif": "/assets/char_hel.avif",
+    "png": "/assets/char_hel.png",
+    "bytes": {
+      "webp": 5716,
+      "avif": 4630,
+      "png": 7840
+    }
+  },
+  "char_hercules": {
+    "webp": "/assets/char_hercules.webp",
+    "avif": "/assets/char_hercules.avif",
+    "png": "/assets/char_hercules.png",
+    "bytes": {
+      "webp": 5750,
+      "avif": 4813,
+      "png": 8989
+    }
+  },
+  "char_loki": {
+    "webp": "/assets/char_loki.webp",
+    "avif": "/assets/char_loki.avif",
+    "png": "/assets/char_loki.png",
+    "bytes": {
+      "webp": 5806,
+      "avif": 4709,
+      "png": 7837
+    }
+  },
+  "char_murugan": {
+    "webp": "/assets/char_murugan.webp",
+    "avif": "/assets/char_murugan.avif",
+    "png": "/assets/char_murugan.png",
+    "bytes": {
+      "webp": 5304,
+      "avif": 4292,
+      "png": 7636
+    }
+  },
+  "char_ra": {
+    "webp": "/assets/char_ra.webp",
+    "avif": "/assets/char_ra.avif",
+    "png": "/assets/char_ra.png",
+    "bytes": {
+      "webp": 5988,
+      "avif": 4638,
+      "png": 8065
+    }
+  },
+  "char_skadi": {
+    "webp": "/assets/char_skadi.webp",
+    "avif": "/assets/char_skadi.avif",
+    "png": "/assets/char_skadi.png",
+    "bytes": {
+      "webp": 5012,
+      "avif": 4473,
+      "png": 8460
+    }
+  },
+  "char_surtr": {
+    "webp": "/assets/char_surtr.webp",
+    "avif": "/assets/char_surtr.avif",
+    "png": "/assets/char_surtr.png",
+    "bytes": {
+      "webp": 5614,
+      "avif": 4503,
+      "png": 8182
+    }
+  },
+  "char_thor": {
+    "webp": "/assets/char_thor.webp",
+    "avif": "/assets/char_thor.avif",
+    "png": "/assets/char_thor.png",
+    "bytes": {
+      "webp": 5050,
+      "avif": 4327,
+      "png": 7966
+    }
+  },
+  "char_zeus": {
+    "webp": "/assets/char_zeus.webp",
+    "avif": "/assets/char_zeus.avif",
+    "png": "/assets/char_zeus.png",
+    "bytes": {
+      "webp": 5152,
+      "avif": 4292,
+      "png": 7826
+    }
+  },
+  "creator_beginner_decks": {
+    "webp": "/assets/creator_beginner_decks.webp",
+    "avif": "/assets/creator_beginner_decks.avif",
+    "png": "/assets/creator_beginner_decks.png",
+    "bytes": {
+      "webp": 12582,
+      "avif": 9558,
+      "png": 81875
+    }
+  },
+  "creator_champions": {
+    "webp": "/assets/creator_champions.webp",
+    "avif": "/assets/creator_champions.avif",
+    "png": "/assets/creator_champions.png",
+    "bytes": {
+      "webp": 12366,
+      "avif": 9527,
+      "png": 74240
+    }
+  },
+  "creator_comebacks": {
+    "webp": "/assets/creator_comebacks.webp",
+    "avif": "/assets/creator_comebacks.avif",
+    "png": "/assets/creator_comebacks.png",
+    "bytes": {
+      "webp": 11252,
+      "avif": 8838,
+      "png": 77431
+    }
+  },
+  "creator_featured_guide": {
+    "webp": "/assets/creator_featured_guide.webp",
+    "avif": "/assets/creator_featured_guide.avif",
+    "png": "/assets/creator_featured_guide.png",
+    "bytes": {
+      "webp": 12358,
+      "avif": 9561,
+      "png": 74920
+    }
+  },
+  "creator_top_league": {
+    "webp": "/assets/creator_top_league.webp",
+    "avif": "/assets/creator_top_league.avif",
+    "png": "/assets/creator_top_league.png",
+    "bytes": {
+      "webp": 12502,
+      "avif": 9660,
+      "png": 76189
+    }
+  },
+  "icon_crown": {
+    "webp": "/assets/icon_crown.webp",
+    "avif": "/assets/icon_crown.avif",
+    "png": "/assets/icon_crown.png",
+    "bytes": {
+      "webp": 3946,
+      "avif": 3356,
+      "png": 5406
+    }
+  },
+  "icon_flame": {
+    "webp": "/assets/icon_flame.webp",
+    "avif": "/assets/icon_flame.avif",
+    "png": "/assets/icon_flame.png",
+    "bytes": {
+      "webp": 2926,
+      "avif": 2838,
+      "png": 4803
+    }
+  },
+  "icon_shield": {
+    "webp": "/assets/icon_shield.webp",
+    "avif": "/assets/icon_shield.avif",
+    "png": "/assets/icon_shield.png",
+    "bytes": {
+      "webp": 3336,
+      "avif": 2985,
+      "png": 5195
+    }
+  },
+  "icon_swords": {
+    "webp": "/assets/icon_swords.webp",
+    "avif": "/assets/icon_swords.avif",
+    "png": "/assets/icon_swords.png",
+    "bytes": {
+      "webp": 4064,
+      "avif": 3300,
+      "png": 3768
+    }
+  },
+  "icon_trophy": {
+    "webp": "/assets/icon_trophy.webp",
+    "avif": "/assets/icon_trophy.avif",
+    "png": "/assets/icon_trophy.png",
+    "bytes": {
+      "webp": 4892,
+      "avif": 3767,
+      "png": 5487
+    }
+  },
+  "reward_gold": {
+    "webp": "/assets/reward_gold.webp",
+    "avif": "/assets/reward_gold.avif",
+    "png": "/assets/reward_gold.png",
+    "bytes": {
+      "webp": 2932,
+      "avif": 2425,
+      "png": 4514
+    }
+  },
+  "reward_moondust": {
+    "webp": "/assets/reward_moondust.webp",
+    "avif": "/assets/reward_moondust.avif",
+    "png": "/assets/reward_moondust.png",
+    "bytes": {
+      "webp": 3984,
+      "avif": 3096,
+      "png": 4922
+    }
+  },
+  "reward_myth_box": {
+    "webp": "/assets/reward_myth_box.webp",
+    "avif": "/assets/reward_myth_box.avif",
+    "png": "/assets/reward_myth_box.png",
+    "bytes": {
+      "webp": 3066,
+      "avif": 2628,
+      "png": 4767
+    }
+  }
+}

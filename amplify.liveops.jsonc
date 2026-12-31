@@ -1,0 +1,15 @@
+{
+  // AWS Amplify Gen 3 configuration for private Staff LiveOps Portal
+  "name": "mini-myths-liveops",
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm --filter @minimyths/liveops build",
+    "output_directory": "apps/liveops/dist"
+  },
+  "spa_fallback": "/index.html",
+  "env": {
+    "production": {},
+    "staging": {},
+    "preview": {}
+  }
+}

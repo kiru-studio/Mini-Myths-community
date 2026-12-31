@@ -1,0 +1,3065 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mini Myths Community Production API",
+    "version": "1.0.0",
+    "description": "Versioned REST API for Mini Myths Community WebView, LiveOps portal, and authoritative game economy integration."
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Same-origin Community API"
+    },
+    {
+      "url": "http://127.0.0.1:4000",
+      "description": "Local development API"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "mm_session"
+      },
+      "CsrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-csrf-token"
+      },
+      "AdminBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "retryable": {
+            "default": false,
+            "type": "boolean"
+          },
+          "details": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "correlationId",
+          "retryable"
+        ],
+        "additionalProperties": false
+      },
+      "SessionExchangeRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "grant": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 512
+          },
+          "platform": {
+            "default": "web",
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "editor",
+              "web"
+            ]
+          },
+          "appVersion": {
+            "default": "1.0.0",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "ta",
+              "hi",
+              "ar"
+            ]
+          }
+        },
+        "required": [
+          "grant",
+          "platform",
+          "appVersion"
+        ],
+        "additionalProperties": false
+      },
+      "SessionExchangeResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "csrfToken": {
+            "type": "string",
+            "minLength": 16
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "player": {
+            "type": "object",
+            "properties": {
+              "playerTag": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 32
+              },
+              "displayName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "avatarCharacterId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "arenaLeague": {
+                "default": "Pantheon Challenger",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "preferences": {
+                "type": "object",
+                "properties": {
+                  "locale": {
+                    "default": "en",
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "es",
+                      "ta",
+                      "hi",
+                      "ar"
+                    ]
+                  },
+                  "sfxEnabled": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "musicEnabled": {
+                    "default": true,
+                    "type": "boolean"
+                  },
+                  "reducedMotion": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "safeArea": {
+                    "default": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    },
+                    "type": "object",
+                    "properties": {
+                      "top": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 200
+                      },
+                      "right": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 200
+                      },
+                      "bottom": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 200
+                      },
+                      "left": {
+                        "default": 0,
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 200
+                      }
+                    },
+                    "required": [
+                      "top",
+                      "right",
+                      "bottom",
+                      "left"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "locale",
+                  "sfxEnabled",
+                  "musicEnabled",
+                  "reducedMotion",
+                  "safeArea"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "playerTag",
+              "displayName",
+              "avatarCharacterId",
+              "arenaLeague",
+              "preferences"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "csrfToken",
+          "expiresAt",
+          "player"
+        ],
+        "additionalProperties": false
+      },
+      "BootstrapResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "serverTimeUtc": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "authenticated": {
+            "type": "boolean"
+          },
+          "player": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "playerTag": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 32
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "avatarCharacterId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "arenaLeague": {
+                    "default": "Pantheon Challenger",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48
+                  },
+                  "preferences": {
+                    "type": "object",
+                    "properties": {
+                      "locale": {
+                        "default": "en",
+                        "type": "string",
+                        "enum": [
+                          "en",
+                          "es",
+                          "ta",
+                          "hi",
+                          "ar"
+                        ]
+                      },
+                      "sfxEnabled": {
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "musicEnabled": {
+                        "default": true,
+                        "type": "boolean"
+                      },
+                      "reducedMotion": {
+                        "default": false,
+                        "type": "boolean"
+                      },
+                      "safeArea": {
+                        "default": {
+                          "top": 0,
+                          "right": 0,
+                          "bottom": 0,
+                          "left": 0
+                        },
+                        "type": "object",
+                        "properties": {
+                          "top": {
+                            "default": 0,
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          "right": {
+                            "default": 0,
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          "bottom": {
+                            "default": 0,
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 200
+                          },
+                          "left": {
+                            "default": 0,
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 200
+                          }
+                        },
+                        "required": [
+                          "top",
+                          "right",
+                          "bottom",
+                          "left"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "locale",
+                      "sfxEnabled",
+                      "musicEnabled",
+                      "reducedMotion",
+                      "safeArea"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "playerTag",
+                  "displayName",
+                  "avatarCharacterId",
+                  "arenaLeague",
+                  "preferences"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "csrfToken": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sessionExpiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featureFlags": {
+            "type": "object",
+            "properties": {
+              "balanceVotingEnabled": {
+                "type": "boolean"
+              },
+              "pollsEnabled": {
+                "type": "boolean"
+              },
+              "creatorsEnabled": {
+                "type": "boolean"
+              },
+              "seasonalEventEnabled": {
+                "type": "boolean"
+              },
+              "redeemCodesEnabled": {
+                "type": "boolean"
+              },
+              "bugReportsEnabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "balanceVotingEnabled",
+              "pollsEnabled",
+              "creatorsEnabled",
+              "seasonalEventEnabled",
+              "redeemCodesEnabled",
+              "bugReportsEnabled"
+            ],
+            "additionalProperties": false
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "discordUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "youtubeUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "redditUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "becomeCreatorUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "discordUrl",
+              "youtubeUrl",
+              "redditUrl",
+              "becomeCreatorUrl"
+            ],
+            "additionalProperties": false
+          },
+          "notifications": {
+            "type": "object",
+            "properties": {
+              "totalUnread": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "hasActionRequired": {
+                "type": "boolean"
+              },
+              "tabs": {
+                "type": "object",
+                "properties": {
+                  "news": {
+                    "type": "object",
+                    "properties": {
+                      "unreadCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "hasActionRequired": {
+                        "type": "boolean"
+                      },
+                      "unreadAnnouncementIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "needsDailyVote": {
+                        "type": "boolean"
+                      },
+                      "hasUnvotedPoll": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "unreadCount",
+                      "hasActionRequired",
+                      "unreadAnnouncementIds",
+                      "needsDailyVote",
+                      "hasUnvotedPoll"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "creators": {
+                    "type": "object",
+                    "properties": {
+                      "unreadCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "newVideoIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "unreadCount",
+                      "newVideoIds"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "events": {
+                    "type": "object",
+                    "properties": {
+                      "unreadCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "claimableMilestoneIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "hasLiveWeeklyEvent": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "unreadCount",
+                      "claimableMilestoneIds",
+                      "hasLiveWeeklyEvent"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "news",
+                  "creators",
+                  "events"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "totalUnread",
+              "hasActionRequired",
+              "tabs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "serverTimeUtc",
+          "authenticated",
+          "player",
+          "csrfToken",
+          "sessionExpiresAt",
+          "featureFlags",
+          "links",
+          "notifications"
+        ],
+        "additionalProperties": false
+      },
+      "NewsListResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "carousel": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "update",
+                    "patch_notes",
+                    "sneak_peek",
+                    "balance",
+                    "season",
+                    "service"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "heroImageUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "heroWebpUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "heroAvifUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "heroAccent": {
+                  "type": "string"
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
+                "priority": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "publishedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "expiresAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "locale": {
+                  "type": "string",
+                  "enum": [
+                    "en",
+                    "es",
+                    "ta",
+                    "hi",
+                    "ar"
+                  ]
+                },
+                "isRead": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "category",
+                "title",
+                "summary",
+                "heroImageUrl",
+                "heroAccent",
+                "pinned",
+                "priority",
+                "publishedAt",
+                "expiresAt",
+                "locale",
+                "isRead"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "update",
+                    "patch_notes",
+                    "sneak_peek",
+                    "balance",
+                    "season",
+                    "service"
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "heroImageUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "heroWebpUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "heroAvifUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "heroAccent": {
+                  "type": "string"
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
+                "priority": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "publishedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "expiresAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "locale": {
+                  "type": "string",
+                  "enum": [
+                    "en",
+                    "es",
+                    "ta",
+                    "hi",
+                    "ar"
+                  ]
+                },
+                "isRead": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "category",
+                "title",
+                "summary",
+                "heroImageUrl",
+                "heroAccent",
+                "pinned",
+                "priority",
+                "publishedAt",
+                "expiresAt",
+                "locale",
+                "isRead"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "carousel",
+          "items",
+          "nextCursor",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "AnnouncementDetail": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "update",
+              "patch_notes",
+              "sneak_peek",
+              "balance",
+              "season",
+              "service"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "heroImageUrl": {
+            "type": "string",
+            "minLength": 1
+          },
+          "heroWebpUrl": {
+            "type": "string",
+            "minLength": 1
+          },
+          "heroAvifUrl": {
+            "type": "string",
+            "minLength": 1
+          },
+          "heroAccent": {
+            "type": "string"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "ta",
+              "hi",
+              "ar"
+            ]
+          },
+          "isRead": {
+            "type": "boolean"
+          },
+          "bodyMarkdown": {
+            "type": "string"
+          },
+          "authorDisplay": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "category",
+          "title",
+          "summary",
+          "heroImageUrl",
+          "heroAccent",
+          "pinned",
+          "priority",
+          "publishedAt",
+          "expiresAt",
+          "locale",
+          "isRead",
+          "bodyMarkdown",
+          "authorDisplay",
+          "tags"
+        ],
+        "additionalProperties": false
+      },
+      "RosterResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "characters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "Myth",
+                    "Champion"
+                  ]
+                },
+                "mythology": {
+                  "type": "string"
+                },
+                "portraitUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "portraitWebpUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "portraitAvifUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "accentColor": {
+                  "type": "string"
+                },
+                "tagline": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "name",
+                "role",
+                "mythology",
+                "portraitUrl",
+                "portraitWebpUrl",
+                "portraitAvifUrl",
+                "accentColor",
+                "tagline"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "characters"
+        ],
+        "additionalProperties": false
+      },
+      "BalanceVoteStatus": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "voteDateUtc": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "resetsAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "secondsRemaining": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "hasVotedToday": {
+            "type": "boolean"
+          },
+          "todayVote": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "buffCharacterId": {
+                    "type": "string"
+                  },
+                  "nerfCharacterId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "buffCharacterId",
+                  "nerfCharacterId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "voteDateUtc",
+          "resetsAtUtc",
+          "secondsRemaining",
+          "hasVotedToday",
+          "todayVote"
+        ],
+        "additionalProperties": false
+      },
+      "SubmitBalanceVoteRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "buffCharacterId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "nerfCharacterId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "buffCharacterId",
+          "nerfCharacterId"
+        ],
+        "additionalProperties": false
+      },
+      "BalanceReportsResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "monthKey": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}$"
+                },
+                "monthLabel": {
+                  "type": "string"
+                },
+                "publishedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "participationTier": {
+                  "type": "string"
+                },
+                "topBuffs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "characterId": {
+                        "type": "string"
+                      },
+                      "characterName": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "Myth",
+                          "Champion"
+                        ]
+                      },
+                      "portraitUrl": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sharePercent": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "characterId",
+                      "characterName",
+                      "role",
+                      "portraitUrl",
+                      "sharePercent"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "topNerfs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "characterId": {
+                        "type": "string"
+                      },
+                      "characterName": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "Myth",
+                          "Champion"
+                        ]
+                      },
+                      "portraitUrl": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sharePercent": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "characterId",
+                      "characterName",
+                      "role",
+                      "portraitUrl",
+                      "sharePercent"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "developerSummary": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "monthKey",
+                "monthLabel",
+                "publishedAt",
+                "participationTier",
+                "topBuffs",
+                "topNerfs",
+                "developerSummary"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "reports"
+        ],
+        "additionalProperties": false
+      },
+      "ActivePollResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "poll": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "closesAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "secondsRemaining": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "hasVoted": {
+                    "type": "boolean"
+                  },
+                  "selectedOptionId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "totalVotes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "voteCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "percentage": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "question",
+                  "description",
+                  "closesAt",
+                  "secondsRemaining",
+                  "hasVoted",
+                  "selectedOptionId",
+                  "options"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "poll"
+        ],
+        "additionalProperties": false
+      },
+      "SubmitPollVoteRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "optionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "optionId"
+        ],
+        "additionalProperties": false
+      },
+      "PollArchiveResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "polls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "closedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "totalVotes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "voteCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "percentage": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "label",
+                      "voteCount",
+                      "percentage"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "question",
+                "closedAt",
+                "totalVotes",
+                "options"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "polls"
+        ],
+        "additionalProperties": false
+      },
+      "FeaturedCreatorResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "featured": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "creatorName": {
+                    "type": "string"
+                  },
+                  "creatorChannelUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "videoUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "thumbnailUrl": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "thumbnailWebpUrl": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "durationSeconds": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "durationFormatted": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "Guides",
+                      "Gameplay",
+                      "Highlights"
+                    ]
+                  },
+                  "gameVersion": {
+                    "type": "string"
+                  },
+                  "publishedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "isFeatured": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "creatorName",
+                  "creatorChannelUrl",
+                  "videoUrl",
+                  "thumbnailUrl",
+                  "durationSeconds",
+                  "durationFormatted",
+                  "language",
+                  "category",
+                  "gameVersion",
+                  "publishedAt",
+                  "isFeatured"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "featured"
+        ],
+        "additionalProperties": false
+      },
+      "CreatorVideosResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "creatorName": {
+                  "type": "string"
+                },
+                "creatorChannelUrl": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "videoUrl": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "thumbnailUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "thumbnailWebpUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "durationSeconds": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "durationFormatted": {
+                  "type": "string"
+                },
+                "language": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "Guides",
+                    "Gameplay",
+                    "Highlights"
+                  ]
+                },
+                "gameVersion": {
+                  "type": "string"
+                },
+                "publishedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "isFeatured": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "creatorName",
+                "creatorChannelUrl",
+                "videoUrl",
+                "thumbnailUrl",
+                "durationSeconds",
+                "durationFormatted",
+                "language",
+                "category",
+                "gameVersion",
+                "publishedAt",
+                "isFeatured"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "totalMatching": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "availableLanguages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "totalMatching",
+          "availableLanguages"
+        ],
+        "additionalProperties": false
+      },
+      "SeasonalEventResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "event": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "seasonCode": {
+                    "type": "string"
+                  },
+                  "seasonName": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "objectiveLabel": {
+                    "type": "string"
+                  },
+                  "bannerUrl": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "endsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "claimGraceEndsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "serverNow": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "upcoming",
+                      "active",
+                      "grace_period",
+                      "ended"
+                    ]
+                  },
+                  "globalProgress": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "targetCount": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "minimumContribution": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "hasBonusMilestones": {
+                    "type": "boolean"
+                  },
+                  "milestones": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "rewardType": {
+                          "type": "string",
+                          "enum": [
+                            "gold",
+                            "moondust",
+                            "myth_box",
+                            "gems",
+                            "bundle"
+                          ]
+                        },
+                        "rewardAmount": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "iconUrl": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "targetCount": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "isBonus": {
+                          "type": "boolean"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "claimed",
+                            "claimable",
+                            "locked_progress",
+                            "locked_ineligible",
+                            "expired",
+                            "pending_reconciliation"
+                          ]
+                        },
+                        "claimedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "receiptId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "rewardType",
+                        "rewardAmount",
+                        "iconUrl",
+                        "targetCount",
+                        "isBonus",
+                        "status",
+                        "claimedAt",
+                        "receiptId"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "seasonCode",
+                  "seasonName",
+                  "title",
+                  "description",
+                  "objectiveLabel",
+                  "bannerUrl",
+                  "startsAt",
+                  "endsAt",
+                  "claimGraceEndsAt",
+                  "serverNow",
+                  "status",
+                  "globalProgress",
+                  "targetCount",
+                  "minimumContribution",
+                  "hasBonusMilestones",
+                  "milestones"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "event"
+        ],
+        "additionalProperties": false
+      },
+      "PlayerContributionResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "contributionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "minimumRequired": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "isEligible": {
+            "type": "boolean"
+          },
+          "remainingToEligibility": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "lastVerifiedMatchAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "eventId",
+          "contributionCount",
+          "minimumRequired",
+          "isEligible",
+          "remainingToEligibility",
+          "lastVerifiedMatchAt"
+        ],
+        "additionalProperties": false
+      },
+      "ClaimMilestoneRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "additionalProperties": false
+      },
+      "ClaimMilestoneResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "milestoneId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "claimed",
+              "pending_reconciliation"
+            ]
+          },
+          "receiptId": {
+            "type": "string"
+          },
+          "rewardType": {
+            "type": "string",
+            "enum": [
+              "gold",
+              "moondust",
+              "myth_box",
+              "gems",
+              "bundle"
+            ]
+          },
+          "rewardAmount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rewardLabel": {
+            "type": "string"
+          },
+          "claimedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "milestoneId",
+          "status",
+          "receiptId",
+          "rewardType",
+          "rewardAmount",
+          "rewardLabel",
+          "claimedAt"
+        ],
+        "additionalProperties": false
+      },
+      "WeeklyCalendarResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "seasonName": {
+            "type": "string"
+          },
+          "serverNow": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "weeks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "weekNumber": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "iconKey": {
+                  "type": "string"
+                },
+                "iconUrl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "startsAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "endsAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "past",
+                    "live",
+                    "upcoming"
+                  ]
+                },
+                "countdownSeconds": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "homeDeepLinkPayload": {
+                  "type": "object",
+                  "properties": {
+                    "weeklyEventId": {
+                      "type": "string"
+                    },
+                    "screen": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "weeklyEventId",
+                    "screen"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "weekNumber",
+                "title",
+                "description",
+                "iconKey",
+                "iconUrl",
+                "startsAt",
+                "endsAt",
+                "status",
+                "countdownSeconds",
+                "homeDeepLinkPayload"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "seasonName",
+          "serverNow",
+          "weeks"
+        ],
+        "additionalProperties": false
+      },
+      "RedeemCodeRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 40,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "RedeemCodeResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true
+          },
+          "rewardLabel": {
+            "type": "string"
+          },
+          "rewardType": {
+            "type": "string",
+            "enum": [
+              "gold",
+              "moondust",
+              "myth_box",
+              "gems",
+              "bundle"
+            ]
+          },
+          "rewardAmount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "receiptId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "rewardLabel",
+          "rewardType",
+          "rewardAmount",
+          "receiptId"
+        ],
+        "additionalProperties": false
+      },
+      "FeedbackRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "bug",
+              "feedback",
+              "localization",
+              "account"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "clientContext": {
+            "type": "object",
+            "properties": {
+              "appVersion": {
+                "type": "string",
+                "maxLength": 32
+              },
+              "platform": {
+                "type": "string",
+                "enum": [
+                  "android",
+                  "ios",
+                  "editor",
+                  "web"
+                ]
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "es",
+                  "ta",
+                  "hi",
+                  "ar"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "category",
+          "subject",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "FeedbackResponse": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "referenceCode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "const": "received"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "referenceCode",
+          "status",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "NotificationSummary": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "totalUnread": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "hasActionRequired": {
+            "type": "boolean"
+          },
+          "tabs": {
+            "type": "object",
+            "properties": {
+              "news": {
+                "type": "object",
+                "properties": {
+                  "unreadCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "hasActionRequired": {
+                    "type": "boolean"
+                  },
+                  "unreadAnnouncementIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "needsDailyVote": {
+                    "type": "boolean"
+                  },
+                  "hasUnvotedPoll": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "unreadCount",
+                  "hasActionRequired",
+                  "unreadAnnouncementIds",
+                  "needsDailyVote",
+                  "hasUnvotedPoll"
+                ],
+                "additionalProperties": false
+              },
+              "creators": {
+                "type": "object",
+                "properties": {
+                  "unreadCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "newVideoIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "unreadCount",
+                  "newVideoIds"
+                ],
+                "additionalProperties": false
+              },
+              "events": {
+                "type": "object",
+                "properties": {
+                  "unreadCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "claimableMilestoneIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "hasLiveWeeklyEvent": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "unreadCount",
+                  "claimableMilestoneIds",
+                  "hasLiveWeeklyEvent"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "news",
+              "creators",
+              "events"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "totalUnread",
+          "hasActionRequired",
+          "tabs"
+        ],
+        "additionalProperties": false
+      },
+      "MarkNotificationReadRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "announcement",
+              "creator_video",
+              "tab"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "targetType",
+          "targetId"
+        ],
+        "additionalProperties": false
+      },
+      "AnalyticsEventRequest": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "eventName": {
+            "type": "string",
+            "enum": [
+              "community_opened",
+              "tab_visited",
+              "announcement_opened",
+              "balance_vote_submitted",
+              "poll_vote_submitted",
+              "creator_video_clicked",
+              "creator_channel_clicked",
+              "creator_filter_changed",
+              "milestone_claimed",
+              "weekly_home_navigated",
+              "redeem_attempted",
+              "feedback_submitted"
+            ]
+          },
+          "tab": {
+            "type": "string",
+            "enum": [
+              "news",
+              "creators",
+              "events"
+            ]
+          },
+          "metadata": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          }
+        },
+        "required": [
+          "eventName"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "paths": {
+    "/v1/session/exchange": {
+      "post": {
+        "summary": "Exchange single-use native session grant for Community session",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionExchangeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Session established",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionExchangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bootstrap": {
+      "get": {
+        "summary": "Fetch player context, feature flags, links, and notification summary",
+        "responses": {
+          "200": {
+            "description": "Bootstrap payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BootstrapResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/news": {
+      "get": {
+        "summary": "Fetch carousel and paginated announcements",
+        "responses": {
+          "200": {
+            "description": "News list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/news/{id}": {
+      "get": {
+        "summary": "Fetch localized announcement details",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Announcement detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/roster": {
+      "get": {
+        "summary": "Fetch eligible Myths and Champions character roster",
+        "responses": {
+          "200": {
+            "description": "Roster list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RosterResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/balance-votes/today": {
+      "get": {
+        "summary": "Get daily Buff/Nerf voting status (no current-month aggregates exposed)",
+        "responses": {
+          "200": {
+            "description": "Daily vote status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceVoteStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/balance-votes": {
+      "post": {
+        "summary": "Submit daily Buff and Nerf vote (enforced once per player per UTC day)",
+        "security": [
+          {
+            "SessionCookie": [],
+            "CsrfHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitBalanceVoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded daily vote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceVoteStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/balance-reports": {
+      "get": {
+        "summary": "Fetch published completed monthly balance reports newest-first",
+        "responses": {
+          "200": {
+            "description": "Published monthly reports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceReportsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/polls/active": {
+      "get": {
+        "summary": "Fetch active community poll (counts hidden until player votes)",
+        "responses": {
+          "200": {
+            "description": "Active poll",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivePollResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/polls/{id}/vote": {
+      "post": {
+        "summary": "Submit vote for active community poll",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitPollVoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated poll with results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivePollResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/polls/archive": {
+      "get": {
+        "summary": "Fetch completed historical community poll results",
+        "responses": {
+          "200": {
+            "description": "Archived polls",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollArchiveResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/creators/featured": {
+      "get": {
+        "summary": "Fetch featured creator video",
+        "responses": {
+          "200": {
+            "description": "Featured creator video",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaturedCreatorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/creators/videos": {
+      "get": {
+        "summary": "Fetch filtered and cursor-paginated curated creator videos",
+        "responses": {
+          "200": {
+            "description": "Creator video feed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatorVideosResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/community": {
+      "get": {
+        "summary": "Fetch seasonal community challenge, global progress, and milestones",
+        "responses": {
+          "200": {
+            "description": "Seasonal community event",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonalEventResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/contribution": {
+      "get": {
+        "summary": "Fetch authenticated player verified duel contribution and eligibility",
+        "responses": {
+          "200": {
+            "description": "Player contribution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerContributionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/milestones/{id}/claim": {
+      "post": {
+        "summary": "Idempotently claim eligible community milestone reward via game economy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimMilestoneRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Claim receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimMilestoneResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/calendar": {
+      "get": {
+        "summary": "Fetch season-wide weekly event schedule",
+        "responses": {
+          "200": {
+            "description": "Weekly event calendar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyCalendarResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/redeem": {
+      "post": {
+        "summary": "Validate and grant promotional code via game economy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemCodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Code redeemed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedeemCodeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/feedback": {
+      "post": {
+        "summary": "Submit categorized bug report or player feedback",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Report acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "summary": "Fetch independent tab notification states",
+        "responses": {
+          "200": {
+            "description": "Notification summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications/read": {
+      "post": {
+        "summary": "Mark specific announcement or video notification as acknowledged",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkNotificationReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/analytics/events": {
+      "post": {
+        "summary": "Ingest privacy-conscious Community engagement event",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsEventRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        }
+      }
+    }
+  }
+}

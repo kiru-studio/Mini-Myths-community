@@ -1,0 +1,150 @@
+{
+  "header": {
+    "title": "COMMUNITY",
+    "closeLabel": "Close Community",
+    "offlineBanner": "Offline mode — showing cached content",
+    "retry": "Retry"
+  },
+  "tabs": {
+    "news": "NEWS",
+    "creators": "CREATORS",
+    "events": "EVENTS"
+  },
+  "common": {
+    "loading": "Loading Community...",
+    "errorTitle": "Connection interrupted",
+    "errorRetry": "Try Again",
+    "close": "Close",
+    "back": "Back",
+    "continue": "CONTINUE",
+    "cancel": "Cancel",
+    "confirm": "CONFIRM",
+    "submit": "SUBMIT",
+    "liveNow": "LIVE NOW",
+    "ended": "Ended",
+    "all": "All"
+  },
+  "news": {
+    "heading": "NEWS",
+    "pinned": "PINNED",
+    "readMore": "READ MORE",
+    "archive": "News Archive",
+    "archiveEmpty": "No published announcements yet.",
+    "backToArchive": "BACK TO ARCHIVE",
+    "prevSlide": "Previous announcement",
+    "nextSlide": "Next announcement",
+    "balance": {
+      "heading": "BUFF OR NERF?",
+      "subtitle": "Pick 1 character to Buff and 1 to Nerf daily.",
+      "resetsIn": "Resets in",
+      "buffSlot": "BUFF",
+      "nerfSlot": "NERF",
+      "selectCharacter": "Select character",
+      "submitVote": "SUBMIT DAILY VOTE",
+      "votedToday": "VOTED TODAY",
+      "archiveButton": "Voting Results Archive",
+      "archiveTitle": "VOTING RESULTS ARCHIVE",
+      "archiveSubtitle": "Completed monthly reports",
+      "archiveEmpty": "No completed monthly reports published yet.",
+      "topBuffs": "TOP BUFFS",
+      "topNerfs": "TOP NERFS",
+      "pickerTitleBuff": "SELECT BUFF CHARACTER",
+      "pickerTitleNerf": "SELECT NERF CHARACTER",
+      "tabMyths": "Myths",
+      "tabChampions": "Champions",
+      "confirmSelection": "CONFIRM SELECTION",
+      "alreadyAssignedOther": "Selected for other slot",
+      "voteSuccess": "Daily balance vote recorded!"
+    },
+    "poll": {
+      "heading": "COMMUNITY POLL",
+      "closesIn": "Closes in",
+      "voteAction": "VOTE",
+      "recorded": "Vote recorded",
+      "totalVotes": "{{count}} votes",
+      "archiveButton": "Poll Results Archive",
+      "archiveTitle": "POLL RESULTS ARCHIVE",
+      "archiveEmpty": "No archived community polls yet.",
+      "noActive": "No active community poll right now."
+    },
+    "communityLinks": {
+      "heading": "JOIN OUR COMMUNITY",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "reddit": "Reddit",
+      "redeemCode": "REDEEM CODE",
+      "bugFeedback": "BUG & FEEDBACK"
+    },
+    "redeem": {
+      "title": "REDEEM CODE",
+      "label": "Enter your reward code",
+      "placeholder": "e.g. MYTHS2026",
+      "submit": "REDEEM",
+      "successTitle": "REWARD GRANTED!",
+      "successDetail": "Granted via authoritative Mini Myths economy."
+    },
+    "feedback": {
+      "title": "BUG & FEEDBACK",
+      "categoryLabel": "Category",
+      "categories": {
+        "bug": "Bug Report",
+        "feedback": "Gameplay Feedback",
+        "localization": "Translation Issue",
+        "account": "Account & Rewards"
+      },
+      "subjectLabel": "Subject",
+      "subjectPlaceholder": "Short summary",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Describe what happened or share your suggestion...",
+      "submit": "SUBMIT REPORT",
+      "successTitle": "REPORT RECEIVED",
+      "referenceLabel": "Reference ID",
+      "successNote": "Our team reviews every Community submission."
+    }
+  },
+  "creators": {
+    "featuredHeading": "FEATURED VIDEO",
+    "feedHeading": "CREATOR VIDEOS",
+    "allLanguages": "All languages",
+    "categories": {
+      "All": "All",
+      "Guides": "Guides",
+      "Gameplay": "Gameplay",
+      "Highlights": "Highlights"
+    },
+    "loadMore": "LOAD MORE",
+    "emptyTitle": "No matching videos",
+    "emptySubtitle": "Try switching language or category filters.",
+    "resetFilters": "RESET FILTERS",
+    "becomeTitle": "BECOME A CREATOR",
+    "becomeSubtitle": "Create, share and get featured!",
+    "join": "JOIN",
+    "versionPrefix": "v{{version}}"
+  },
+  "events": {
+    "globalProgress": "GLOBAL PROGRESS",
+    "duelsUnit": "{{count}} Duels",
+    "claimed": "Claimed",
+    "claim": "CLAIM",
+    "lockedProgress": "Locked",
+    "lockedIneligible": "Min {{min}} duels",
+    "expired": "Expired",
+    "pendingReconciliation": "Syncing...",
+    "yourContribution": "Your contribution",
+    "eligible": "Eligible for rewards",
+    "notEligible": "Contribute {{remaining}} more duels to qualify",
+    "eligibilityModalTitle": "CONTRIBUTION DETAILS",
+    "eligibilityModalBody": "Only verified completed duels count toward the seasonal challenge. Minimum {{min}} duels required to claim community milestone rewards.",
+    "bonusBanner": "Bonus Milestone · {{target}}",
+    "gracePeriodBanner": "Season ended · Claim window closes in {{time}}",
+    "rewardClaimedTitle": "REWARD CLAIMED!",
+    "calendarHeading": "EVENT CALENDAR",
+    "goToEvent": "GO TO EVENT",
+    "weekLabel": "WEEK {{num}}",
+    "eventEnded": "Event ended",
+    "startsIn": "Starts in {{time}}",
+    "endsIn": "{{time}} left",
+    "homeFallbackTitle": "NATIVE WEEKLY EVENT",
+    "homeFallbackBody": "Inside Mini Myths, tapping Go to Event closes Community and opens this week's live event on the Home screen."
+  }
+}

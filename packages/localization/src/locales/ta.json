@@ -1,0 +1,150 @@
+{
+  "header": {
+    "title": "சமூகம்",
+    "closeLabel": "சமூகத்தை மூடு",
+    "offlineBanner": "ஆஃப்லைன் நிலை — சேமிக்கப்பட்ட தகவல் காட்டப்படுகிறது",
+    "retry": "மீண்டும் முயற்சி"
+  },
+  "tabs": {
+    "news": "செய்திகள்",
+    "creators": "படைப்பாளர்கள்",
+    "events": "நிகழ்வுகள்"
+  },
+  "common": {
+    "loading": "சமூகம் ஏற்றப்படுகிறது...",
+    "errorTitle": "இணைப்பு துண்டிக்கப்பட்டது",
+    "errorRetry": "மீண்டும் முயற்சி",
+    "close": "மூடு",
+    "back": "பின்னால்",
+    "continue": "தொடர்க",
+    "cancel": "ரத்து",
+    "confirm": "உறுதி செய்",
+    "submit": "சமர்ப்பி",
+    "liveNow": "நேரலை",
+    "ended": "முடிந்தது",
+    "all": "அனைத்தும்"
+  },
+  "news": {
+    "heading": "செய்திகள்",
+    "pinned": "முக்கியம்",
+    "readMore": "மேலும் படிக்க",
+    "archive": "செய்தி காப்பகம்",
+    "archiveEmpty": "இன்னும் அறிவிப்புகள் வெளியிடப்படவில்லை.",
+    "backToArchive": "காப்பகத்திற்குத் திரும்பு",
+    "prevSlide": "முந்தைய அறிவிப்பு",
+    "nextSlide": "அடுத்த அறிவிப்பு",
+    "balance": {
+      "heading": "வலுப்படுத்து அல்லது குறை?",
+      "subtitle": "தினமும் 1 வலுப்படுத்தவும் 1 குறைக்கவும் தேர்வு செய்யவும்.",
+      "resetsIn": "மீட்டமைப்பு",
+      "buffSlot": "வலு",
+      "nerfSlot": "குறை",
+      "selectCharacter": "கதாபாத்திரம் தேர்வு",
+      "submitVote": "தினசரி வாக்கு சமர்ப்பி",
+      "votedToday": "இன்று வாக்களிக்கப்பட்டது",
+      "archiveButton": "வாக்கு முடிவு காப்பகம்",
+      "archiveTitle": "வாக்கு முடிவு காப்பகம்",
+      "archiveSubtitle": "நிறைவடைந்த மாதாந்திர அறிக்கைகள்",
+      "archiveEmpty": "மாதாந்திர அறிக்கைகள் இன்னும் வெளியிடப்படவில்லை.",
+      "topBuffs": "சிறந்த வலுப்படுத்தல்கள்",
+      "topNerfs": "சிறந்த குறைப்புகள்",
+      "pickerTitleBuff": "வலுப்படுத்த தேர்வு",
+      "pickerTitleNerf": "குறைக்க தேர்வு",
+      "tabMyths": "தொன்மங்கள்",
+      "tabChampions": "சாம்பியன்கள்",
+      "confirmSelection": "தேர்வை உறுதி செய்",
+      "alreadyAssignedOther": "மற்ற இடத்தில் தேர்வு செய்யப்பட்டது",
+      "voteSuccess": "தினசரி வாக்கு பதிவு செய்யப்பட்டது!"
+    },
+    "poll": {
+      "heading": "சமூக வாக்கெடுப்பு",
+      "closesIn": "முடியும் நேரம்",
+      "voteAction": "வாக்களி",
+      "recorded": "வாக்கு பதிவு செய்யப்பட்டது",
+      "totalVotes": "{{count}} வாக்குகள்",
+      "archiveButton": "வாக்கெடுப்பு காப்பகம்",
+      "archiveTitle": "வாக்கெடுப்பு காப்பகம்",
+      "archiveEmpty": "முடிந்த வாக்கெடுப்புகள் இல்லை.",
+      "noActive": "தற்போது செயல்பாட்டில் வாக்கெடுப்பு இல்லை."
+    },
+    "communityLinks": {
+      "heading": "எங்கள் சமூகத்தில் சேரவும்",
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "reddit": "Reddit",
+      "redeemCode": "குறியீடு பெறு",
+      "bugFeedback": "பிழை & கருத்து"
+    },
+    "redeem": {
+      "title": "குறியீடு பெறு",
+      "label": "வெகுமதி குறியீட்டை உள்ளிடவும்",
+      "placeholder": "எ.கா. MYTHS2026",
+      "submit": "பெறுக",
+      "successTitle": "வெகுமதி வழங்கப்பட்டது!",
+      "successDetail": "Mini Myths கணக்கில் சேர்க்கப்பட்டது."
+    },
+    "feedback": {
+      "title": "பிழை & கருத்து",
+      "categoryLabel": "வகை",
+      "categories": {
+        "bug": "பிழை அறிக்கை",
+        "feedback": "விளையாட்டு கருத்து",
+        "localization": "மொழிபெயர்ப்பு பிழை",
+        "account": "கணக்கு & வெகுமதிகள்"
+      },
+      "subjectLabel": "தலைப்பு",
+      "subjectPlaceholder": "சுருக்கமான தலைப்பு",
+      "descriptionLabel": "விளக்கம்",
+      "descriptionPlaceholder": "நடந்ததை விவரிக்கவும்...",
+      "submit": "சமர்ப்பி",
+      "successTitle": "அறிக்கை பெறப்பட்டது",
+      "referenceLabel": "குறிப்பு எண்",
+      "successNote": "எங்கள் குழு ஒவ்வொரு கருத்தையும் பரிசீலிக்கும்."
+    }
+  },
+  "creators": {
+    "featuredHeading": "சிறப்பு வீடியோ",
+    "feedHeading": "படைப்பாளர் வீடியோக்கள்",
+    "allLanguages": "அனைத்து மொழிகள்",
+    "categories": {
+      "All": "அனைத்தும்",
+      "Guides": "வழிகாட்டிகள்",
+      "Gameplay": "விளையாட்டு",
+      "Highlights": "சிறப்பம்சங்கள்"
+    },
+    "loadMore": "மேலும் ஏற்று",
+    "emptyTitle": "பொருந்தும் வீடியோக்கள் இல்லை",
+    "emptySubtitle": "வேறு மொழி அல்லது வகையை முயற்சிக்கவும்.",
+    "resetFilters": "வடிகட்டிகளை மீட்டமை",
+    "becomeTitle": "படைப்பாளராகுங்கள்",
+    "becomeSubtitle": "உருவாக்கு, பகிர் மற்றும் சிறப்பிக்கப்படு!",
+    "join": "சேரவும்",
+    "versionPrefix": "v{{version}}"
+  },
+  "events": {
+    "globalProgress": "உலகளாவிய முன்னேற்றம்",
+    "duelsUnit": "{{count}} மோதல்கள்",
+    "claimed": "பெறப்பட்டது",
+    "claim": "பெறு",
+    "lockedProgress": "பூட்டப்பட்டது",
+    "lockedIneligible": "குறைந்தது {{min}}",
+    "expired": "காலாவதியானது",
+    "pendingReconciliation": "ஒத்திசைவு...",
+    "yourContribution": "உங்கள் பங்களிப்பு",
+    "eligible": "வெகுமதிக்கு தகுதியுடையவர்",
+    "notEligible": "தகுதி பெற இன்னும் {{remaining}} மோதல்கள்",
+    "eligibilityModalTitle": "பங்களிப்பு விவரம்",
+    "eligibilityModalBody": "சரிபார்க்கப்பட்ட மோதல்கள் மட்டுமே கணக்கிடப்படும். குறைந்தது {{min}} மோதல்கள் தேவை.",
+    "bonusBanner": "கூடுதல் இலக்கு · {{target}}",
+    "gracePeriodBanner": "பருவம் முடிந்தது · பெற {{time}} மீதம்",
+    "rewardClaimedTitle": "வெகுமதி பெறப்பட்டது!",
+    "calendarHeading": "நிகழ்வு கால அட்டவணை",
+    "goToEvent": "நிகழ்விற்குச் செல்",
+    "weekLabel": "வாரம் {{num}}",
+    "eventEnded": "நிகழ்வு முடிந்தது",
+    "startsIn": "{{time}}-இல் தொடங்கும்",
+    "endsIn": "{{time}} மீதம்",
+    "homeFallbackTitle": "நேரடி வார நிகழ்வு",
+    "homeFallbackBody": "Mini Myths-இல் இது முகப்பு திரையில் உள்ள வார நிகழ்வைத் திறக்கும்."
+  }
+}

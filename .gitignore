@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-mock/
+dist-vercel/
 build/
 .amplify/
 amplify.local.json

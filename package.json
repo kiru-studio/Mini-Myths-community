@@ -13,6 +13,7 @@
     "dev:liveops": "pnpm --filter @minimyths/liveops dev",
     "build": "pnpm -r --sort build",
     "build:community": "pnpm --filter @minimyths/community build",
+    "build:vercel": "pnpm --filter @minimyths/community^... build && pnpm --filter @minimyths/community build:vercel",
     "build:liveops": "pnpm --filter @minimyths/liveops build",
     "build:api": "pnpm --filter @minimyths/api build",
     "typecheck": "pnpm -r --sort build && pnpm -r typecheck",

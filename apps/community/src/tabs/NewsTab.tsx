@@ -113,7 +113,7 @@ export function NewsTab({
   const [feedbackReceipt, setFeedbackReceipt] = useState<string | null>(null);
 
   const [secondsToReset, setSecondsToReset] = useState<number>(0);
-  const swipeStartX = useRef<number | null>(null);
+  const swipeStart = useRef<{ x: number; y: number; pointerId: number } | null>(null);
 
   const detailQuery = communityHooks.useAnnouncementDetailQuery(readerId, locale);
   const reportsQuery = communityHooks.useBalanceReportsQuery(reportsOpen);
@@ -274,13 +274,17 @@ export function NewsTab({
             className="mm-hero-media"
             style={{ backgroundColor: activeSlide.heroAccent }}
             onPointerDown={(ev) => {
-              swipeStartX.current = ev.clientX;
+              swipeStart.current = { x: ev.clientX, y: ev.clientY, pointerId: ev.pointerId };
             }}
+            onPointerCancel={() => { swipeStart.current = null; }}
+            onPointerLeave={() => { swipeStart.current = null; }}
             onPointerUp={(ev) => {
-              if (swipeStartX.current === null || carouselItems.length <= 1) return;
-              const delta = ev.clientX - swipeStartX.current;
-              swipeStartX.current = null;
-              if (Math.abs(delta) > 40) {
+              const start = swipeStart.current;
+              swipeStart.current = null;
+              if (!start || start.pointerId !== ev.pointerId || carouselItems.length <= 1) return;
+              const delta = ev.clientX - start.x;
+              const vertical = ev.clientY - start.y;
+              if (Math.abs(delta) > 40 && Math.abs(delta) > Math.abs(vertical) * 1.25) {
                 setSlideIndex((prev) =>
                   delta < 0
                     ? (prev + 1) % carouselItems.length

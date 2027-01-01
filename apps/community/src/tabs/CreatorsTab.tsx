@@ -97,7 +97,6 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
                 src={featured.thumbnailUrl}
                 webpSrc={featured.thumbnailWebpUrl}
                 alt={featured.title}
-                eager
               />
               <span className="mm-duration-pill">{featured.durationFormatted}</span>
             </button>

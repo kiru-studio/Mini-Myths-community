@@ -779,3 +779,36 @@
     animation-duration: .01ms !important; transition-duration: .01ms !important;
   }
 }
+
+
+/* Continuous Community navigation: the document retains native touch momentum. */
+html:has(.mm-continuous-main) {
+  scroll-padding-top: var(--mm-community-header-offset, 104px);
+  scroll-behavior: auto;
+  scrollbar-gutter: stable;
+}
+html:has(.mm-continuous-main .mm-modal-backdrop),
+html:has(.mm-continuous-main) :is(.mm-modal, .mm-modal > .mm-stack) {
+  overscroll-behavior: contain;
+}
+html:has(.mm-continuous-main):has(.mm-shell .mm-modal-backdrop) {
+  overflow-y: hidden;
+}
+.mm-continuous-main { gap: 18px; }
+.mm-continuous-section { min-width: 0; }
+.mm-continuous-section > .mm-tab-stage { animation: none; }
+.mm-continuous-section:last-child {
+  min-block-size: calc(100dvh - var(--mm-community-header-offset, 104px) - 18px - var(--mm-safe-bottom));
+}
+.mm-shell .mm-tab {
+  transition: transform var(--mm-dur-press) var(--mm-ease-spring),
+    box-shadow 140ms ease, border-color 140ms ease, color 140ms ease, filter 130ms ease;
+}
+.mm-hero-media { touch-action: pan-y; }
+.mm-hero-media img { -webkit-user-drag: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mm-shell .mm-tab { transition: none; }
+}
+
+/* Native scroll anchoring resumes as soon as explicit tab navigation ends. */
+html.mm-scroll-navigating { overflow-anchor: none; }

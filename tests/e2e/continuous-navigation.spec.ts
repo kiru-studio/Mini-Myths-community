@@ -90,6 +90,57 @@ test.describe('Standalone Community continuous navigation', () => {
     await manualScroll(page, 'news');
   });
 
+  test('tab animation keeps one stable selection and settles without overshoot', async ({ page }) => {
+    await page.goto(URL);
+    await expect(page.getByTestId('featured-video-thumb')).toBeVisible();
+    await expect(page.getByTestId('go-to-home-event')).toBeVisible();
+    await page.getByTestId('tab-news').click();
+    await atSection(page, 'news');
+    await page.getByTestId('tab-events').click();
+    const trace = await page.evaluate(async () => {
+      const samples: { y: number; active: string[] }[] = [];
+      const deadline = performance.now() + 1100;
+      while (performance.now() < deadline) {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        samples.push({
+          y: window.scrollY,
+          active: Array.from(document.querySelectorAll('.mm-tab[aria-selected="true"]'), n => n.id),
+        });
+      }
+      return samples;
+    });
+    await atSection(page, 'events');
+    expect(trace.length).toBeGreaterThan(3);
+    expect(trace.every(sample => sample.active.length === 1 && sample.active[0] === 'community-tab-events')).toBe(true);
+    expect(trace.every((sample, index) => index === 0 || sample.y >= trace[index - 1]!.y - 2)).toBe(true);
+    expect(Math.abs(trace.at(-1)!.y - trace.at(-2)!.y)).toBeLessThan(2);
+  });
+
+  test('small boundary movements do not flicker the active tab', async ({ page }) => {
+    await page.goto(URL);
+    await expect(page.getByTestId('featured-video-thumb')).toBeVisible();
+    await expect(page.getByTestId('go-to-home-event')).toBeVisible();
+    const placeCreators = async (delta: number) => {
+      await page.evaluate((d) => {
+        const section = document.getElementById('community-section-creators')!;
+        const header = document.querySelector('.mm-header')!.getBoundingClientRect().height + 10;
+        const line = header + Math.min(72, Math.max(32, (window.innerHeight - header) * .08));
+        window.scrollTo(0, window.scrollY + section.getBoundingClientRect().top - line - d);
+      }, delta);
+      await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    };
+    await placeCreators(24);
+    await expect(page.getByTestId('tab-news')).toHaveAttribute('aria-selected', 'true');
+    await placeCreators(-3);
+    await expect(page.getByTestId('tab-news')).toHaveAttribute('aria-selected', 'true');
+    await placeCreators(-24);
+    await expect(page.getByTestId('tab-creators')).toHaveAttribute('aria-selected', 'true');
+    await placeCreators(3);
+    await expect(page.getByTestId('tab-creators')).toHaveAttribute('aria-selected', 'true');
+    await placeCreators(24);
+    await expect(page.getByTestId('tab-news')).toHaveAttribute('aria-selected', 'true');
+  });
+
   test('real touch gestures preserve vertical navigation and horizontal carousel controls', async ({ page }) => {
     await page.goto(URL);
     await expect(page.getByTestId('featured-video-thumb')).toBeVisible();

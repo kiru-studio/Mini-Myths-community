@@ -76,6 +76,33 @@ test.describe('Standalone Community continuous navigation', () => {
       await page.screenshot({ path: test.info().outputPath(`continuous-${width}.png`) });
     });
   }
+  test('real touch gestures preserve vertical navigation and horizontal carousel controls', async ({ page }) => {
+    await page.goto(URL);
+    await expect(page.getByTestId('featured-video-thumb')).toBeVisible();
+    const media = page.locator('#community-section-news .mm-hero-media');
+    await expect(media).toBeInViewport();
+    const slide = page.locator('#community-section-news .mm-dot-btn.is-active');
+    const beforeSlide = await slide.getAttribute('aria-label');
+    const bounds = (await media.boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    const x = Math.round(bounds.x + bounds.width * .75);
+    const y = Math.round(bounds.y + bounds.height * .5);
+    async function swipe(dx: number, dy: number) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let i = 1; i <= 8; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(x + dx * i / 8), y: Math.round(y + dy * i / 8) }] });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    await swipe(-100, 0);
+    await expect(slide).not.toHaveAttribute('aria-label', beforeSlide!);
+    const currentSlide = await slide.getAttribute('aria-label');
+    await swipe(0, -80);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect(slide).toHaveAttribute('aria-label', currentSlide!);
+    await cdp.detach();
+  });
+
   test('reduced motion jumps directly to the requested section', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(URL);

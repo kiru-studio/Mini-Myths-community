@@ -809,3 +809,6 @@ html:has(.mm-continuous-main):has(.mm-shell .mm-modal-backdrop) {
 @media (prefers-reduced-motion: reduce) {
   .mm-shell .mm-tab { transition: none; }
 }
+
+/* Native scroll anchoring resumes as soon as explicit tab navigation ends. */
+html.mm-scroll-navigating { overflow-anchor: none; }

@@ -163,9 +163,6 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
             </div>
 
             <div className="mm-goal-counter">
-              <small className="mm-muted" style={{ textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                {t('events.globalProgress')}
-              </small>
               <div className="mm-goal-numbers">
                 <strong>{formatLocalizedNumber(ev.globalProgress, locale)}</strong>
                 <span> / {formatLocalizedNumber(ev.targetCount, locale)}</span>
@@ -307,9 +304,6 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
       {/* Weekly Event Calendar (Schedule & Home Deep-Link Only) */}
       <div className="mm-section-heading">
         <h2 className="mm-display mm-section-title">{t('events.calendarHeading')}</h2>
-        {calendarQuery.data && (
-          <span className="mm-badge mm-badge--dark">{calendarQuery.data.seasonName}</span>
-        )}
       </div>
 
       <div className="mm-timeline">
@@ -320,8 +314,8 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
             className={`mm-week-row is-${w.status}`}
           >
             <div className="mm-week-rail">
-              <small>{t('events.weekLabel', { num: w.weekNumber })}</small>
-              <span className="mm-week-node">{w.weekNumber}</span>
+              
+              <span className="mm-week-node" aria-label={t('events.weekLabel', { num: w.weekNumber })}>{w.weekNumber}</span>
               <span className="mm-week-line" />
             </div>
 

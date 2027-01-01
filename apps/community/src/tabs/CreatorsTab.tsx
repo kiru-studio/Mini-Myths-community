@@ -113,7 +113,6 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
                 src={featured.thumbnailUrl}
                 webpSrc={featured.thumbnailWebpUrl}
                 alt={featured.title}
-                eager
               />
               <span className="mm-play-badge" aria-hidden="true">
                 ▶

@@ -159,7 +159,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
       ) : ev ? (
         <GamePanel variant="hero">
           <div className="mm-hero-media">
-            <GamePicture src={ev.bannerUrl} alt={ev.title} eager />
+            <GamePicture src={ev.bannerUrl} alt={ev.title} />
             <div className="mm-hero-scrim" />
             <span className="mm-badge mm-badge--gold mm-hero-ribbon">
               {ev.seasonName}

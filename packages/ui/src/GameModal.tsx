@@ -18,26 +18,28 @@ export function GameModal({
   children,
 }: GameModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
     sfxPlayer.play('modal_open');
     const prevFocus = document.activeElement as HTMLElement | null;
-    modalRef.current?.focus();
+    modalRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
         ev.preventDefault();
         sfxPlayer.play('modal_close');
-        onClose();
+        onCloseRef.current();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      prevFocus?.focus?.();
+      prevFocus?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

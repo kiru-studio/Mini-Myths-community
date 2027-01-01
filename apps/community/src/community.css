@@ -952,3 +952,98 @@
     gap: 8px;
   }
 }
+
+/* Touch targets, overflow guards, focus ring, and continuous Community navigation */
+.mm-hero-media { touch-action: pan-y; }
+.mm-hero-media img { -webkit-user-drag: none; user-select: none; }
+.mm-hero-arrow::before { content: ''; position: absolute; inset: -7px; }
+.mm-dot-btn { position: relative; }
+.mm-dot-btn::before { content: ''; position: absolute; inset: -8px -3px; }
+.mm-vote-char-name, .mm-reward-title, .mm-channel-link { overflow-wrap: anywhere; }
+.mm-poll-option .mm-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.mm-poll-option-pct { flex-shrink: 0; }
+.mm-reward-card { min-width: 0; }
+.mm-week-card { min-width: 0; }
+.mm-shell button:focus-visible { outline: 2px solid #ffd34a; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .mm-shell *, .mm-shell *::before, .mm-shell *::after {
+    animation-duration: .01ms !important; transition-duration: .01ms !important;
+  }
+}
+
+/* Continuous Community navigation: the document retains native touch momentum. */
+html:has(.mm-continuous-main) {
+  scroll-padding-top: var(--mm-community-header-offset, 104px);
+  scroll-behavior: auto;
+  scrollbar-gutter: stable;
+}
+html:has(.mm-continuous-main .mm-modal-backdrop),
+html:has(.mm-continuous-main) :is(.mm-modal, .mm-modal > .mm-stack) {
+  overscroll-behavior: contain;
+}
+html:has(.mm-continuous-main):has(.mm-shell .mm-modal-backdrop) {
+  overflow-y: hidden;
+}
+.mm-continuous-main { gap: 18px; }
+.mm-continuous-section { min-width: 0; }
+.mm-continuous-section > .mm-tab-stage { animation: none; }
+.mm-continuous-section:last-child {
+  min-block-size: calc(100dvh - var(--mm-community-header-offset, 104px) - 18px - var(--mm-safe-bottom));
+}
+
+/* Native scroll anchoring resumes as soon as explicit tab navigation ends. */
+html.mm-scroll-navigating { overflow-anchor: none; }
+
+
+/* Keep the moulded gold/blue navigation, but blend the two surfaces rather
+   than abruptly replacing a gradient as the player crosses a section. */
+.mm-shell .mm-tabs .mm-tab {
+  isolation: isolate;
+  background: linear-gradient(180deg, #2768b5 0%, #1c5091 100%);
+  transition: transform 100ms var(--mm-ease-spring),
+    box-shadow 160ms ease-out, border-color 160ms ease-out,
+    color 120ms ease-out, text-shadow 120ms ease-out;
+}
+.mm-shell .mm-tabs .mm-tab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255,255,255,.65), rgba(255,255,255,.65)) 6px 3.5px / 8px 3px no-repeat,
+    linear-gradient(180deg, var(--mm-gold-top) 0%, var(--mm-gold-mid) 56%, var(--mm-gold-bot) 100%);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.mm-shell .mm-tabs .mm-tab.is-active::after { opacity: 1; }
+[dir='rtl'] .mm-shell .mm-tabs .mm-tab::after {
+  background-position: right 6px top 3.5px, center;
+}
+.mm-shell .mm-tabs .mm-tab:active {
+  transform: translateY(1.5px) scale(.985);
+}
+
+/* A restrained chapter break marks the next section without extra panels,
+   new content or any scroll snapping. */
+.mm-continuous-main { gap: 22px; }
+.mm-continuous-section { position: relative; }
+.mm-continuous-section + .mm-continuous-section::before {
+  content: '';
+  position: absolute;
+  inset-inline: 12px;
+  top: -12px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(175,222,255,.36) 30%, rgba(175,222,255,.36) 70%, transparent);
+  border-radius: 99px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-shell .mm-tabs .mm-tab,
+  .mm-shell .mm-tabs .mm-tab::after { transition: none; }
+}
+.mm-reduced-motion .mm-shell .mm-tabs .mm-tab,
+.mm-reduced-motion .mm-shell .mm-tabs .mm-tab::after { transition: none; }

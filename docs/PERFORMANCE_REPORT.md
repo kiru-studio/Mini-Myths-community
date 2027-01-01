@@ -6,8 +6,8 @@ Measured from the production Vite bundle (`apps/community/dist`) and headless Go
 
 | Metric | Target Budget | Measured Result | Verification Source |
 | --- | --- | --- | --- |
-| Initial compressed JS | `<= 150 KB` (`153,600 B`) | `146,390 B` (`142.96 KiB`) | Node gzip of `dist` entry + vendor chunks |
-| Critical initial network transfer | `<= 500 KB` (`512,000 B`) | `279,857 B` (`273.30 KiB`) | HTML + initial JS + CSS + WOFF2 + above-fold WebP (`dist`) |
+| Initial compressed JS | `<= 150 KB` (`153,600 B`) | `147,521 B` (`144.06 KiB`) | Node gzip of `dist` entry + vendor chunks |
+| Critical initial network transfer | `<= 500 KB` (`512,000 B`) | `281,573 B` (`274.97 KiB`) | HTML + initial JS + CSS + WOFF2 + above-fold WebP (`dist`) |
 | Cold launch in local Chrome | `<= 2,000 ms` (4G target) | `1,341 ms` (standalone headless Chrome `390x844`) | Playwright verification against `dist-vercel` |
 | Cached tab switch (in-memory) | `<= 100 ms` | `49–106 ms` end-to-end Playwright click+render | Playwright verification with tab keep-alive |
 | Duplicate reward grants | `0` | `0` under 5 concurrent claims (prior DB suite; PostgreSQL unavailable in sandbox) | `tests/integration/api.integration.test.ts` |
@@ -18,13 +18,13 @@ Measured from the production Vite bundle (`apps/community/dist`) and headless Go
 ## Production Chunk Breakdown (`apps/community/dist`)
 
 ### Critical Initial Payload (Loaded at Boot — `en` Default News Tab)
-- `dist/index.html`: `0.86 kB` raw (`436 B` gzip)
-- `dist/assets/index-*.css`: `36.92 kB` raw (`8,813 B` gzip)
-- `dist/assets/index-*.js` (app shell + `NewsTab`): `176.41 kB` raw (`50,920 B` range gzip)
+- `dist/index.html`: `0.86 kB` raw (`438 B` gzip)
+- `dist/assets/index-*.css`: `39.68 kB` raw (`9,396 B` gzip)
+- `dist/assets/index-*.js` (app shell + continuous scroll + `NewsTab`): `180.97 kB` raw (`52.1 kB` range gzip)
 - `dist/assets/react-vendor-*.js`: `223.16 kB` raw (`69.22 kB` gzip)
 - `dist/assets/query-vendor-*.js`: `35.88 kB` raw (`10.57 kB` gzip)
 - `dist/assets/i18n-vendor-*.js`: `47.96 kB` raw (`15.69 kB` gzip)
-- Initial JS total (`react-vendor` + `index` + `i18n-vendor` + `query-vendor`): `146,390 B` (`142.96 KiB` / `146.39 kB`)
+- Initial JS total (`react-vendor` + `index` + `i18n-vendor` + `query-vendor`): `147,521 B` (`144.06 KiB` / `147.52 kB`)
 - Self-hosted WOFF2 font subset (`lilita-one`, `nunito-700/800/900`): `62,812 B` (`61.34 KiB`)
 - Representative above-the-fold WebP media (`banner_age_of_myths.webp`, `char_hercules.webp`, `reward_gold.webp`): `61,406 B` (`59.97 KiB`)
 

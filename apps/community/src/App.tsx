@@ -22,6 +22,15 @@ import { NewsTab } from './tabs/NewsTab.js';
 
 const COMMUNITY_SECTIONS: CommunityTab[] = ['news', 'creators', 'events'];
 
+// Short acceleration followed by a longer, controlled deceleration. Unlike an
+// ease-out-only curve this starts at zero velocity, even for distant sections.
+function sectionScrollEase(t: number): number {
+  const acceleration = 0.24;
+  return t < acceleration
+    ? (t * t) / acceleration
+    : 1 - ((1 - t) * (1 - t)) / (1 - acceleration);
+}
+
 const CreatorsTab = lazy(() =>
   import('./tabs/CreatorsTab.js').then((m) => ({ default: m.CreatorsTab }))
 );
@@ -46,6 +55,7 @@ export function App() {
   );
 
   const headerRef = useRef<HTMLElement>(null);
+  const activeSection = useRef<CommunityTab>('news');
   const navigationFrame = useRef<number | null>(null);
   const targetSection = useRef<CommunityTab | null>(null);
   const lastWrittenScroll = useRef<number | null>(null);
@@ -178,20 +188,31 @@ export function App() {
     return Math.max(0, Math.min(max, window.scrollY + section.getBoundingClientRect().top - headerOffset()));
   }, [getSection, headerOffset]);
 
+  const selectSection = useCallback((tab: CommunityTab) => {
+    if (activeSection.current === tab) return;
+    activeSection.current = tab;
+    setActiveTab(tab);
+  }, []);
+
   const syncActiveTab = useCallback(() => {
     if (targetSection.current) return;
-    const line = headerOffset() + 12;
+    // Switch when the next section has a meaningful foothold below the header.
+    // A small dead band prevents oscillation when resting near the boundary.
+    const visibleHeight = Math.max(0, window.innerHeight - headerOffset());
+    const line = headerOffset() + Math.min(72, Math.max(32, visibleHeight * 0.08));
+    const previous = COMMUNITY_SECTIONS.indexOf(activeSection.current);
     let next: CommunityTab = 'news';
-    for (const tab of COMMUNITY_SECTIONS) {
+    for (const [index, tab] of COMMUNITY_SECTIONS.entries()) {
       const section = getSection(tab);
-      if (section && section.getBoundingClientRect().top <= line) next = tab;
+      const threshold = line + (index <= previous ? 9 : -9);
+      if (section && section.getBoundingClientRect().top <= threshold) next = tab;
     }
     const last = getSection('events');
     if (last && window.scrollY > 0 &&
       window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2 &&
       last.getBoundingClientRect().top < window.innerHeight) next = 'events';
-    setActiveTab(next);
-  }, [getSection, headerOffset]);
+    selectSection(next);
+  }, [getSection, headerOffset, selectSection]);
 
   const cancelNavigation = useCallback(() => {
     if (navigationFrame.current !== null) cancelAnimationFrame(navigationFrame.current);
@@ -210,7 +231,7 @@ export function App() {
     }
     pendingInitialTab.current = null;
     targetSection.current = tab;
-    setActiveTab(tab);
+    selectSection(tab);
     const start = window.scrollY;
     const distance = Math.abs(initial - start);
     const motionDisabled = immediate || document.documentElement.classList.contains('mm-reduced-motion') ||
@@ -221,7 +242,9 @@ export function App() {
       syncActiveTab();
       return;
     }
-    const duration = Math.min(600, Math.max(240, distance * 0.28));
+    const screens = distance / Math.max(1, window.innerHeight - headerOffset());
+    const duration = Math.min(720, Math.max(250, 220 + 170 * Math.sqrt(screens)));
+    let lastEase = 0;
     const started = performance.now();
     lastWrittenScroll.current = start;
     document.documentElement.classList.add('mm-scroll-navigating');
@@ -236,10 +259,15 @@ export function App() {
       const end = destination(tab);
       if (end === null) { cancelNavigation(); return; }
       const progress = Math.min(1, (now - started) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      window.scrollTo(0, start + (end - start) * eased);
+      const eased = sectionScrollEase(progress);
+      // Apply the remaining fraction to the live destination. Late image/layout
+      // changes are absorbed progressively rather than introducing a large jump.
+      const fraction = Math.min(1, (eased - lastEase) / Math.max(0.000001, 1 - lastEase));
+      const current = window.scrollY;
+      window.scrollTo(0, current + (end - current) * fraction);
+      lastEase = eased;
       lastWrittenScroll.current = window.scrollY;
-      if (progress < 1 && Math.abs(window.scrollY - end) > 2) {
+      if (progress < 1 && Math.abs(window.scrollY - end) > 1) {
         navigationFrame.current = requestAnimationFrame(step);
       } else {
         window.scrollTo(0, end);
@@ -248,7 +276,7 @@ export function App() {
       }
     };
     navigationFrame.current = requestAnimationFrame(step);
-  }, [cancelNavigation, destination, syncActiveTab]);
+  }, [cancelNavigation, destination, headerOffset, selectSection, syncActiveTab]);
 
   const hasSections = i18nReady && !(bootstrapQuery.isError && !bootstrapQuery.data);
   useEffect(() => {

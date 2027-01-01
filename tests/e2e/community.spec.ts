@@ -285,7 +285,7 @@ test.describe('Mini Myths Community Full-Stack E2E & Visual Verification', () =>
 
     // Events Tab: seasonal challenge, claim reward, weekly calendar
     await page.getByTestId('tab-events').click();
-    await expect(page.getByText('UNITED PANTHEONS')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'UNITED PANTHEONS' })).toBeVisible();
     const cachedSwitchStart = Date.now();
     await page.getByTestId('tab-news').click();
     await expect(page.getByText('BUFF OR NERF?')).toBeVisible();
@@ -295,7 +295,7 @@ test.describe('Mini Myths Community Full-Stack E2E & Visual Verification', () =>
     );
     expect(cachedTabSwitchMs).toBeLessThan(200);
     await page.getByTestId('tab-events').click();
-    await expect(page.getByText('UNITED PANTHEONS')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'UNITED PANTHEONS' })).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'e2e-03-events.png'), fullPage: true });
 

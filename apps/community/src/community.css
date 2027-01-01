@@ -736,3 +736,46 @@
     gap: 8px;
   }
 }
+
+/* Community-specific hierarchy refinements; shared UI and LiveOps stay unchanged. */
+.mm-shell .mm-header { padding-block-end: 7px; }
+.mm-shell .mm-header-top { margin-bottom: 5px; }
+.mm-hero-media { touch-action: pan-y; }
+.mm-hero-body { gap: 5px; padding: 9px 11px 10px; }
+.mm-hero-arrow { background: rgba(14,42,84,.72); box-shadow: 0 1px 0 #091d3a; }
+.mm-hero-arrow::before { content: ''; position: absolute; inset: -7px; }
+.mm-dot-btn { position: relative; }
+.mm-dot-btn::before { content: ''; position: absolute; inset: -8px -3px; }
+.mm-vote-slot--buff .mm-portrait-well:has(.mm-vote-plus) {
+  background: linear-gradient(180deg,#196b31,#288c40);
+  border-color: #86d990; box-shadow: inset 0 3px 6px #124c27;
+}
+.mm-vote-slot--nerf .mm-portrait-well:has(.mm-vote-plus) {
+  background: linear-gradient(180deg,#8e2525,#b83a33);
+  border-color: #f28c83; box-shadow: inset 0 3px 6px #691c1c;
+}
+.mm-vote-slot .mm-vote-plus { text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.mm-vote-char-name, .mm-reward-title, .mm-channel-link { overflow-wrap: anywhere; }
+.mm-poll-option { min-height: 44px; border-width: 1px; box-shadow: none; }
+.mm-poll-option.is-selected { border-color: #b77b12; box-shadow: inset 3px 0 #e2a325; }
+[dir='rtl'] .mm-poll-option.is-selected { box-shadow: inset -3px 0 #e2a325; }
+.mm-poll-option .mm-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.mm-poll-option-pct { flex-shrink: 0; }
+.mm-featured-layout { gap: 6px; }
+.mm-creator-row { padding-block: 8px; grid-template-columns: 42% minmax(0,1fr); }
+.mm-video-thumb-btn { box-shadow: 0 1px 0 #091d3a; }
+.mm-reward-card { padding-block: 6px; min-width: 0; }
+.mm-reward-title { min-height: 26px; }
+.mm-week-card { min-width: 0; padding: 8px 10px; gap: 6px; }
+.mm-week-row.is-past .mm-week-card { opacity: 1; }
+.mm-shell button:focus-visible { outline: 2px solid #ffd34a; outline-offset: 3px; }
+@media (max-width: 355px) {
+  .mm-creator-row { grid-template-columns: 39% minmax(0,1fr); }
+  .mm-reward-grid { gap: 5px; }
+  .mm-reward-card { padding-inline: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-shell *, .mm-shell *::before, .mm-shell *::after {
+    animation-duration: .01ms !important; transition-duration: .01ms !important;
+  }
+}

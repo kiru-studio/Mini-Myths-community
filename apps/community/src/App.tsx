@@ -20,6 +20,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { apiClient, communityHooks, ToastContext } from './context/CommunityContext.js';
 import { NewsTab } from './tabs/NewsTab.js';
 
+const COMMUNITY_SECTIONS: CommunityTab[] = ['news', 'creators', 'events'];
+
 const CreatorsTab = lazy(() =>
   import('./tabs/CreatorsTab.js').then((m) => ({ default: m.CreatorsTab }))
 );
@@ -43,11 +45,11 @@ export function App() {
     null
   );
 
-  const scrollPositions = useRef<Record<CommunityTab, number>>({
-    news: 0,
-    creators: 0,
-    events: 0,
-  });
+  const headerRef = useRef<HTMLElement>(null);
+  const navigationFrame = useRef<number | null>(null);
+  const targetSection = useRef<CommunityTab | null>(null);
+  const pendingInitialTab = useRef<CommunityTab | null>(null);
+  const syncFrame = useRef<number | null>(null);
   const toastTimer = useRef<number | null>(null);
   const devAutoAuthAttempted = useRef(false);
 
@@ -163,6 +165,127 @@ export function App() {
     });
   }, [bootstrapQuery.data?.notifications]);
 
+  // The document is the only primary scroller. All section anchors remain mounted.
+  const getSection = useCallback((tab: CommunityTab) =>
+    document.getElementById(`community-section-${tab}`), []);
+  const headerOffset = useCallback(() =>
+    (headerRef.current?.getBoundingClientRect().height ?? 0) + 10, []);
+  const destination = useCallback((tab: CommunityTab) => {
+    const section = getSection(tab);
+    if (!section) return null;
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.max(0, Math.min(max, window.scrollY + section.getBoundingClientRect().top - headerOffset()));
+  }, [getSection, headerOffset]);
+
+  const syncActiveTab = useCallback(() => {
+    if (targetSection.current) return;
+    const line = headerOffset() + 12;
+    let next: CommunityTab = 'news';
+    for (const tab of COMMUNITY_SECTIONS) {
+      const section = getSection(tab);
+      if (section && section.getBoundingClientRect().top <= line) next = tab;
+    }
+    const last = getSection('events');
+    if (last && window.scrollY > 0 &&
+      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2 &&
+      last.getBoundingClientRect().top < window.innerHeight) next = 'events';
+    setActiveTab(next);
+  }, [getSection, headerOffset]);
+
+  const cancelNavigation = useCallback(() => {
+    if (navigationFrame.current !== null) cancelAnimationFrame(navigationFrame.current);
+    navigationFrame.current = null;
+    targetSection.current = null;
+  }, []);
+
+  const scrollToSection = useCallback((tab: CommunityTab, immediate = false) => {
+    cancelNavigation();
+    const initial = destination(tab);
+    if (initial === null) {
+      pendingInitialTab.current = tab;
+      return;
+    }
+    pendingInitialTab.current = null;
+    targetSection.current = tab;
+    setActiveTab(tab);
+    const start = window.scrollY;
+    const distance = Math.abs(initial - start);
+    const motionDisabled = immediate || document.documentElement.classList.contains('mm-reduced-motion') ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (motionDisabled || distance < 2) {
+      window.scrollTo(0, initial);
+      return;
+    }
+    const duration = Math.min(600, Math.max(240, distance * 0.28));
+    const started = performance.now();
+    const step = (now: number) => {
+      const end = destination(tab);
+      if (end === null) { cancelNavigation(); return; }
+      const progress = Math.min(1, (now - started) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      window.scrollTo(0, start + (end - start) * eased);
+      navigationFrame.current = progress < 1 ? requestAnimationFrame(step) : null;
+    };
+    navigationFrame.current = requestAnimationFrame(step);
+  }, [cancelNavigation, destination]);
+
+  const hasSections = i18nReady && !(bootstrapQuery.isError && !bootstrapQuery.data);
+  useEffect(() => {
+    if (!hasSections) return;
+    const scheduleSync = () => {
+      if (syncFrame.current !== null) return;
+      syncFrame.current = requestAnimationFrame(() => {
+        syncFrame.current = null;
+        syncActiveTab();
+      });
+    };
+    const interrupt = () => {
+      if (targetSection.current === null) return;
+      cancelNavigation();
+      scheduleSync();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) interrupt();
+    };
+    const resize = () => {
+      document.documentElement.style.setProperty('--mm-community-header-offset', `${headerOffset()}px`);
+      // Keep a requested anchor aligned if lazy content or localization above it grows.
+      if (targetSection.current && navigationFrame.current === null &&
+          !document.querySelector('.mm-modal-backdrop')) {
+        const end = destination(targetSection.current);
+        if (end !== null && Math.abs(window.scrollY - end) > 2) window.scrollTo(0, end);
+      }
+      scheduleSync();
+    };
+    const observer = new ResizeObserver(resize);
+    if (headerRef.current) observer.observe(headerRef.current);
+    for (const tab of COMMUNITY_SECTIONS) {
+      const section = getSection(tab);
+      if (section) observer.observe(section);
+    }
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointerdown', interrupt, { passive: true });
+    window.addEventListener('touchstart', interrupt, { passive: true });
+    window.addEventListener('wheel', interrupt, { passive: true });
+    window.addEventListener('keydown', onKey);
+    if (pendingInitialTab.current) scrollToSection(pendingInitialTab.current, true);
+    resize();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointerdown', interrupt);
+      window.removeEventListener('touchstart', interrupt);
+      window.removeEventListener('wheel', interrupt);
+      window.removeEventListener('keydown', onKey);
+      cancelNavigation();
+      if (syncFrame.current !== null) cancelAnimationFrame(syncFrame.current);
+      syncFrame.current = null;
+      document.documentElement.style.removeProperty('--mm-community-header-offset');
+    };
+  }, [hasSections, cancelNavigation, destination, getSection, headerOffset, scrollToSection, syncActiveTab]);
+
   // Attach UniWebView 6 Bridge lifecycle listeners
   useEffect(() => {
     const detach = unityBridge.attach();
@@ -174,7 +297,7 @@ export function App() {
     const unsub = unityBridge.subscribe((msg) => {
       switch (msg.action) {
         case 'initializeSession': {
-          if (msg.payload.initialTab) setActiveTab(msg.payload.initialTab);
+          if (msg.payload.initialTab) scrollToSection(msg.payload.initialTab, true);
           if (msg.payload.preferences) {
             bridgePrefsApplied.current = true;
             applyPreferences(msg.payload.preferences);
@@ -229,18 +352,13 @@ export function App() {
       unsub();
       detach();
     };
-  }, [applyPreferences, bootstrapQuery, exchangeMutation]);
+  }, [applyPreferences, bootstrapQuery, exchangeMutation, scrollToSection]);
 
   const handleSwitchTab = (next: CommunityTab) => {
     void sfxPlayer.preload();
-    if (next === activeTab) return;
-    scrollPositions.current[activeTab] = window.scrollY;
     sfxPlayer.play('tab_switch');
-    setActiveTab(next);
     analyticsMutation.mutate({ eventName: 'tab_visited', tab: next });
-    requestAnimationFrame(() => {
-      window.scrollTo(0, scrollPositions.current[next] ?? 0);
-    });
+    scrollToSection(next);
   };
 
   const handleCloseCommunity = () => {
@@ -283,7 +401,7 @@ export function App() {
           </div>
         )}
 
-        <header className="mm-header">
+        <header className="mm-header" ref={headerRef}>
           <div className="mm-header-top">
             <div className="mm-brand-lockup">
               <BrandShieldIcon className="mm-brand-emblem" />
@@ -310,7 +428,7 @@ export function App() {
           </div>
 
           <nav className="mm-tabs" role="tablist" aria-label="Community navigation">
-            {(['news', 'creators', 'events'] as CommunityTab[]).map((tab) => {
+            {COMMUNITY_SECTIONS.map((tab) => {
               const active = activeTab === tab;
               const badgeCount =
                 tab === 'news'
@@ -326,6 +444,8 @@ export function App() {
                   role="tab"
                   data-testid={`tab-${tab}`}
                   aria-selected={active}
+                  aria-controls={`community-section-${tab}`}
+                  id={`community-tab-${tab}`}
                   className={`mm-tab ${active ? 'is-active' : ''}`}
                   onClick={() => handleSwitchTab(tab)}
                 >
@@ -346,7 +466,7 @@ export function App() {
           </nav>
         </header>
 
-        <main className="mm-main" tabIndex={-1}>
+        <main className="mm-main mm-continuous-main" tabIndex={-1}>
           {bootstrapQuery.isError && !data ? (
             <GamePanel variant="cream">
               <div className="mm-stack" style={{ textAlign: 'center', paddingBlock: 12 }}>
@@ -357,8 +477,8 @@ export function App() {
               </div>
             </GamePanel>
           ) : (
-            <Suspense fallback={<div className="mm-skeleton" style={{ height: 280 }} />}>
-              {activeTab === 'news' && (
+            <>
+              <section id="community-section-news" className="mm-continuous-section" aria-labelledby="community-tab-news">
                 <NewsTab
                   locale={locale}
                   authenticated={Boolean(data?.authenticated)}
@@ -367,12 +487,18 @@ export function App() {
                   reducedMotion={reducedMotion}
                   appPaused={appPaused}
                 />
-              )}
-              {activeTab === 'creators' && <CreatorsTab locale={locale} links={links} />}
-              {activeTab === 'events' && (
-                <EventsTab locale={locale} reducedMotion={reducedMotion} appPaused={appPaused} />
-              )}
-            </Suspense>
+              </section>
+              <section id="community-section-creators" className="mm-continuous-section" aria-labelledby="community-tab-creators">
+                <Suspense fallback={<div className="mm-skeleton" style={{ height: 420 }} />}>
+                  <CreatorsTab locale={locale} links={links} />
+                </Suspense>
+              </section>
+              <section id="community-section-events" className="mm-continuous-section" aria-labelledby="community-tab-events">
+                <Suspense fallback={<div className="mm-skeleton" style={{ height: 480 }} />}>
+                  <EventsTab locale={locale} reducedMotion={reducedMotion} appPaused={appPaused} />
+                </Suspense>
+              </section>
+            </>
           )}
         </main>
 

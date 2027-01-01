@@ -148,6 +148,23 @@ export function createCommunityHooks(client: CommunityApiClient) {
         onSuccess: (updated) => {
           qc.setQueryData(queryKeys.balanceToday(), updated);
           void qc.invalidateQueries({ queryKey: queryKeys.notifications() });
+          void qc
+            .fetchQuery({
+              queryKey: queryKeys.notifications(),
+              queryFn: () =>
+                client.request('/v1/notifications', NotificationSummarySchema, {
+                  cacheKey: 'notifications',
+                  allowOfflineFallback: true,
+                }),
+            })
+            .then((summary) => {
+              qc.setQueriesData({ queryKey: ['bootstrap'] }, (old: unknown) =>
+                old && typeof old === 'object' && 'notifications' in old
+                  ? { ...(old as Record<string, unknown>), notifications: summary }
+                  : old
+              );
+            })
+            .catch(() => undefined);
         },
       });
     },
@@ -189,6 +206,23 @@ export function createCommunityHooks(client: CommunityApiClient) {
         onSuccess: (updated) => {
           qc.setQueryData(queryKeys.pollActive(), updated);
           void qc.invalidateQueries({ queryKey: queryKeys.notifications() });
+          void qc
+            .fetchQuery({
+              queryKey: queryKeys.notifications(),
+              queryFn: () =>
+                client.request('/v1/notifications', NotificationSummarySchema, {
+                  cacheKey: 'notifications',
+                  allowOfflineFallback: true,
+                }),
+            })
+            .then((summary) => {
+              qc.setQueriesData({ queryKey: ['bootstrap'] }, (old: unknown) =>
+                old && typeof old === 'object' && 'notifications' in old
+                  ? { ...(old as Record<string, unknown>), notifications: summary }
+                  : old
+              );
+            })
+            .catch(() => undefined);
         },
       });
     },
@@ -275,6 +309,23 @@ export function createCommunityHooks(client: CommunityApiClient) {
         onSuccess: async () => {
           await qc.invalidateQueries({ queryKey: queryKeys.seasonalEvent() });
           await qc.invalidateQueries({ queryKey: queryKeys.notifications() });
+          void qc
+            .fetchQuery({
+              queryKey: queryKeys.notifications(),
+              queryFn: () =>
+                client.request('/v1/notifications', NotificationSummarySchema, {
+                  cacheKey: 'notifications',
+                  allowOfflineFallback: true,
+                }),
+            })
+            .then((summary) => {
+              qc.setQueriesData({ queryKey: ['bootstrap'] }, (old: unknown) =>
+                old && typeof old === 'object' && 'notifications' in old
+                  ? { ...(old as Record<string, unknown>), notifications: summary }
+                  : old
+              );
+            })
+            .catch(() => undefined);
         },
       });
     },
@@ -335,6 +386,11 @@ export function createCommunityHooks(client: CommunityApiClient) {
         },
         onSuccess: (summary) => {
           qc.setQueryData(queryKeys.notifications(), summary);
+          qc.setQueriesData({ queryKey: ['bootstrap'] }, (old: unknown) =>
+            old && typeof old === 'object' && 'notifications' in old
+              ? { ...(old as Record<string, unknown>), notifications: summary }
+              : old
+          );
         },
       });
     },

@@ -1,6 +1,6 @@
 import type { CreatorCategory, CreatorVideo, SocialLinks } from '@minimyths/contracts';
 import { formatRelativeTime, useTranslation } from '@minimyths/localization';
-import { GameButton, GamePanel, GamePicture, TabCreatorsIcon } from '@minimyths/ui';
+import { GameButton, GameModal, GamePanel, GamePicture, TabCreatorsIcon } from '@minimyths/ui';
 import { unityBridge } from '@minimyths/unity-bridge';
 import { useEffect, useState } from 'react';
 import { communityHooks, useToast } from '../context/CommunityContext.js';
@@ -18,9 +18,11 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
 
   const [category, setCategory] = useState<CreatorCategory>('All');
   const [limit, setLimit] = useState<number>(3);
+  const [programModalOpen, setProgramModalOpen] = useState(false);
 
   const featuredQuery = communityHooks.useFeaturedCreatorQuery(locale);
   const videosQuery = communityHooks.useCreatorVideosQuery(locale, category, limit);
+  const markReadMutation = communityHooks.useMarkNotificationReadMutation();
   const analyticsMutation = communityHooks.useAnalyticsEventMutation();
 
   useEffect(() => {
@@ -28,6 +30,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
   }, [locale]);
 
   const openVideo = (video: CreatorVideo) => {
+    markReadMutation.mutate({ targetType: 'creator_video', targetId: video.id });
     analyticsMutation.mutate({
       eventName: 'creator_video_clicked',
       tab: 'creators',
@@ -68,6 +71,19 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
   const hasMore = Boolean(videosQuery.data?.nextCursor);
   const isMockMode = import.meta.env.VITE_STANDALONE_MOCK === 'true';
 
+  const handleJoinCreators = () => {
+    const url = links.becomeCreatorUrl;
+    if (!url || url.startsWith('#') || url.includes('example.com')) {
+      setProgramModalOpen(true);
+      return;
+    }
+    try {
+      unityBridge.openExternal(url, 'become_creator');
+    } catch {
+      setProgramModalOpen(true);
+    }
+  };
+
   return (
     <div className="mm-tab-stage">
       {/* Featured Creator Video */}
@@ -99,6 +115,9 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
                 alt={featured.title}
                 eager
               />
+              <span className="mm-play-badge" aria-hidden="true">
+                ▶
+              </span>
               <span className="mm-duration-pill">{featured.durationFormatted}</span>
             </button>
 
@@ -154,6 +173,17 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
           <div className="mm-skeleton" style={{ height: 96 }} />
           <div className="mm-skeleton" style={{ height: 96 }} />
         </div>
+      ) : videosQuery.isError && videos.length === 0 ? (
+        <GamePanel variant="cream">
+          <div className="mm-stack" style={{ textAlign: 'center', paddingBlock: 8 }}>
+            <h3 className="mm-display mm-section-title" style={{ justifyContent: 'center' }}>
+              {t('common.errorTitle')}
+            </h3>
+            <GameButton variant="gold" size="sm" onClick={() => void videosQuery.refetch()}>
+              {t('common.errorRetry')}
+            </GameButton>
+          </div>
+        </GamePanel>
       ) : videos.length === 0 ? (
         <GamePanel variant="cream">
           <div style={{ textAlign: 'center', display: 'grid', gap: 10, paddingBlock: 10 }}>
@@ -163,6 +193,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
             <p className="mm-muted">{t('creators.emptySubtitle')}</p>
             <GameButton
               variant="gold"
+              size="sm"
               data-testid="reset-creator-filters"
               onClick={() => {
                 setCategory('All');
@@ -187,7 +218,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
                 <span className="mm-duration-pill">{v.durationFormatted}</span>
               </button>
 
-              <div className="mm-stack" style={{ gap: 3 }}>
+              <div className="mm-stack" style={{ gap: 3, minWidth: 0 }}>
                 <button
                   type="button"
                   className="mm-text-link"
@@ -202,9 +233,8 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
                 >
                   {v.creatorName} ↗
                 </button>
-                <span className="mm-muted" style={{ fontSize: 11.5 }}>
-                  {v.language} · {formatRelativeTime(v.publishedAt, locale)}
-                  <br />
+                <span className="mm-muted mm-creator-meta">
+                  {v.language} · {formatRelativeTime(v.publishedAt, locale)} ·{' '}
                   {t('creators.versionPrefix', { version: v.gameVersion })}
                 </span>
               </div>
@@ -213,29 +243,30 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
         </GamePanel>
       )}
 
-      {/* Conditional Load More */}
+      {/* Conditional Compact Load More */}
       {hasMore && (
-        <GameButton
-          variant="blue"
-          size="sm"
-          fullWidth
-          data-testid="creators-load-more"
-          onClick={() => setLimit((prev) => prev + 3)}
-        >
-          {t('creators.loadMore')}
-        </GameButton>
+        <div className="mm-load-more-wrap">
+          <GameButton
+            variant="inset"
+            size="sm"
+            data-testid="creators-load-more"
+            onClick={() => setLimit((prev) => prev + 3)}
+          >
+            {t('creators.loadMore')}
+          </GameButton>
+        </div>
       )}
 
       {/* Compact Become a Creator CTA */}
-      <GamePanel variant="purple">
-        <div className="mm-row mm-between">
-          <div className="mm-row mm-grow">
+      <GamePanel variant="purple" className="mm-creator-cta">
+        <div className="mm-row mm-between" style={{ gap: 10 }}>
+          <div className="mm-row mm-grow" style={{ gap: 9 }}>
             <TabCreatorsIcon active={false} />
-            <div className="mm-stack" style={{ gap: 2 }}>
+            <div className="mm-stack" style={{ gap: 1 }}>
               <h3
                 className="mm-display"
                 style={{
-                  fontSize: 15.5,
+                  fontSize: 15,
                   WebkitTextStroke: '1.5px #35167a',
                   textShadow: '0 1.5px 0 #35167a',
                 }}
@@ -250,18 +281,28 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
           <GameButton
             variant="gold"
             size="sm"
-            onClick={() => {
-              if (!links.becomeCreatorUrl) {
-                showToast('Creator program application URL not configured.', 'info');
-                return;
-              }
-              unityBridge.openExternal(links.becomeCreatorUrl, 'become_creator');
-            }}
+            data-testid="become-creator-btn"
+            onClick={handleJoinCreators}
           >
             {t('creators.join')}
           </GameButton>
         </div>
       </GamePanel>
+
+      {/* Modal: Become a Creator Details */}
+      <GameModal
+        open={programModalOpen}
+        title={t('creators.programTitle')}
+        closeLabel={t('common.close')}
+        onClose={() => setProgramModalOpen(false)}
+      >
+        <p style={{ lineHeight: 1.5, fontSize: 14, color: 'var(--mm-cream-ink)', fontWeight: 700 }}>
+          {t('creators.programBody')}
+        </p>
+        <GameButton variant="gold" fullWidth onClick={() => setProgramModalOpen(false)}>
+          {t('common.continue')}
+        </GameButton>
+      </GameModal>
     </div>
   );
 }

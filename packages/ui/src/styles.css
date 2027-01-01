@@ -51,6 +51,10 @@ p {
   margin: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Display Typography — Selective Crisp Outline for Major Headings */
 .mm-display {
   font-family: var(--mm-font-display);
@@ -94,7 +98,7 @@ p {
   margin-inline: auto;
   pointer-events: none;
   opacity: 0.03;
-  background-image: url('/assets/icon_pattern_laurel.webp?v=20261231b');
+  background-image: url('/assets/icon_pattern_laurel.webp?v=20261231c');
   background-size: 104px 104px;
   background-repeat: repeat;
   z-index: 0;
@@ -115,7 +119,7 @@ p {
   top: 0;
   z-index: 20;
   background: linear-gradient(180deg, var(--mm-bg-header-top) 0%, var(--mm-bg-header) 100%);
-  padding: calc(7px + var(--mm-safe-top)) calc(12px + var(--mm-safe-right)) 9px
+  padding: calc(6px + var(--mm-safe-top)) calc(12px + var(--mm-safe-right)) 8px
     calc(12px + var(--mm-safe-left));
   border-bottom: 2px solid #ffc928;
   box-shadow:
@@ -129,7 +133,7 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
 }
 
 .mm-brand-lockup {
@@ -140,14 +144,14 @@ p {
 }
 
 .mm-brand-emblem {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   filter: drop-shadow(0 1.5px 0 #092042);
 }
 
 .mm-header-title {
-  font-size: clamp(20px, 4.8vw, 24px);
+  font-size: clamp(19px, 4.6vw, 23px);
   color: #ffffff;
   text-transform: uppercase;
 }
@@ -164,11 +168,11 @@ p {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 39px;
-  padding: 5px 6px;
+  min-height: 35px;
+  padding: 4px 6px;
   border-radius: var(--mm-radius-xs);
   font-family: var(--mm-font-display);
-  font-size: 13px;
+  font-size: 12.5px;
   letter-spacing: 0.02em;
   color: #dff0ff;
   background: linear-gradient(180deg, #2768b5 0%, #1c5091 100%);
@@ -185,7 +189,7 @@ p {
 .mm-tab::before {
   content: '';
   position: absolute;
-  inset: -3px 0;
+  inset: -5px 0;
 }
 
 .mm-tab:active {
@@ -784,13 +788,21 @@ p {
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: 10px 6px 4px;
+  padding: 12px 8px 8px;
   overflow: hidden;
   border-radius: 14px;
   background: radial-gradient(circle at 50% 42%, #1d57a6 0%, #0d2b57 100%);
   border: 2px solid #ffc928;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
   color: #ffffff;
+}
+
+.mm-reward-stage--myth_box {
+  background: radial-gradient(circle at 50% 38%, #2b6bc4 0%, #112e5d 68%, #091d3f 100%);
+}
+
+.mm-reward-stage--currency {
+  background: radial-gradient(circle at 50% 40%, #1c65b8 0%, #0f3264 100%);
 }
 
 .mm-sunburst {
@@ -824,16 +836,16 @@ p {
   z-index: 2;
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 18px 12px 22px;
+  padding: 10px 12px 14px;
   color: #ffffff;
 }
 
 .mm-chest-sprite {
-  width: 132px;
-  height: 132px;
-  transition: transform 150ms var(--mm-ease-spring);
+  width: 152px;
+  height: 152px;
+  transition: transform 150ms var(--mm-ease-spring), filter 150ms ease;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
 }
 
@@ -842,11 +854,13 @@ p {
 }
 
 .mm-chest-tap-stage.tap-tap2 .mm-chest-sprite {
-  transform: scale(1.07) rotate(-3deg);
+  transform: scale(1.06) rotate(-2deg);
+  filter: drop-shadow(0 0 18px rgba(255, 212, 64, 0.45)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
 }
 
 .mm-chest-tap-stage.tap-tap3 .mm-chest-sprite {
-  transform: scale(1.14) rotate(3deg);
+  transform: scale(1.12) rotate(2deg);
+  filter: drop-shadow(0 0 26px rgba(255, 224, 92, 0.72)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
 }
 
 .mm-chest-tap-stage.is-shaking .mm-chest-sprite {
@@ -856,24 +870,40 @@ p {
 @keyframes mmChestShake {
   0%,
   100% {
-    transform: scale(1.1) rotate(0deg);
+    transform: scale(1.08) rotate(0deg);
   }
   25% {
-    transform: scale(1.15) rotate(-7deg);
+    transform: scale(1.14) rotate(-6deg);
   }
   65% {
-    transform: scale(1.15) rotate(7deg);
+    transform: scale(1.14) rotate(6deg);
   }
 }
 
-.mm-chest-count-pill {
-  padding: 3px 10px;
+.mm-chest-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: #ffcf28;
-  color: #4e2700;
-  font-family: var(--mm-font-display);
-  font-size: 13px;
-  border: 1.5px solid #9b5802;
+  background: rgba(9, 25, 52, 0.68);
+  border: 1px solid rgba(255, 212, 64, 0.5);
+}
+
+.mm-chest-pip {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1.5px solid rgba(255, 212, 64, 0.55);
+  transition: transform 140ms var(--mm-ease-spring), background 140ms ease;
+}
+
+.mm-chest-pip.is-lit {
+  background: #ffd43b;
+  border-color: #ffffff;
+  transform: scale(1.18);
+  box-shadow: 0 0 8px rgba(255, 212, 59, 0.85);
 }
 
 .mm-chest-hint {
@@ -888,13 +918,13 @@ p {
   display: grid;
   justify-items: center;
   gap: 10px;
-  padding: 4px 12px 14px;
+  padding: 4px 12px 10px;
 }
 
 .mm-reward-card-flip {
   perspective: 900px;
-  width: 120px;
-  height: 128px;
+  width: 124px;
+  height: 132px;
 }
 
 .mm-reward-card-inner {
@@ -927,10 +957,16 @@ p {
 }
 
 .mm-reward-card-face--front {
-  border-radius: 16px;
-  background: radial-gradient(circle, rgba(255, 229, 107, 0.28), rgba(14, 46, 94, 0.68));
-  border: 2px solid #ffd43b;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 234, 138, 0.48) 0%,
+    rgba(255, 198, 60, 0.14) 55%,
+    transparent 76%
+  );
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.36));
 }
 
 .mm-victory-ribbon {
@@ -971,7 +1007,7 @@ p {
   bottom: calc(18px + var(--mm-safe-bottom));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 80;
+  z-index: 120;
   width: min(90vw, 440px);
   padding: 12px 16px;
   border-radius: 13px;

@@ -1,525 +1,860 @@
-"""Mini Myths Community — Art-Directed Promotional Banners & Creator Thumbnails.
-
-Builds authentic 3D characters, Mortal Realm Podium, Duel Arena, and Mystery Boxes
-directly from the read-only Mini-Verse pure-Python Blender builders, poses heroes
-using their rigged NLA animations with grounded feet, applies clean toy lighting,
-and renders crisp EEVEE diorama art to assets/raw/.
+#!/usr/bin/env python3
 """
+Art-directed promotional banner, creator thumbnail, and 3-tap Myth Box renderer
+for Mini Myths Community using authentic Mini-Verse 3D scenes, characters,
+projectiles, and animation rigs in Blender 4.0 EEVEE.
+
+Output -> assets/raw/*.png (then run `node assets/optimize.mjs`).
+Never modifies /home/antigravity/kiru-studio/Mini-Verse.
+"""
+
 import builtins
+import io
 import math
 import os
-import re
+import random
+import shutil
+import subprocess
 import sys
+
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-REPO_ROOT = os.path.abspath(os.path.join(HERE, "../.."))
-OUT_DIR = os.path.join(REPO_ROOT, "assets/raw")
-MINI_VERSE = os.path.abspath(os.path.join(REPO_ROOT, "../Mini-Verse"))
-TMP_DIR = "/tmp/mm_blender_logs"
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT_DIR = os.path.join(REPO_ROOT, "assets", "raw")
+MV_ROOT = "/home/antigravity/kiru-studio/Mini-Verse"
+CHARS_DIR = os.path.join(MV_ROOT, "ArtSource", "Blender", "characters")
+TMP_FONT = "/tmp/LilitaOne-Regular.ttf"
+WOFF2_FONT = os.path.join(
+    REPO_ROOT,
+    "node_modules",
+    ".pnpm",
+    "@fontsource+lilita-one@6.0.0",
+    "node_modules",
+    "@fontsource",
+    "lilita-one",
+    "files",
+    "lilita-one-latin-400-normal.woff2",
+)
 
 os.makedirs(OUT_DIR, exist_ok=True)
-os.makedirs(TMP_DIR, exist_ok=True)
+sys.path.insert(0, os.path.join(MV_ROOT, "ArtSource", "Blender"))
+sys.path.insert(0, CHARS_DIR)
 
-_orig_open = builtins.open
+# ---------------------------------------------------------------------------
+# Blender 4.0 compatibility & strictly read-only Mini-Verse path redirection
+# ---------------------------------------------------------------------------
+if not hasattr(bpy.types.Mesh, "set_sharp_from_angle"):
+    def _set_sharp_from_angle(self, angle=0.523599):
+        self.use_auto_smooth = True
+        self.auto_smooth_angle = angle
+    bpy.types.Mesh.set_sharp_from_angle = _set_sharp_from_angle
+
+if not os.path.exists(TMP_FONT) and os.path.exists(WOFF2_FONT):
+    tmp_woff2 = "/tmp/lilita-one-latin-400-normal.woff2"
+    shutil.copy2(WOFF2_FONT, tmp_woff2)
+    subprocess.run(["woff2_decompress", tmp_woff2], check=False)
+    decoded = "/tmp/lilita-one-latin-400-normal.ttf"
+    if os.path.exists(decoded):
+        shutil.move(decoded, TMP_FONT)
+
+_ORIG_OPEN = builtins.open
 
 
-def _patch_source(code: str) -> str:
-    code = code.replace('r"D:/UnityProjects/Mini Verse"', repr(MINI_VERSE))
-    code = code.replace('"D:/UnityProjects/Mini Verse"', repr(MINI_VERSE))
-    code = code.replace("D:/UnityProjects/Mini Verse", MINI_VERSE)
-    code = re.sub(
-        r"\.set_sharp_from_angle\((?:[^()]|\([^()]*\))*\)",
-        "",
-        code,
+def _redirect_path(p, is_write=False):
+    if not isinstance(p, str):
+        return p
+    if "LilitaOne-Regular.ttf" in p and os.path.exists(TMP_FONT):
+        return TMP_FONT
+    p2 = p.replace("D:/UnityProjects/Mini Verse", MV_ROOT).replace(
+        "D:\\UnityProjects\\Mini Verse", MV_ROOT
     )
-    code = code.replace('os.path.join(PROJECT, "tmp"', f'os.path.join({repr(TMP_DIR)}, "tmp"')
-    code = code.replace('PROJECT + "/tmp"', repr(TMP_DIR))
-    return code
+    if is_write and p2.startswith(MV_ROOT):
+        return os.path.join("/tmp", "mm_miniverse_write_" + os.path.basename(p2))
+    if p2.startswith(os.path.join(MV_ROOT, "tmp")):
+        return os.path.join("/tmp", "mm_miniverse_" + os.path.basename(p2))
+    return p2
 
 
-def read_patched(path: str) -> str:
-    with _orig_open(path, "r", encoding="utf-8") as f:
-        return _patch_source(f.read())
+def _safe_open(file, mode="r", *args, **kwargs):
+    is_write = isinstance(mode, str) and any(ch in mode for ch in ("w", "a", "x", "+"))
+    target = _redirect_path(file, is_write=is_write)
+    if is_write:
+        os.makedirs(os.path.dirname(target) or "/tmp", exist_ok=True)
+    elif (
+        isinstance(target, str)
+        and target.startswith(MV_ROOT)
+        and target.endswith(".py")
+        and "b" not in str(mode)
+    ):
+        with _ORIG_OPEN(target, "r", encoding="utf-8") as fh:
+            return io.StringIO(_patch_src(fh.read()))
+    return _ORIG_OPEN(target, mode, *args, **kwargs)
 
 
-class _PatchedFileProxy:
-    def __init__(self, txt: str):
-        self._txt = txt
-
-    def read(self):
-        return self._txt
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *a):
-        return False
+builtins.open = _safe_open
 
 
-def patched_open(file, mode="r", *args, **kwargs):
-    if isinstance(file, str):
-        f_fixed = file.replace("D:/UnityProjects/Mini Verse", MINI_VERSE).replace(
-            "D:\\UnityProjects\\Mini Verse", MINI_VERSE
+def _patch_src(src):
+    return (
+        src.replace("D:/UnityProjects/Mini Verse", MV_ROOT)
+        .replace("D:\\UnityProjects\\Mini Verse", MV_ROOT)
+        .replace("LilitaOne-Regular.ttf", TMP_FONT)
+        .replace('OUT = PROJECT + "/Assets/MiniMyths/Art/Rewards/Boxes"', 'OUT = "/tmp/mm_boxes"')
+        .replace('ICONS = PROJECT + "/Assets/MiniMyths/Art/UI/Results"', 'ICONS = "/tmp/mm_boxes_icons"')
+        .replace('BLEND = PROJECT + "/ArtSource/Blender/MiniMyths_RewardBoxes.blend"', 'BLEND = "/tmp/mm_boxes.blend"')
+        .replace('TMP = PROJECT + "/tmp"', 'TMP = "/tmp/mm_boxes_tmp"')
+        .replace('scn.cycles.device = "GPU"', 'scn.cycles.device = "CPU"; scn.cycles.use_denoising = False')
+        .replace("scn.cycles.samples = 16", "scn.cycles.samples = 16; scn.cycles.use_denoising = False")
+        .replace("island_margin=0.002", "island_margin=0.025")
+        .replace("margin=0.008", "margin=0.028")
+        .replace("margin = 4", "margin = 3")
+        .replace("margin=4", "margin=3")
+        .replace(
+            "make_actions(*a, charge=charge, cheer=cheer, **k)",
+            'make_actions(*a, charge=charge, cheer=cheer, **{kk: vv for kk, vv in k.items() if kk != "cheer"})',
         )
-        if f_fixed.endswith(".py") and "r" in mode and f_fixed.startswith(MINI_VERSE):
-            with _orig_open(f_fixed, mode, *args, **kwargs) as fh:
-                return _PatchedFileProxy(_patch_source(fh.read()))
-        if f_fixed.startswith(MINI_VERSE) and ("w" in mode or "a" in mode):
-            f_fixed = os.path.join(TMP_DIR, os.path.basename(f_fixed))
-        file = f_fixed
-    return _orig_open(file, mode, *args, **kwargs)
+        .replace(
+            'scn = bpy.data.scenes.get("MM_RewardBoxes")\n    if scn is None:\n        scn = bpy.data.scenes.new("MM_RewardBoxes")',
+            "scn = bpy.context.scene",
+        )
+        .replace("DO_EXPORT = True", "DO_EXPORT = False")
+        .replace("DO_BAKE = True", "DO_BAKE = False")
+        .replace("EXPORT = True", "EXPORT = False")
+        .replace("export=True", "export=False")
+    )
 
 
-builtins.open = patched_open
-sys.path.insert(0, os.path.join(MINI_VERSE, "ArtSource/Blender/characters"))
-bpy.ops.export_scene.fbx = lambda *a, **kw: {"FINISHED"}
-bpy.ops.wm.save_as_mainfile = lambda *a, **kw: {"FINISHED"}
-
-
-# ============================================================================== Builders
-def build_podium_scene(name="Stage_Podium"):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc = bpy.context.scene
-    sc.name = name
-    p = os.path.join(MINI_VERSE, "ArtSource/Blender/build_mortal_realm_podium.py")
-    prev_bake = os.environ.get("MM_NO_BAKE")
-    prev_exp = os.environ.get("MM_NO_EXPORT")
-    os.environ["MM_NO_BAKE"] = "1"
-    os.environ["MM_NO_EXPORT"] = "1"
-    try:
-        exec(compile(read_patched(p), p, "exec"), {"__file__": p, "__name__": "__main__"})
-    finally:
-        if prev_bake is None:
-            os.environ.pop("MM_NO_BAKE", None)
-        else:
-            os.environ["MM_NO_BAKE"] = prev_bake
-        if prev_exp is None:
-            os.environ.pop("MM_NO_EXPORT", None)
-        else:
-            os.environ["MM_NO_EXPORT"] = prev_exp
-    return bpy.context.scene
-
-
-def build_duel_arena_scene(name="Stage_Arena"):
-    p = os.path.join(MINI_VERSE, "ArtSource/Blender/build_duel_arena.py")
-    # build_duel_arena creates a clean factory scene inside build()
-    exec(compile(read_patched(p), p, "exec"), {"__file__": p, "__name__": "__main__", "MM_PREVIEW_ONLY": True})
-    sc = bpy.context.scene
-    sc.name = name
-    return sc
-
-
-def _tint_box_materials(tier: str):
-    fallback_palette = {
-        "Olympus": {"Surface": (0.94, 0.92, 0.87), "Trim": (0.96, 0.72, 0.14), "Inner": (1.0, 0.86, 0.36), "Card": (0.28, 0.56, 0.96)},
-        "Royal": {"Surface": (0.48, 0.25, 0.84), "Trim": (0.96, 0.74, 0.16), "Inner": (0.96, 0.78, 0.30), "Card": (0.28, 0.56, 0.96)},
-        "Crystal": {"Surface": (0.66, 0.92, 0.99), "Trim": (0.94, 0.96, 1.0), "Inner": (0.66, 0.96, 1.0), "Card": (0.28, 0.56, 0.96)},
+def exec_mv(rel_path, extra_globals=None, run_as_main=False):
+    full = os.path.join(MV_ROOT, rel_path)
+    src = _patch_src(_ORIG_OPEN(full, encoding="utf-8").read())
+    g = {
+        "__file__": full,
+        "__name__": "__main__" if run_as_main else "mv_mod",
+        "LOG_PATH": "/tmp/mm_mv.log",
+        "SHOT_DIR": "/tmp/mm_shots",
+        "MM_PREVIEW_ONLY": True,
     }
-    cols = fallback_palette.get(tier, fallback_palette["Royal"])
-    for slot, col in cols.items():
-        mat = bpy.data.materials.get(f"RB_{tier}_{slot}")
-        if not mat or not mat.use_nodes:
-            continue
-        p = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-        if not p:
-            continue
-        p.inputs["Base Color"].default_value = (*col, 1.0)
-        p.inputs["Roughness"].default_value = 0.35 if slot == "Trim" else 0.48
-        p.inputs["Metallic"].default_value = 0.38 if slot == "Trim" else 0.0
-        if "Emission Color" in p.inputs and "Emission Strength" in p.inputs:
-            p.inputs["Emission Color"].default_value = (*col, 1.0)
-            p.inputs["Emission Strength"].default_value = 0.45 if slot == "Inner" else 0.0
+    if extra_globals:
+        g.update(extra_globals)
+    exec(compile(src, full, "exec"), g)
+    return g
 
 
-def build_reward_boxes_into(target_scene, tiers=("Olympus", "Royal")):
-    p = os.path.join(MINI_VERSE, "ArtSource/Blender/build_reward_boxes.py")
-    exec(
-        compile(read_patched(p), p, "exec"),
-        {
-            "__file__": p,
-            "__name__": "__main__",
-            "BUILD_ONLY": list(tiers),
-            "DO_BAKE": False,
-            "DO_EXPORT": False,
-            "DO_ICONS": False,
-        },
-    )
-    out = {}
-    for tier in tiers:
-        _tint_box_materials(tier)
-        rig = bpy.data.objects.get("RewardBox_" + tier)
-        if rig:
-            out[tier] = rig
-            objs = [rig] + list(rig.children_recursive)
-            for o in objs:
-                if o.name not in target_scene.objects:
-                    target_scene.collection.objects.link(o)
-            if rig.animation_data:
-                for tr in rig.animation_data.nla_tracks:
-                    tr.mute = True
-                rig.animation_data.action = None
-            if rig.pose:
-                for pb in rig.pose.bones:
-                    pb.location = Vector((0, 0, 0))
-                    pb.rotation_mode = "XYZ"
-                    pb.rotation_euler = Euler((0, 0, 0), "XYZ")
-    return out
-
-
-def spawn_character(
-    target_scene,
-    char_id: str,
-    location=(0, 0, 0),
-    rot_z_deg=0.0,
-    scale=0.33,
-    action_name="Idle",
-    action_frame=6.0,
-    keep_hips_z=False,
-    pose_tweaks=None,
-):
-    """Build character via official Mini-Verse build_<char_id>.py, ground feet solidly, and link into target_scene."""
-    script_path = os.path.join(MINI_VERSE, "ArtSource/Blender/characters", f"build_{char_id}.py")
-    g = {"__file__": script_path}
-    exec(compile(read_patched(script_path), script_path, "exec"), g)
-    if "FINISH" in g and hasattr(g.get("m"), "finish"):
-        m_obj = g["m"]
-        ch_obj = m_obj.ch
-        res = m_obj.finish(**g["FINISH"], export=False)
-    else:
-        ch_obj = g["ch"]
-        res = g["lib"]["finish_character"](
-            ch_obj,
-            g["J"],
-            g.get("STYLE", "mini"),
-            g.get("FOLDER", char_id.capitalize()),
-            base=g.get("BASE"),
-            organic_budget=g.get("BUDGET", 260),
-            attack=g["kit"]["attack_bow"](),
-            export=False,
-        )
-    rig = res[0] if isinstance(res, tuple) else res
-    for o in ch_obj.root.children_recursive:
-        if o.type == "MESH" and hasattr(o.data, "use_auto_smooth"):
-            o.data.use_auto_smooth = True
-
-    if rig.animation_data:
-        for tr in rig.animation_data.nla_tracks:
-            tr.mute = True
-        act = next((tr.strips[0].action for tr in rig.animation_data.nla_tracks if tr.name == action_name and tr.strips), None)
-        if act:
-            rig.animation_data.action = act
-
-    scn_ch = ch_obj.scene
+# ---------------------------------------------------------------------------
+# EEVEE & Visual Polish Helpers
+# ---------------------------------------------------------------------------
+def configure_render(scene, width, height, samples=24, transparent=False, bloom=0.045):
     if bpy.context.window:
-        bpy.context.window.scene = scn_ch
-    scn_ch.frame_set(int(round(action_frame)))
+        bpy.context.window.scene = scene
+    scene.render.engine = "BLENDER_EEVEE"
+    if hasattr(scene, "cycles"):
+        scene.cycles.use_denoising = False
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
+    scene.render.resolution_percentage = 100
+    scene.render.film_transparent = transparent
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA" if transparent else "RGB"
 
-    pose_rot = {}
-    pose_loc = {}
-    if rig.pose:
-        for pb in rig.pose.bones:
-            pose_rot[pb.name] = pb.matrix_basis.to_quaternion()
-            pose_loc[pb.name] = pb.location.copy() if keep_hips_z or pb.name not in ("Hips", "Root") else Vector((0, 0, 0))
-    if rig.animation_data:
-        rig.animation_data.action = None
-    if rig.pose:
-        for pb in rig.pose.bones:
-            pb.rotation_mode = "QUATERNION"
-            pb.rotation_quaternion = pose_rot[pb.name]
-            pb.location = pose_loc[pb.name]
+    ee = scene.eevee
+    ee.taa_render_samples = min(samples, 24)
+    ee.use_gtao = True
+    ee.gtao_distance = 0.85
+    ee.gtao_factor = 0.90
+    ee.use_soft_shadows = True
+    ee.shadow_cube_size = "1024"
+    ee.shadow_cascade_size = "2048"
+    ee.use_bloom = bloom > 0.0
+    if bloom > 0.0:
+        ee.bloom_threshold = 1.95
+        ee.bloom_intensity = min(bloom, 0.055)
+        ee.bloom_radius = 4.2
+        ee.bloom_knee = 0.45
 
-    if pose_tweaks and rig.pose:
-        for bname, deg_xyz in pose_tweaks.items():
-            pb = rig.pose.bones.get(bname)
-            if pb:
-                pb.rotation_mode = "XYZ"
-                pb.rotation_euler = Euler(tuple(math.radians(a) for a in deg_xyz), "XYZ")
-
-    root = ch_obj.root
-    for o in [root] + list(root.children_recursive):
-        if o.name not in target_scene.objects:
-            target_scene.collection.objects.link(o)
-
-    root.location = Vector(location)
-    root.rotation_euler = (0.0, 0.0, math.radians(rot_z_deg))
-    root.scale = (scale, scale, scale)
-    return root, rig
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = -0.22 if transparent else -0.35
+    scene.view_settings.gamma = 1.0
 
 
-# ============================================================================== Lighting & Camera
-def setup_world_and_lights(
-    sc,
-    sky_top=(0.06, 0.36, 0.80),
-    sky_horizon=(0.24, 0.72, 0.98),
-    sun_energy=2.3,
-    sun_color=(1.0, 0.95, 0.86),
-    sun_rot_deg=(48, 16, 28),
-    fill_loc=(-4.0, -9.5, 5.2),
-    fill_energy=95.0,
-    rim_loc=(4.5, 7.5, 6.2),
-    rim_energy=80.0,
-    rim_color=(0.72, 0.90, 1.0),
-):
-    for o in list(sc.objects):
-        if o.type == "LIGHT" or o.name in ("BoxCam", "ArenaPreviewCam"):
-            sc.collection.objects.unlink(o)
-
-    r = sc.render
-    r.engine = "BLENDER_EEVEE"
-    r.use_freestyle = False
-    r.film_transparent = False
-    r.image_settings.file_format = "PNG"
-    r.image_settings.color_mode = "RGB"
-    sc.eevee.use_gtao = True
-    sc.eevee.gtao_distance = 0.7
-    sc.eevee.gtao_factor = 0.65
-    sc.eevee.use_bloom = False
-    sc.eevee.taa_render_samples = 48
-    try:
-        sc.view_settings.view_transform = "Standard"
-        sc.view_settings.look = "Medium Contrast"
-    except Exception:
-        sc.view_settings.view_transform = "Standard"
-
-    if sc.world is None:
-        sc.world = bpy.data.worlds.new("StageSky")
-    w = sc.world
+def set_sky_world(scene, bot_col, mid_col, top_col, strength=1.0):
+    w = scene.world or bpy.data.worlds.new("MM_PromoSky")
+    scene.world = w
     w.use_nodes = True
     nt = w.node_tree
     nt.nodes.clear()
-    tex = nt.nodes.new("ShaderNodeTexCoord")
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    bg = nt.nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = strength * 0.58
+    tc = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    bg = nt.nodes.new("ShaderNodeBackground")
-    out = nt.nodes.new("ShaderNodeOutputWorld")
-    ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = (*sky_horizon, 1.0)
-    ramp.color_ramp.elements[1].position = 0.42
-    ramp.color_ramp.elements[1].color = (*sky_top, 1.0)
-    bg.inputs[1].default_value = 0.72
-    nt.links.new(tex.outputs["Generated"], sep.inputs["Vector"])
+    cr = ramp.color_ramp
+    cr.elements[0].position = 0.02
+    cr.elements[0].color = (*bot_col, 1.0)
+    cr.elements[1].position = 0.52
+    cr.elements[1].color = (*top_col, 1.0)
+    e_mid = cr.elements.new(0.20)
+    e_mid.color = (*mid_col, 1.0)
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
     nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
-    sun_d = bpy.data.lights.new("StageSun", "SUN")
-    sun_d.energy = sun_energy
-    sun_d.color = sun_color
-    sun_d.angle = math.radians(10)
-    sun = bpy.data.objects.new("StageSun", sun_d)
-    sun.rotation_euler = tuple(math.radians(a) for a in sun_rot_deg)
-    sc.collection.objects.link(sun)
 
-    fill_d = bpy.data.lights.new("StageFill", "AREA")
-    fill_d.energy = fill_energy
-    fill_d.color = (0.85, 0.94, 1.0)
-    fill_d.size = 12.0
-    fill = bpy.data.objects.new("StageFill", fill_d)
-    fill.location = Vector(fill_loc)
-    fill.rotation_euler = (Vector((0, 0, 2.0)) - fill.location).to_track_quat("-Z", "Y").to_euler()
-    sc.collection.objects.link(fill)
-
-    rim_d = bpy.data.lights.new("StageRim", "AREA")
-    rim_d.energy = rim_energy
-    rim_d.color = rim_color
-    rim_d.size = 8.0
-    rim = bpy.data.objects.new("StageRim", rim_d)
-    rim.location = Vector(rim_loc)
-    rim.rotation_euler = (Vector((0, 0, 2.0)) - rim.location).to_track_quat("-Z", "Y").to_euler()
-    sc.collection.objects.link(rim)
+def ensure_auto_smooth():
+    for me in bpy.data.meshes:
+        if hasattr(me, "use_auto_smooth"):
+            me.use_auto_smooth = True
 
 
-def set_camera(sc, loc, target, lens=38, width=960, height=510):
-    cd = bpy.data.cameras.new("ShotCam")
-    cd.lens = lens
-    cd.clip_start = 0.2
+def clear_lights_and_cams(scene):
+    for o in list(scene.objects):
+        if o.type in ("LIGHT", "CAMERA"):
+            bpy.data.objects.remove(o, do_unlink=True)
+
+
+def add_cam(scene, pos, target, lens_mm=36.0, dof_dist=None, fstop=3.4):
+    cd = bpy.data.cameras.new("PromoCam")
+    cd.lens = lens_mm
+    cd.sensor_width = 36.0
+    cd.clip_start = 0.05
     cd.clip_end = 250.0
-    cam = bpy.data.objects.new("ShotCam", cd)
-    sc.collection.objects.link(cam)
-    cam.location = Vector(loc)
-    cam.rotation_euler = (Vector(target) - cam.location).to_track_quat("-Z", "Y").to_euler()
-    sc.camera = cam
-    sc.render.resolution_x = width
-    sc.render.resolution_y = height
-    sc.render.resolution_percentage = 100
+    if dof_dist is not None:
+        cd.dof.use_dof = True
+        cd.dof.focus_distance = dof_dist
+        cd.dof.aperture_fstop = fstop
+    cam = bpy.data.objects.new("PromoCam", cd)
+    cam.location = Vector(pos)
+    cam.rotation_euler = (Vector(target) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    return cam
 
 
-def render_shot(sc, filename):
-    sc.render.filepath = os.path.join(OUT_DIR, filename)
-    if bpy.context.window:
-        bpy.context.window.scene = sc
-    bpy.ops.render.render(write_still=True, scene=sc.name)
-    print(f"[banner] Rendered {filename}")
+def add_sun(scene, name, azim_deg, elev_deg, energy, color=(1.0, 0.96, 0.88), angle_deg=7.0):
+    ld = bpy.data.lights.new(name, "SUN")
+    ld.energy = energy
+    ld.color = color
+    ld.angle = math.radians(angle_deg)
+    az = math.radians(azim_deg)
+    el = math.radians(elev_deg)
+    d = Vector((math.cos(el) * math.sin(az), math.cos(el) * math.cos(az), -math.sin(el)))
+    lo = bpy.data.objects.new(name, ld)
+    lo.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(lo)
+    return lo
 
 
-# ============================================================================== Stage 1: Podium Shots
-# Note: Podium faces -Y! Camera sits at -Y looking +Y -> Sun at rot_z +25/+45 shines from front-left!
-def render_podium_group(only_shots=None):
-    shots = {
-        "banner_age_of_myths.png",
-        "banner_united_pantheons.png",
-        "creator_beginner_decks.png",
-        "creator_champions.png",
-    }
-    if only_shots and not (shots & only_shots):
-        return
+def add_area(scene, name, pos, target, energy, color, size=3.5):
+    ld = bpy.data.lights.new(name, "AREA")
+    ld.energy = energy
+    ld.color = color
+    ld.size = size
+    lo = bpy.data.objects.new(name, ld)
+    lo.location = Vector(pos)
+    lo.rotation_euler = (Vector(target) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(lo)
+    return lo
 
-    sc = build_podium_scene("Stage_Podium")
-    anchors = {o.name: o.matrix_world.translation.copy() for o in sc.objects if o.name.startswith("Anchor_")}
-    p_hero = anchors.get("Anchor_Hero", Vector((0.0, 1.62, 5.66)))
-    p_m0 = anchors.get("Anchor_Mini0", Vector((-2.03, 0.72, 4.07)))
-    p_m1 = anchors.get("Anchor_Mini1", Vector((2.03, 0.72, 4.07)))
-    p_m2 = anchors.get("Anchor_Mini2", Vector((-2.05, -1.0, 1.91)))
-    p_m3 = anchors.get("Anchor_Mini3", Vector((0.0, -1.0, 1.91)))
-    p_m4 = anchors.get("Anchor_Mini4", Vector((2.05, -1.0, 1.91)))
 
-    if not only_shots or "banner_age_of_myths.png" in only_shots:
-        sc1 = sc.copy()
-        setup_world_and_lights(sc1, sun_rot_deg=(48, 12, 32), fill_loc=(4.5, -10.0, 5.0), rim_loc=(-3.5, 7.5, 6.2))
-        boxes = build_reward_boxes_into(sc1, ("Olympus",))
-        spawn_character(sc1, "athena", p_hero, rot_z_deg=-4, scale=0.33, action_name="Idle", action_frame=6)
-        spawn_character(sc1, "murugan", p_m0, rot_z_deg=14, scale=0.31, action_name="Idle", action_frame=10)
-        spawn_character(sc1, "hercules", p_m1, rot_z_deg=-14, scale=0.31, action_name="Idle", action_frame=6, pose_tweaks={"Arm.L": (0, 20, -32), "Arm.R": (0, -20, 32)})
-        spawn_character(sc1, "atalanta", p_m2, rot_z_deg=16, scale=0.31, action_name="Idle", action_frame=6)
-        spawn_character(sc1, "agni", p_m4, rot_z_deg=-16, scale=0.31, action_name="Attack", action_frame=10)
-        if "Olympus" in boxes:
-            bx = boxes["Olympus"]
-            bx.location = p_m3 + Vector((0.0, -0.05, 0.02))
-            bx.rotation_euler = (0, 0, math.radians(-22))
-            bx.scale = (0.76, 0.76, 0.76)
-        set_camera(sc1, loc=(-0.75, -13.2, 5.45), target=(0.0, 0.45, 4.48), lens=33, width=960, height=510)
-        render_shot(sc1, "banner_age_of_myths.png")
+def add_point(scene, name, pos, energy, color, radius=0.4):
+    ld = bpy.data.lights.new(name, "POINT")
+    ld.energy = energy
+    ld.color = color
+    ld.shadow_soft_size = radius
+    lo = bpy.data.objects.new(name, ld)
+    lo.location = Vector(pos)
+    scene.collection.objects.link(lo)
+    return lo
 
-    if not only_shots or "banner_united_pantheons.png" in only_shots:
-        sc2 = sc.copy()
-        setup_world_and_lights(sc2, sky_top=(0.08, 0.40, 0.88), sky_horizon=(0.28, 0.78, 1.0), sun_rot_deg=(46, 10, -28), fill_loc=(-4.5, -10.5, 5.2), rim_loc=(3.5, 7.5, 6.5))
-        boxes = build_reward_boxes_into(sc2, ("Olympus", "Royal"))
-        spawn_character(sc2, "athena", p_hero, rot_z_deg=4, scale=0.33, action_name="Idle", action_frame=8)
-        spawn_character(sc2, "ra", p_m0, rot_z_deg=14, scale=0.31, action_name="Attack", action_frame=9)
-        spawn_character(sc2, "thor", p_m1, rot_z_deg=-14, scale=0.31, action_name="Attack", action_frame=10)
-        spawn_character(sc2, "hercules", p_m3, rot_z_deg=0, scale=0.32, action_name="Idle", action_frame=6, pose_tweaks={"Arm.L": (0, 18, -34), "Arm.R": (0, -18, 34)})
-        if "Olympus" in boxes:
-            boxes["Olympus"].location = p_m2 + Vector((0.0, -0.05, 0.02))
-            boxes["Olympus"].rotation_euler = (0, 0, math.radians(22))
-            boxes["Olympus"].scale = (0.80, 0.80, 0.80)
-        if "Royal" in boxes:
-            boxes["Royal"].location = p_m4 + Vector((0.0, -0.05, 0.02))
-            boxes["Royal"].rotation_euler = (0, 0, math.radians(-24))
-            boxes["Royal"].scale = (0.78, 0.78, 0.78)
-        set_camera(sc2, loc=(0.8, -13.3, 5.5), target=(0.0, 0.45, 4.48), lens=33, width=960, height=510)
-        render_shot(sc2, "banner_united_pantheons.png")
 
-    if not only_shots or "creator_beginner_decks.png" in only_shots:
-        sc3 = sc.copy()
-        setup_world_and_lights(sc3, sun_rot_deg=(48, 12, 26), fill_loc=(4.0, -10.5, 5.0))
-        spawn_character(sc3, "artemis", p_hero, rot_z_deg=0, scale=0.33, action_name="Idle", action_frame=6)
-        spawn_character(sc3, "heimdall", p_m0, rot_z_deg=12, scale=0.31, action_name="Idle", action_frame=6)
-        spawn_character(sc3, "odin", p_m1, rot_z_deg=-12, scale=0.31, action_name="Idle", action_frame=8)
-        spawn_character(sc3, "atalanta", p_m2, rot_z_deg=16, scale=0.31, action_name="Attack", action_frame=10)
-        spawn_character(sc3, "achilles", p_m3, rot_z_deg=-4, scale=0.32, action_name="Idle", action_frame=6)
-        spawn_character(sc3, "loki", p_m4, rot_z_deg=-16, scale=0.31, action_name="Attack", action_frame=11)
-        set_camera(sc3, loc=(-0.5, -13.2, 5.45), target=(0.0, 0.45, 4.42), lens=32, width=640, height=360)
-        render_shot(sc3, "creator_beginner_decks.png")
-
-    if not only_shots or "creator_champions.png" in only_shots:
-        sc4 = sc.copy()
-        setup_world_and_lights(
-            sc4,
-            sky_top=(0.18, 0.12, 0.50),
-            sky_horizon=(0.48, 0.32, 0.84),
-            sun_energy=2.1,
-            sun_color=(1.0, 0.92, 0.78),
-            sun_rot_deg=(48, 14, -30),
-            fill_loc=(-4.5, -10.5, 5.2),
-            fill_energy=110.0,
-            rim_color=(1.0, 0.82, 0.38),
-            rim_energy=110.0,
+# ---------------------------------------------------------------------------
+# Character & Prop Builders + Direct FCurve Posing
+# ---------------------------------------------------------------------------
+def build_character(char_id):
+    p = os.path.join(CHARS_DIR, f"build_{char_id}.py")
+    src = _patch_src(_ORIG_OPEN(p, encoding="utf-8").read())
+    g = {"__file__": p, "__name__": "__main__"}
+    exec(compile(src, p, "exec"), g)
+    if "FINISH" in g and hasattr(g.get("m"), "finish"):
+        rig = g["m"].finish(**g["FINISH"])
+    else:
+        rig, _ = g["lib"]["finish_character"](
+            g["ch"],
+            g["J"],
+            g.get("STYLE", "mini"),
+            g.get("FOLDER", char_id.capitalize()),
+            base=g.get("BASE", {}),
+            organic_budget=g.get("BUDGET", 10**9),
+            export=False,
+            attack=g["kit"]["attack_bow"](),
         )
-        spawn_character(sc4, "athena", p_hero, rot_z_deg=0, scale=0.34, action_name="Idle", action_frame=8)
-        spawn_character(sc4, "ares", p_m0, rot_z_deg=14, scale=0.32, action_name="Attack", action_frame=11)
-        spawn_character(sc4, "murugan", p_m1, rot_z_deg=-14, scale=0.32, action_name="Idle", action_frame=10)
-        spawn_character(sc4, "artemis", p_m2, rot_z_deg=16, scale=0.32, action_name="Attack", action_frame=11)
-        spawn_character(sc4, "yama", p_m3, rot_z_deg=0, scale=0.32, action_name="Attack", action_frame=10)
-        spawn_character(sc4, "empusa", p_m4, rot_z_deg=-16, scale=0.32, action_name="Idle", action_frame=10)
-        set_camera(sc4, loc=(0.55, -13.3, 5.5), target=(0.0, 0.45, 4.46), lens=32, width=640, height=360)
-        render_shot(sc4, "creator_champions.png")
+    rig["mm_char"] = char_id
+    return rig
 
 
-# ============================================================================== Stage 2: Duel Arena Shots
-# Note: DuelArena camera looks from +Y toward -Y (temple/waterfall). Heroes facing camera use rot_z ~ 180 deg,
-# and front key sun comes from +Y (sun_rot_deg ~ (48, -14, 152)) with front fill at +Y!
-def render_arena_group(only_shots=None):
-    shots = {
-        "banner_balance_update.png",
-        "banner_season_one.png",
-        "creator_featured_guide.png",
-        "creator_top_league.png",
-        "creator_comebacks.png",
+def hide_rig(rig, hide=True):
+    rig.hide_render = hide
+    for c in rig.children_recursive:
+        c.hide_render = hide
+
+
+def remove_all_characters_and_fx():
+    names = []
+    for o in list(bpy.data.objects):
+        if o.get("mm_proj_template"):
+            continue
+        if o.get("mm_char") or o.get("mm_fx_inst"):
+            names.append(o.name)
+            for c in o.children_recursive:
+                names.append(c.name)
+    for nm in dict.fromkeys(names):
+        obj = bpy.data.objects.get(nm)
+        if obj is not None:
+            bpy.data.objects.remove(obj, do_unlink=True)
+
+
+def apply_clip_pose(rig, clip_name, frame):
+    ad = rig.animation_data
+    if not ad:
+        return
+    for pb in rig.pose.bones:
+        pb.location = (0.0, 0.0, 0.0)
+        pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+        pb.rotation_euler = (0.0, 0.0, 0.0)
+        pb.scale = (1.0, 1.0, 1.0)
+    tr = next((t for t in ad.nla_tracks if t.name == clip_name), None)
+    if tr is None and ad.nla_tracks:
+        tr = ad.nla_tracks[0]
+    if tr and tr.strips:
+        act = tr.strips[0].action
+        for fc in act.fcurves:
+            dp = fc.data_path
+            if not dp.startswith('pose.bones["'):
+                continue
+            bname = dp.split('["', 1)[1].split('"]', 1)[0]
+            prop = dp.rsplit(".", 1)[-1]
+            pb = rig.pose.bones.get(bname)
+            if pb is None:
+                continue
+            val = fc.evaluate(frame)
+            if prop == "rotation_quaternion":
+                pb.rotation_quaternion[fc.array_index] = val
+            elif prop == "rotation_euler":
+                pb.rotation_euler[fc.array_index] = val
+            elif prop == "location":
+                pb.location[fc.array_index] = val
+            elif prop == "scale":
+                pb.scale[fc.array_index] = val
+    ad.action = None
+    for t in ad.nla_tracks:
+        t.mute = True
+
+
+def tweak_head(rig, yaw_deg=0.0, pitch_deg=0.0, roll_deg=0.0):
+    pb = rig.pose.bones.get("Head")
+    if pb is None:
+        return
+    q = Euler((math.radians(pitch_deg), math.radians(roll_deg), math.radians(yaw_deg)), "XYZ").to_quaternion()
+    pb.rotation_quaternion = pb.rotation_quaternion @ q
+
+
+def raycast_z(scene, x, y, start_z=120.0):
+    deps = bpy.context.evaluated_depsgraph_get()
+    ok, loc, _, _, obj, _ = scene.ray_cast(deps, Vector((x, y, start_z)), Vector((0.0, 0.0, -1.0)))
+    if ok and obj and not obj.get("mm_char"):
+        return loc.z
+    return 0.0
+
+
+def ground_rig_to_z(rig, floor_z):
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    skip = ("Spear", "Vel", "Bow", "Staff", "Sword", "Trident", "Shield", "Boulder", "Caduceus", "Axe", "Lance")
+    feet_z = []
+    all_z = []
+    for c in rig.children_recursive:
+        if c.type != "MESH" or not c.data.vertices:
+            continue
+        c_eval = c.evaluated_get(deps)
+        zs = [(c_eval.matrix_world @ v.co).z for v in c_eval.data.vertices]
+        if not zs:
+            continue
+        mz = min(zs)
+        all_z.append(mz)
+        if not any(s in c.name for s in skip):
+            feet_z.append(mz)
+    low = min(feet_z) if feet_z else (min(all_z) if all_z else floor_z)
+    rig.location.z += floor_z - low
+
+
+def place_hero(
+    scene,
+    char_id,
+    x,
+    y,
+    face_xy,
+    scale=0.33,
+    clip="Idle",
+    frame=1,
+    z_override=None,
+    z_offset=0.0,
+    yaw_offset=0.0,
+    head_yaw=0.0,
+    head_pitch=0.0,
+    ground=True,
+):
+    rig = build_character(char_id)
+    for obj in [rig] + list(rig.children_recursive):
+        if obj.name not in scene.collection.objects:
+            scene.collection.objects.link(obj)
+        obj.hide_render = False
+        obj.hide_viewport = False
+    floor_z = z_override if z_override is not None else raycast_z(scene, x, y)
+    rig.location = Vector((x, y, floor_z))
+    rig.scale = Vector((scale, scale, scale))
+    yaw = math.atan2(face_xy[1] - y, face_xy[0] - x) + math.pi / 2.0 + math.radians(yaw_offset)
+    rig.rotation_euler = (0.0, 0.0, yaw)
+    apply_clip_pose(rig, clip, frame)
+    if head_yaw or head_pitch:
+        tweak_head(rig, yaw_deg=head_yaw, pitch_deg=head_pitch)
+    if ground:
+        ground_rig_to_z(rig, floor_z)
+    rig.location.z += z_offset
+    return rig
+
+
+def spawn_projectiles():
+    """Build Mini-Verse's native projectiles cleanly and keep reusable templates."""
+    created_helpers = []
+    if "Cyclops_Boulder" not in bpy.data.objects:
+        created_helpers.append(build_character("cyclops"))
+    if "Shango_Axe" not in bpy.data.objects:
+        created_helpers.append(build_character("shango"))
+    for r in created_helpers:
+        hide_rig(r, True)
+    p = os.path.join(CHARS_DIR, "build_mini_projectiles.py")
+    src = _patch_src(_ORIG_OPEN(p, encoding="utf-8").read())
+    g = {"__file__": p, "__name__": "__main__"}
+    exec(compile(src, p, "exec"), g)
+    groups = g.get("groups", {})
+    for name, obj in groups.items():
+        obj["mm_proj_template"] = True
+        obj.hide_render = True
+        for s in obj.material_slots:
+            if s.material and s.material.use_nodes:
+                mat_copy = s.material.copy()
+                mat_copy.name = f"ProjMat_{name}_{s.material.name}"
+                s.material = mat_copy
+                bsdf = next((n for n in mat_copy.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                if bsdf:
+                    bc = tuple(bsdf.inputs["Base Color"].default_value)
+                    if "Emission Color" in bsdf.inputs:
+                        bsdf.inputs["Emission Color"].default_value = bc
+                        bsdf.inputs["Emission Strength"].default_value = 2.4 if "Bolt" in name or "Fire" in name or "Sun" in name or "Flame" in name else 1.6
+    proj_root = bpy.data.objects.get("Projectiles")
+    if proj_root:
+        proj_root["mm_proj_template"] = True
+        proj_root.hide_render = True
+    for r in created_helpers:
+        r.hide_render = True
+        for c in list(r.children_recursive):
+            c.hide_render = True
+            c["mm_proj_template"] = True
+        r["mm_proj_template"] = True
+    return groups
+
+
+def put_fx(templates, name, loc, target_xy=None, scale=0.42, tilt_deg=0.0):
+    src = templates.get(name)
+    if src is None:
+        return None
+    dup = src.copy()
+    dup.data = src.data.copy()
+    dup.parent = None
+    dup["mm_proj_template"] = False
+    dup["mm_fx_inst"] = True
+    dup.hide_render = False
+    dup.location = Vector(loc)
+    dup.scale = Vector((scale, scale, scale))
+    yaw = 0.0
+    if target_xy is not None:
+        yaw = math.atan2(target_xy[1] - loc[1], target_xy[0] - loc[0]) + math.pi / 2.0
+    dup.rotation_euler = (math.radians(tilt_deg), 0.0, yaw)
+    bpy.context.scene.collection.objects.link(dup)
+    return dup
+
+
+def build_box_asset(tier, clip_name="Idle", frame=1.0, loc=(0, 0, 0), rot_deg=(0, 0, 0), scale=0.45, tex=512):
+    target_scene = bpy.context.scene
+    g = exec_mv(
+        "ArtSource/Blender/build_reward_boxes.py",
+        {
+            "BUILD_ONLY": [tier],
+            "DO_BAKE": True,
+            "DO_EXPORT": False,
+            "DO_ICONS": False,
+            "TEX": tex,
+        },
+    )
+    rigs = g.get("rigs", {})
+    for t_name, r_obj in list(rigs.items()):
+        if t_name != tier and r_obj is not None:
+            for c in list(r_obj.children_recursive):
+                bpy.data.objects.remove(c, do_unlink=True)
+            bpy.data.objects.remove(r_obj, do_unlink=True)
+    rig = rigs.get(tier) or g["build"](tier)
+    for obj in [rig] + list(rig.children_recursive):
+        if obj.name not in target_scene.collection.objects:
+            target_scene.collection.objects.link(obj)
+    if bpy.context.window:
+        bpy.context.window.scene = target_scene
+    pose_box_rig(rig, clip_name, frame, loc, rot_deg, scale)
+    return rig
+
+
+def pose_box_rig(rig, clip_name="Idle", frame=1.0, loc=(0, 0, 0), rot_deg=(0, 0, 0), scale=0.45):
+    rig["mm_fx_inst"] = True
+    rig.location = Vector(loc)
+    rig.scale = Vector((scale, scale, scale))
+    rig.rotation_euler = tuple(math.radians(a) for a in rot_deg)
+    apply_clip_pose(rig, clip_name, frame)
+    glow = 3.2 if "Open" in clip_name else (1.35 if "Tap2" in clip_name else (0.65 if "Tap1" in clip_name else 0.15))
+    for child in rig.children_recursive:
+        for slot in child.material_slots:
+            m = slot.material
+            if m and m.use_nodes and ("Inner" in m.name or "Rim" in m.name):
+                bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                if bsdf and "Emission Color" in bsdf.inputs:
+                    bsdf.inputs["Emission Color"].default_value = (1.0, 0.80, 0.25, 1.0)
+                    bsdf.inputs["Emission Strength"].default_value = glow
+
+
+# ---------------------------------------------------------------------------
+# World Loader 1: Trophy Road Worlds (Bronze, Silver/Duat, Gold/Kailasam, Diamond/Asgard, Platinum/Olympus)
+# ---------------------------------------------------------------------------
+def build_trophy_road_world():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    os.environ["MM_NO_EXPORT"] = "1"
+    os.environ["MM_SHOTS"] = ""
+    scn_g = exec_mv("ArtSource/Blender/build_trophy_road_scenery.py", run_as_main=True)
+    # Build summit palace, steps, plateau and Olympus clouds too
+    scn_g["preview"](bpy.context.scene, [])
+    bpy.context.view_layer.update()
+    return scn_g
+
+
+def render_trophy_road_shots(only):
+    tr_shots = {
+        "banner_age_of_myths",
+        "banner_united_pantheons",
+        "banner_season_one",
+        "banner_victory",
+        "creator_beginner_decks",
+        "creator_top_league",
+        "creator_champions",
+        "creator_comebacks",
     }
-    if only_shots and not (shots & only_shots):
+    if only and not (only & tr_shots):
         return
 
-    sc = build_duel_arena_scene("Stage_Arena")
+    scn_g = build_trophy_road_world()
+    sc = bpy.context.scene
+    ROAD = scn_g["ROAD"]
+    fx_templates = spawn_projectiles()
 
-    if not only_shots or "banner_balance_update.png" in only_shots:
-        sc1 = sc.copy()
-        setup_world_and_lights(sc1, sun_rot_deg=(48, -14, 152), fill_loc=(3.5, 7.5, 5.2), fill_energy=115.0, rim_loc=(-4.0, -7.0, 6.0))
-        spawn_character(sc1, "ares", (-1.15, -0.8, 0.0), rot_z_deg=148, scale=0.34, action_name="Attack", action_frame=11)
-        spawn_character(sc1, "hercules", (1.15, -0.65, 0.0), rot_z_deg=-148, scale=0.34, action_name="Victory", action_frame=10)
-        spawn_character(sc1, "loki", (0.0, 0.75, 0.0), rot_z_deg=178, scale=0.32, action_name="Attack", action_frame=11)
-        set_camera(sc1, loc=(-0.95, 6.7, 2.95), target=(0.0, -0.9, 1.15), lens=38, width=960, height=510)
-        render_shot(sc1, "banner_balance_update.png")
+    # Open a spacious marble plaza right in front of Summit Palace on Plateau (y = 50.83..57.67)
+    palace = bpy.data.objects.get("Palace")
+    plateau = bpy.data.objects.get("Plateau")
+    if palace is not None:
+        palace.location.y += 2.35
+    pz = 45.02
 
-    if not only_shots or "banner_season_one.png" in only_shots:
-        sc2 = sc.copy()
-        setup_world_and_lights(sc2, sun_rot_deg=(46, -12, 205), fill_loc=(-3.5, 7.5, 5.2), fill_energy=115.0, rim_loc=(4.0, -7.0, 6.0))
-        spawn_character(sc2, "skadi", (-1.5, -1.2, 0.0), rot_z_deg=155, scale=0.34, action_name="Attack", action_frame=12)
-        spawn_character(sc2, "agni", (0.0, -0.4, 0.0), rot_z_deg=176, scale=0.34, action_name="Attack", action_frame=10)
-        spawn_character(sc2, "artemis", (1.55, -1.1, 0.0), rot_z_deg=-155, scale=0.34, action_name="Attack", action_frame=11)
-        set_camera(sc2, loc=(1.15, 6.9, 3.0), target=(-0.05, -1.0, 1.15), lens=38, width=960, height=510)
-        render_shot(sc2, "banner_season_one.png")
+    # 1. banner_age_of_myths.png — Olympus Summit Colonnade Arrival!
+    if not only or "banner_age_of_myths" in only:
+        remove_all_characters_and_fx()
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (0.98, 0.72, 0.45), (0.34, 0.60, 0.96), (0.08, 0.25, 0.68), strength=1.0)
+        cam_p = (0.0, 46.95, pz + 1.24)
+        tgt = (0.0, 52.30, pz + 1.22)
+        place_hero(sc, "athena", 0.0, 51.90, cam_p[:2], scale=0.36, clip="Victory", frame=8, z_override=pz, yaw_offset=8, head_pitch=-4)
+        place_hero(sc, "thor", -1.28, 51.55, (cam_p[0] + 0.3, cam_p[1]), scale=0.34, clip="Victory", frame=12, z_override=pz, yaw_offset=-20, head_yaw=12)
+        place_hero(sc, "agni", 1.28, 51.55, (cam_p[0] - 0.3, cam_p[1]), scale=0.34, clip="Attack", frame=11, z_override=pz, yaw_offset=20, head_yaw=-12)
+        put_fx(fx_templates, "Proj_Lightning", (-0.82, 51.05, pz + 1.30), target_xy=cam_p[:2], scale=0.34, tilt_deg=12)
+        add_cam(sc, cam_p, tgt, lens_mm=31.0, dof_dist=5.0, fstop=3.4)
+        add_sun(sc, "KeySun", 36, 34, 2.35, (1.0, 0.90, 0.72), angle_deg=9)
+        add_area(sc, "RimHero", (0.0, 53.2, pz + 4.4), (0.0, 51.6, pz + 1.2), 110.0, (1.0, 0.78, 0.42), size=4.5)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 510, samples=24, bloom=0.05)
+        sc.render.filepath = os.path.join(OUT_DIR, "banner_age_of_myths.png")
+        bpy.ops.render.render(write_still=True)
 
-    if not only_shots or "creator_featured_guide.png" in only_shots:
-        sc3 = sc.copy()
-        setup_world_and_lights(sc3, sun_rot_deg=(46, -14, 155), fill_loc=(3.8, 7.5, 5.2), fill_energy=115.0, rim_loc=(-4.0, -7.0, 6.0))
-        spawn_character(sc3, "athena", (-0.35, -1.0, 0.0), rot_z_deg=170, scale=0.35, action_name="Idle", action_frame=6)
-        spawn_character(sc3, "hercules", (1.35, -0.1, 0.0), rot_z_deg=-148, scale=0.34, action_name="Victory", action_frame=10)
-        spawn_character(sc3, "artemis", (-1.65, 0.15, 0.0), rot_z_deg=148, scale=0.33, action_name="Attack", action_frame=11)
-        set_camera(sc3, loc=(2.2, 7.1, 3.3), target=(-0.15, -0.9, 1.15), lens=36, width=640, height=360)
-        render_shot(sc3, "creator_featured_guide.png")
+    # 2. banner_united_pantheons.png — Four Pantheons Rally on Olympus Approach Steps!
+    if not only or "banner_united_pantheons" in only:
+        remove_all_characters_and_fx()
+        s94, s95, s96, s97 = ROAD[94], ROAD[95], ROAD[96], ROAD[97]
+        build_box_asset("Olympus", "Idle", 1, loc=(float(s94[0]) - 0.28, float(s94[2]) - 0.22, float(s94[1]) - 0.02), rot_deg=(0, 0, -18), scale=0.32)
+        build_box_asset("Gift", "Idle", 1, loc=(float(s95[0]) + 0.16, float(s95[2]) - 0.26, float(s95[1]) - 0.02), rot_deg=(0, 0, 16), scale=0.28)
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (1.0, 0.62, 0.38), (0.38, 0.56, 0.96), (0.14, 0.22, 0.64), strength=1.02)
+        cam_p = (0.28, 41.80, 44.32)
+        tgt = (0.28, 48.00, 44.45)
+        place_hero(sc, "athena", float(s96[0]), float(s96[2]), cam_p[:2], scale=0.35, clip="Victory", frame=8, z_override=float(s96[1]), head_pitch=-4)
+        place_hero(sc, "murugan", float(s97[0]) + 0.08, float(s97[2]), cam_p[:2], scale=0.34, clip="Victory", frame=8, z_override=float(s97[1]))
+        place_hero(sc, "thor", float(s95[0]) + 0.12, float(s95[2]) + 0.12, cam_p[:2], scale=0.34, clip="Idle", frame=6, z_override=float(s95[1]), yaw_offset=-12)
+        place_hero(sc, "ra", float(s94[0]) - 0.16, float(s94[2]) + 0.10, cam_p[:2], scale=0.34, clip="Attack", frame=11, z_override=float(s94[1]))
+        put_fx(fx_templates, "Proj_SunFire", (float(s94[0]) - 0.38, float(s94[2]) - 0.35, float(s94[1]) + 1.05), target_xy=cam_p[:2], scale=0.34)
+        put_fx(fx_templates, "Proj_Lightning", (float(s95[0]) - 0.18, float(s95[2]) - 0.35, float(s95[1]) + 1.08), target_xy=cam_p[:2], scale=0.34)
+        add_cam(sc, cam_p, tgt, lens_mm=28.0, dof_dist=5.5, fstop=3.8)
+        add_sun(sc, "KeySun", -34, 30, 2.35, (1.0, 0.88, 0.70), angle_deg=8)
+        add_area(sc, "WarmRim", (0.35, 50.8, 47.6), tgt, 115.0, (1.0, 0.70, 0.35), size=4.8)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 510, samples=24, bloom=0.05)
+        sc.render.filepath = os.path.join(OUT_DIR, "banner_united_pantheons.png")
+        bpy.ops.render.render(write_still=True)
 
-    if not only_shots or "creator_top_league.png" in only_shots:
-        sc4 = sc.copy()
-        setup_world_and_lights(sc4, sun_rot_deg=(46, -12, 165), fill_loc=(3.0, 8.0, 5.2), fill_energy=115.0, rim_loc=(-3.5, -7.0, 6.0))
-        spawn_character(sc4, "thor", (-1.05, 0.15, 0.0), rot_z_deg=142, scale=0.35, action_name="Attack", action_frame=11)
-        spawn_character(sc4, "murugan", (-2.0, -1.35, 0.0), rot_z_deg=164, scale=0.33, action_name="Idle", action_frame=10)
-        spawn_character(sc4, "ra", (1.1, 0.15, 0.0), rot_z_deg=-140, scale=0.35, action_name="Attack", action_frame=11)
-        spawn_character(sc4, "sekhmet", (2.05, -1.3, 0.0), rot_z_deg=-162, scale=0.33, action_name="Attack", action_frame=11)
-        set_camera(sc4, loc=(0.2, 7.4, 3.2), target=(0.0, -0.9, 1.15), lens=36, width=640, height=360)
-        render_shot(sc4, "creator_top_league.png")
+    # 3. banner_season_one.png — Kailasam Snow Sanctuary: Creator Spotlight & Strategy
+    if not only or "banner_season_one" in only:
+        remove_all_characters_and_fx()
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (0.95, 0.82, 0.76), (0.48, 0.78, 0.98), (0.14, 0.42, 0.84), strength=1.0)
+        s49, s50, s51 = ROAD[49], ROAD[50], ROAD[51]
+        cam_p = (-0.25, 19.95, 23.16)
+        tgt = (0.0, 25.00, 23.45)
+        place_hero(sc, "murugan", float(s50[0]), float(s50[2]), cam_p[:2], scale=0.35, clip="Victory", frame=8, z_override=float(s50[1]), head_pitch=-4)
+        place_hero(sc, "arjuna", float(s49[0]) - 0.14, float(s49[2]), cam_p[:2], scale=0.34, clip="Attack", frame=12, z_override=float(s49[1]))
+        place_hero(sc, "skadi", float(s51[0]) + 0.14, float(s51[2]), cam_p[:2], scale=0.34, clip="Attack", frame=12, z_override=float(s51[1]))
+        put_fx(fx_templates, "Proj_LightArrow", (float(s49[0]) - 0.45, float(s49[2]) - 0.50, float(s49[1]) + 0.95), target_xy=cam_p[:2], scale=0.38)
+        put_fx(fx_templates, "Proj_IceArrow", (float(s51[0]) + 0.45, float(s51[2]) - 0.50, float(s51[1]) + 1.00), target_xy=cam_p[:2], scale=0.38)
+        add_cam(sc, cam_p, tgt, lens_mm=29.5, dof_dist=4.9, fstop=3.4)
+        add_sun(sc, "SunK", 42, 34, 2.25, (1.0, 0.92, 0.84), angle_deg=7)
+        add_area(sc, "RimK", (0.5, 27.5, 26.5), tgt, 100.0, (0.95, 0.82, 1.0), size=4.0)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 510, samples=24, bloom=0.05)
+        sc.render.filepath = os.path.join(OUT_DIR, "banner_season_one.png")
+        bpy.ops.render.render(write_still=True)
 
-    if not only_shots or "creator_comebacks.png" in only_shots:
-        sc5 = sc.copy()
-        setup_world_and_lights(sc5, sky_top=(0.12, 0.28, 0.68), sky_horizon=(0.32, 0.68, 0.94), sun_rot_deg=(48, -14, 200), fill_loc=(-3.5, 7.5, 5.2), fill_energy=120.0, rim_loc=(4.0, -7.0, 6.0))
-        boxes = build_reward_boxes_into(sc5, ("Crystal",))
-        spawn_character(sc5, "surtr", (0.65, -0.9, 0.0), rot_z_deg=-152, scale=0.36, action_name="Victory", action_frame=10)
-        spawn_character(sc5, "skadi", (-1.15, -0.2, 0.0), rot_z_deg=145, scale=0.33, action_name="Attack", action_frame=11)
-        spawn_character(sc5, "hades", (-0.15, -2.0, 0.0), rot_z_deg=178, scale=0.33, action_name="Attack", action_frame=11)
-        if "Crystal" in boxes:
-            bx = boxes["Crystal"]
-            bx.location = (1.85, -0.2, 0.0)
-            bx.rotation_euler = (0, 0, math.radians(150))
-            bx.scale = (0.76, 0.76, 0.76)
-        set_camera(sc5, loc=(-2.1, 6.6, 2.85), target=(0.15, -1.05, 1.15), lens=38, width=640, height=360)
-        render_shot(sc5, "creator_comebacks.png")
+    # 4. banner_asgard_victory.png — Diamond Asgard Aurora Victory
+    if not only or "banner_asgard_victory" in only:
+        remove_all_characters_and_fx()
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (0.28, 0.86, 0.72), (0.14, 0.40, 0.72), (0.06, 0.12, 0.34), strength=1.0)
+        s69, s70, s71 = ROAD[69], ROAD[70], ROAD[71]
+        cam_p = (0.20, 29.85, 32.32)
+        tgt = (0.0, 35.00, 32.48)
+        place_hero(sc, "valkyrie", float(s70[0]), float(s70[2]), cam_p[:2], scale=0.35, clip="Victory", frame=8, z_override=float(s70[1]), head_pitch=-5)
+        place_hero(sc, "thor", float(s69[0]) + 0.10, float(s69[2]), cam_p[:2], scale=0.34, clip="Victory", frame=10, z_override=float(s69[1]), yaw_offset=-14)
+        place_hero(sc, "odin", float(s71[0]) - 0.12, float(s71[2]), cam_p[:2], scale=0.34, clip="Idle", frame=4, z_override=float(s71[1]), yaw_offset=20)
+        put_fx(fx_templates, "Proj_Lightning", (float(s69[0]) + 0.38, float(s69[2]) - 0.45, float(s69[1]) + 1.15), target_xy=cam_p[:2], scale=0.38, tilt_deg=14)
+        add_cam(sc, cam_p, tgt, lens_mm=29.0, dof_dist=5.0, fstop=3.4)
+        add_sun(sc, "SunA", -40, 32, 2.20, (0.88, 0.96, 1.0), angle_deg=10)
+        add_area(sc, "AuroraRim", (0.0, 37.5, 35.6), tgt, 115.0, (0.35, 0.95, 0.85), size=4.2)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 510, samples=24, bloom=0.05)
+        sc.render.filepath = os.path.join(OUT_DIR, "banner_asgard_victory.png")
+        bpy.ops.render.render(write_still=True)
+
+    # 5. creator_beginner_decks.png (16:9 tight squad — Bronze Mortal Realm morning!)
+    if not only or "creator_beginner_decks" in only:
+        remove_all_characters_and_fx()
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (0.76, 0.92, 0.98), (0.38, 0.72, 0.96), (0.14, 0.44, 0.88), strength=1.0)
+        s9, s10, s11 = ROAD[9], ROAD[10], ROAD[11]
+        cam_p = (-0.15, 0.05, 5.20)
+        tgt = (0.0, 5.00, 5.45)
+        place_hero(sc, "cyclops", float(s10[0]), float(s10[2]), cam_p[:2], scale=0.35, clip="Idle", frame=1, z_override=float(s10[1]))
+        place_hero(sc, "asclepius", float(s9[0]) - 0.16, float(s9[2]), cam_p[:2], scale=0.35, clip="Victory", frame=10, z_override=float(s9[1]), yaw_offset=10)
+        place_hero(sc, "atalanta", float(s11[0]) + 0.18, float(s11[2]), cam_p[:2], scale=0.35, clip="Attack", frame=12, z_override=float(s11[1]), yaw_offset=-18)
+        put_fx(fx_templates, "Proj_HealLight", (float(s9[0]) - 0.42, float(s9[2]) - 0.45, float(s9[1]) + 0.95), scale=0.36)
+        add_cam(sc, cam_p, tgt, lens_mm=30.0, dof_dist=4.8, fstop=3.4)
+        add_sun(sc, "SunB", 38, 44, 2.35, (1.0, 0.95, 0.84), angle_deg=6)
+        add_area(sc, "RimB", (0.0, 7.2, 8.0), tgt, 85.0, (0.78, 0.96, 1.0), size=3.8)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 540, samples=24, bloom=0.04)
+        sc.render.filepath = os.path.join(OUT_DIR, "creator_beginner_decks.png")
+        bpy.ops.render.render(write_still=True)
+
+    # 6. creator_top_league.png (Climbing Trophy Road Steps -> Golden Olympus Summit!)
+    if not only or "creator_top_league" in only:
+        remove_all_characters_and_fx()
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (0.98, 0.78, 0.52), (0.36, 0.64, 0.96), (0.10, 0.30, 0.74), strength=1.02)
+        s89, s90, s91 = ROAD[89], ROAD[90], ROAD[91]
+        cam_p = (0.45, 40.35, 41.95)
+        tgt = (0.10, 45.80, 42.60)
+        place_hero(sc, "valkyrie", float(s89[0]) - 0.14, float(s89[2]), cam_p[:2], scale=0.35, clip="Victory", frame=8, z_override=float(s89[1]), yaw_offset=-10)
+        place_hero(sc, "lancelot", float(s90[0]), float(s90[2]), cam_p[:2], scale=0.34, clip="Run", frame=5, z_override=float(s90[1]), yaw_offset=-12)
+        place_hero(sc, "shango", float(s91[0]) + 0.16, float(s91[2]), cam_p[:2], scale=0.34, clip="Attack", frame=11, z_override=float(s91[1]))
+        add_cam(sc, cam_p, tgt, lens_mm=28.5, dof_dist=5.0, fstop=3.8)
+        add_sun(sc, "SunT", -35, 36, 2.35, (1.0, 0.92, 0.78), angle_deg=7)
+        add_area(sc, "RimT", (0.0, 49.0, 45.2), tgt, 110.0, (1.0, 0.80, 0.38), size=4.2)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 540, samples=24, bloom=0.05)
+        sc.render.filepath = os.path.join(OUT_DIR, "creator_top_league.png")
+        bpy.ops.render.render(write_still=True)
+
+    # 7. creator_comebacks.png (Dramatic Duat Sunset Desert Showdown!)
+    if not only or "creator_comebacks" in only:
+        remove_all_characters_and_fx()
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (1.0, 0.50, 0.24), (0.64, 0.26, 0.52), (0.12, 0.12, 0.36), strength=1.0)
+        s29, s30, s31 = ROAD[29], ROAD[30], ROAD[31]
+        cam_p = (0.0, 10.10, 14.14)
+        tgt = (0.0, 15.00, 14.42)
+        place_hero(sc, "ra", float(s29[0]) + 0.14, float(s29[2]), cam_p[:2], scale=0.35, clip="Attack", frame=11, z_override=float(s29[1]), yaw_offset=-26, head_yaw=-10)
+        place_hero(sc, "hades", float(s31[0]) - 0.14, float(s31[2]), cam_p[:2], scale=0.35, clip="Attack", frame=11, z_override=float(s31[1]), yaw_offset=26, head_yaw=10)
+        place_hero(sc, "sekhmet", float(s30[0]), float(s30[2]), cam_p[:2], scale=0.34, clip="Attack", frame=11, z_override=float(s30[1]))
+        put_fx(fx_templates, "Proj_SunFire", (-0.55, 14.35, 14.30), target_xy=(0.8, 14.8), scale=0.36)
+        put_fx(fx_templates, "Proj_GhostFlame", (0.55, 14.75, 14.60), target_xy=(-0.8, 14.6), scale=0.36)
+        add_cam(sc, cam_p, tgt, lens_mm=29.5, dof_dist=4.8, fstop=3.2)
+        add_sun(sc, "SunD", -48, 22, 2.25, (1.0, 0.74, 0.42), angle_deg=9)
+        add_point(sc, "ClashFire", (-0.45, 14.30, 14.30), 22.0, (1.0, 0.52, 0.15), 0.3)
+        add_point(sc, "ClashGhost", (0.45, 14.70, 14.60), 22.0, (0.28, 0.82, 1.0), 0.3)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 540, samples=24, bloom=0.055)
+        sc.render.filepath = os.path.join(OUT_DIR, "creator_comebacks.png")
+        bpy.ops.render.render(write_still=True)
+
+    # 8. creator_champions.png (Close-up Royal Champions Quartet in Open Olympus Courtyard!)
+    if not only or "creator_champions" in only:
+        remove_all_characters_and_fx()
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (0.98, 0.82, 0.58), (0.34, 0.62, 0.96), (0.12, 0.26, 0.68), strength=1.02)
+        cam_p = (0.0, 46.70, pz + 1.26)
+        tgt = (0.0, 51.80, pz + 1.25)
+        place_hero(sc, "athena", -0.56, 51.45, cam_p[:2], scale=0.35, clip="Victory", frame=8, z_override=pz, yaw_offset=-12)
+        place_hero(sc, "lancelot", 0.58, 51.55, cam_p[:2], scale=0.33, clip="Victory", frame=6, z_override=pz, yaw_offset=16)
+        place_hero(sc, "thor", -1.62, 51.90, cam_p[:2], scale=0.34, clip="Victory", frame=10, z_override=pz, yaw_offset=-12)
+        place_hero(sc, "murugan", 1.65, 51.95, cam_p[:2], scale=0.34, clip="Victory", frame=8, z_override=pz)
+        add_cam(sc, cam_p, tgt, lens_mm=30.5, dof_dist=5.0, fstop=3.4)
+        add_sun(sc, "SunC", 32, 34, 2.35, (1.0, 0.92, 0.78), angle_deg=7)
+        add_area(sc, "RimC", (0.0, 53.3, pz + 3.8), tgt, 110.0, (1.0, 0.78, 0.34), size=4.0)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 540, samples=24, bloom=0.05)
+        sc.render.filepath = os.path.join(OUT_DIR, "creator_champions.png")
+        bpy.ops.render.render(write_still=True)
+
+
+# ---------------------------------------------------------------------------
+# World Loader 2: Duel Arena (Balance Clash & Featured Guide Close-up)
+# ---------------------------------------------------------------------------
+def build_duel_arena_world():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    arena_g = exec_mv("ArtSource/Blender/build_duel_arena.py", {"MM_PREVIEW_ONLY": True}, run_as_main=True)
+    bpy.context.view_layer.update()
+    return arena_g
+
+
+def render_duel_arena_shots(only):
+    arena_shots = {"banner_balance_update", "creator_featured_guide"}
+    if only and not (only & arena_shots):
+        return
+
+    build_duel_arena_world()
+    sc = bpy.context.scene
+    board_z = raycast_z(sc, 0.0, 0.0)
+    fx_templates = spawn_projectiles()
+
+    # 9. banner_balance_update.png — Intense Arena Charge Clash (Surtr vs Lancelot + Hercules!)
+    if not only or "banner_balance_update" in only:
+        remove_all_characters_and_fx()
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (0.96, 0.74, 0.56), (0.34, 0.66, 0.96), (0.12, 0.34, 0.78), strength=1.0)
+        cam_p = (-0.75, 5.45, board_z + 1.48)
+        tgt = (0.05, -0.25, board_z + 1.24)
+        place_hero(sc, "surtr", 1.32, 0.25, cam_p[:2], scale=0.35, clip="Attack", frame=11, z_override=raycast_z(sc, 1.32, 0.25), yaw_offset=32, head_yaw=-14)
+        place_hero(sc, "lancelot", -1.30, 0.26, cam_p[:2], scale=0.35, clip="Victory", frame=6, z_override=raycast_z(sc, -1.30, 0.26), yaw_offset=-28, head_yaw=14)
+        place_hero(sc, "hercules", 0.12, -1.05, cam_p[:2], scale=0.34, clip="Victory", frame=10, z_override=raycast_z(sc, 0.12, -1.05))
+        put_fx(fx_templates, "Proj_FireBall", (0.28, 0.55, board_z + 1.22), target_xy=(-1.1, 0.30), scale=0.36)
+        put_fx(fx_templates, "Proj_Lightning", (-0.25, 0.60, board_z + 1.24), target_xy=(1.1, 0.28), scale=0.36)
+        add_cam(sc, cam_p, tgt, lens_mm=31.0, dof_dist=5.4, fstop=3.4)
+        add_sun(sc, "SunBA", 145, 36, 2.35, (1.0, 0.92, 0.80), angle_deg=7)
+        add_area(sc, "RimBA", (0.0, -3.2, board_z + 3.4), tgt, 115.0, (1.0, 0.78, 0.42), size=4.2)
+        add_point(sc, "Spark", (0.0, 0.55, board_z + 1.20), 22.0, (1.0, 0.65, 0.25), 0.35)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 510, samples=24, bloom=0.05)
+        sc.render.filepath = os.path.join(OUT_DIR, "banner_balance_update.png")
+        bpy.ops.render.render(write_still=True)
+
+    # 10. creator_featured_guide.png — Crisp Tight Hero Trio in Bright Sunlit Arena!
+    if not only or "creator_featured_guide" in only:
+        remove_all_characters_and_fx()
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (0.72, 0.92, 1.0), (0.34, 0.72, 0.98), (0.12, 0.44, 0.88), strength=1.0)
+        cam_p = (-0.10, 5.45, board_z + 1.48)
+        tgt = (0.0, 0.15, board_z + 1.36)
+        place_hero(sc, "athena", 0.0, 0.42, cam_p[:2], scale=0.36, clip="Idle", frame=8, z_override=raycast_z(sc, 0.0, 0.42), yaw_offset=8, head_yaw=-4, head_pitch=-4)
+        place_hero(sc, "hercules", 1.42, 0.12, cam_p[:2], scale=0.35, clip="Victory", frame=10, z_override=raycast_z(sc, 1.42, 0.12), yaw_offset=12)
+        place_hero(sc, "atalanta", -1.44, 0.12, cam_p[:2], scale=0.35, clip="Attack", frame=12, z_override=raycast_z(sc, -1.44, 0.12), yaw_offset=-14)
+        add_cam(sc, cam_p, tgt, lens_mm=30.5, dof_dist=5.0, fstop=3.4)
+        add_sun(sc, "SunFG", 150, 42, 2.35, (1.0, 0.96, 0.88), angle_deg=6)
+        add_area(sc, "RimFG", (0.2, -2.5, board_z + 3.2), tgt, 105.0, (0.72, 0.94, 1.0), size=4.0)
+        ensure_auto_smooth()
+        configure_render(sc, 960, 540, samples=24, bloom=0.04)
+        sc.render.filepath = os.path.join(OUT_DIR, "creator_featured_guide.png")
+        bpy.ops.render.render(write_still=True)
+
+
+# ---------------------------------------------------------------------------
+# Olympus Myth Box: Tight Framing + 3-Tap Interactive State Renders
+# ---------------------------------------------------------------------------
+def render_box_states(only):
+    box_shots = {
+        "box_olympus",
+        "box_olympus_tap1",
+        "box_olympus_tap2",
+        "box_olympus_open",
+        "reward_myth_box",
+    }
+    if only and not (only & box_shots):
+        return
+
+    specs = [
+        ("box_olympus.png", "Idle", 1.0, (0.0, 0.0, 1.05), (0, 0, -26), -4.45),
+        ("box_olympus_tap1.png", "Tap1", 5.5, (0.0, 0.0, 1.02), (0, -8, -18), -4.55),
+        ("box_olympus_tap2.png", "Tap2", 6.5, (0.0, 0.0, 1.02), (0, 9, -30), -4.60),
+        ("box_olympus_open.png", "OpenIdle", 12.0, (0.0, 0.0, 1.12), (0, 0, -22), -5.15),
+    ]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    rig = build_box_asset("Olympus", "Idle", 1.0, loc=(0, 0, 0), rot_deg=(0, 0, -26), scale=1.0, tex=1024)
+    for fname, clip, frame, target, rot, cam_y in specs:
+        stem = fname[:-4]
+        if only and stem not in only and not (fname == "box_olympus.png" and "reward_myth_box" in only):
+            continue
+        pose_box_rig(rig, clip, frame, loc=(0, 0, 0), rot_deg=rot, scale=1.0)
+        clear_lights_and_cams(sc)
+        set_sky_world(sc, (0.65, 0.82, 1.0), (0.65, 0.82, 1.0), (0.85, 0.92, 1.0), strength=0.80)
+        add_cam(sc, (0.0, cam_y, 2.38), target, lens_mm=46.0)
+        add_sun(sc, "KeyBox", 28, 42, 2.25, (1.0, 0.95, 0.86), angle_deg=10)
+        add_area(sc, "FillBox", (-2.6, -2.5, 2.8), target, 65.0, (0.72, 0.90, 1.0), size=3.0)
+        add_area(sc, "RimBox", (0.5, 2.8, 3.6), target, 95.0, (1.0, 0.82, 0.36), size=3.2)
+        if "Open" in clip or "Tap2" in clip:
+            add_point(sc, "InnerGlow", (0.0, -0.1, 1.25), 36.0 if "Open" in clip else 12.0, (1.0, 0.78, 0.24), 0.25)
+        ensure_auto_smooth()
+        configure_render(sc, 512, 512, samples=24, transparent=True, bloom=0.055)
+        out_path = os.path.join(OUT_DIR, fname)
+        sc.render.filepath = out_path
+        bpy.ops.render.render(write_still=True)
+        if fname == "box_olympus.png":
+            shutil.copy2(out_path, os.path.join(OUT_DIR, "reward_myth_box.png"))
 
 
 def main():
-    only = set(os.environ.get("MM_BANNER_ONLY", "").split(",")) - {""}
-    render_podium_group(only or None)
-    render_arena_group(only or None)
+    argv = sys.argv
+    only = set()
+    if "--" in argv:
+        args = argv[argv.index("--") + 1 :]
+        only = {a.removesuffix(".png") for a in args if a}
+    if os.environ.get("MM_ONLY"):
+        only |= {a.strip().removesuffix(".png") for a in os.environ["MM_ONLY"].split(",") if a.strip()}
+
+    render_trophy_road_shots(only)
+    render_duel_arena_shots(only)
+    render_box_states(only)
+    print("render_banners.py complete!")
 
 
 if __name__ == "__main__":

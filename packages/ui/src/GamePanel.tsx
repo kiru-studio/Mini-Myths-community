@@ -24,7 +24,7 @@ export interface GamePictureProps {
   eager?: boolean | undefined;
 }
 
-const ASSET_REV = 'v=20261231b';
+const ASSET_REV = 'v=20261231c';
 
 function withAssetRevision(url: string): string {
   if (url.startsWith('/assets/') && !url.includes('?')) {

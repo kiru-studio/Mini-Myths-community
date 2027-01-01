@@ -32,6 +32,11 @@ export function App() {
 
   const [i18nReady, setI18nReady] = useState(false);
   const [activeTab, setActiveTab] = useState<CommunityTab>('news');
+  const [visitedTabs, setVisitedTabs] = useState<Record<CommunityTab, boolean>>({
+    news: true,
+    creators: false,
+    events: false,
+  });
   const [locale, setLocale] = useState<string>('en');
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [appPaused, setAppPaused] = useState<boolean>(false);
@@ -58,6 +63,7 @@ export function App() {
   }, []);
 
   const bootstrapQuery = communityHooks.useBootstrapQuery(locale);
+  const notificationsQuery = communityHooks.useNotificationsQuery();
   const exchangeMutation = communityHooks.useExchangeSessionMutation();
   const analyticsMutation = communityHooks.useAnalyticsEventMutation();
 
@@ -67,6 +73,25 @@ export function App() {
       setI18nReady(true);
     });
   }, []);
+
+  // Preload secondary tab modules after idle frame for near-instant first switch
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void import('./tabs/CreatorsTab.js');
+      void import('./tabs/EventsTab.js');
+    }, 550);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Suspend SFX playback when app is paused or backgrounded
+  useEffect(() => {
+    const syncVisibility = () => {
+      sfxPlayer.setSuspended(appPaused || document.hidden);
+    };
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => document.removeEventListener('visibilitychange', syncVisibility);
+  }, [appPaused]);
 
   // Online / offline detection
   useEffect(() => {
@@ -117,6 +142,9 @@ export function App() {
       safeArea?: { top: number; right: number; bottom: number; left: number } | undefined;
     }) => {
       if (prefs.locale) {
+        if (typeof document !== 'undefined') {
+          document.documentElement.lang = prefs.locale;
+        }
         setLocale(prefs.locale);
         void ensureLocaleLoaded(prefs.locale)
           .then((loc) => i18n.changeLanguage(loc).then(() => applyDocumentDirection(loc)));
@@ -149,21 +177,33 @@ export function App() {
   }, [bootstrapQuery.data?.player?.preferences, applyPreferences]);
 
   // Sync notifications summary to Unity Home indicator
+  const resolvedNotifications = notificationsQuery.data ?? bootstrapQuery.data?.notifications;
   useEffect(() => {
-    const notif = bootstrapQuery.data?.notifications;
-    if (!notif) return;
+    if (!resolvedNotifications) return;
     unityBridge.send('notificationStateChanged', {
-      totalUnread: notif.totalUnread,
-      hasActionRequired: notif.hasActionRequired,
+      totalUnread: resolvedNotifications.totalUnread,
+      hasActionRequired: resolvedNotifications.hasActionRequired,
       tabs: {
-        news: notif.tabs.news.unreadCount,
-        creators: notif.tabs.creators.unreadCount,
-        events: notif.tabs.events.unreadCount,
+        news: resolvedNotifications.tabs.news.unreadCount,
+        creators: resolvedNotifications.tabs.creators.unreadCount,
+        events: resolvedNotifications.tabs.events.unreadCount,
       },
     });
-  }, [bootstrapQuery.data?.notifications]);
+  }, [resolvedNotifications]);
 
-  // Attach UniWebView 6 Bridge lifecycle listeners
+  // Restore active tab scroll after switching tabs
+  const didMountScroll = useRef(false);
+  useEffect(() => {
+    if (!didMountScroll.current) {
+      didMountScroll.current = true;
+      return;
+    }
+    const targetY = scrollPositions.current[activeTab] ?? 0;
+    const raf = requestAnimationFrame(() => window.scrollTo(0, targetY));
+    return () => cancelAnimationFrame(raf);
+  }, [activeTab]);
+
+  // Attach Unity WebView Bridge lifecycle listeners
   useEffect(() => {
     const detach = unityBridge.attach();
     unityBridge.send('ready', {
@@ -174,7 +214,11 @@ export function App() {
     const unsub = unityBridge.subscribe((msg) => {
       switch (msg.action) {
         case 'initializeSession': {
-          if (msg.payload.initialTab) setActiveTab(msg.payload.initialTab);
+          if (msg.payload.initialTab) {
+            const tab = msg.payload.initialTab;
+            setVisitedTabs((prev) => (prev[tab] ? prev : { ...prev, [tab]: true }));
+            setActiveTab(tab);
+          }
           if (msg.payload.preferences) {
             bridgePrefsApplied.current = true;
             applyPreferences(msg.payload.preferences);
@@ -214,9 +258,10 @@ export function App() {
           void bootstrapQuery.refetch();
           break;
         case 'androidBackPressed': {
-          const openModalClose = document.querySelector<HTMLButtonElement>('.mm-modal-head button');
-          if (openModalClose) {
-            openModalClose.click();
+          const modals = document.querySelectorAll<HTMLButtonElement>('.mm-modal-head button');
+          const topModalClose = modals.length > 0 ? modals[modals.length - 1] : null;
+          if (topModalClose) {
+            topModalClose.click();
           } else {
             unityBridge.send('closeCommunity', { reason: 'android_back' });
           }
@@ -236,11 +281,9 @@ export function App() {
     if (next === activeTab) return;
     scrollPositions.current[activeTab] = window.scrollY;
     sfxPlayer.play('tab_switch');
+    setVisitedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
     setActiveTab(next);
     analyticsMutation.mutate({ eventName: 'tab_visited', tab: next });
-    requestAnimationFrame(() => {
-      window.scrollTo(0, scrollPositions.current[next] ?? 0);
-    });
   };
 
   const handleCloseCommunity = () => {
@@ -269,7 +312,7 @@ export function App() {
     redditUrl: null,
     becomeCreatorUrl: null,
   };
-  const notif = data?.notifications;
+  const notif = resolvedNotifications;
 
   return (
     <ToastContext.Provider value={{ showToast }}>
@@ -358,19 +401,27 @@ export function App() {
             </GamePanel>
           ) : (
             <Suspense fallback={<div className="mm-skeleton" style={{ height: 280 }} />}>
-              {activeTab === 'news' && (
-                <NewsTab
-                  locale={locale}
-                  authenticated={Boolean(data?.authenticated)}
-                  featureFlags={featureFlags}
-                  links={links}
-                  reducedMotion={reducedMotion}
-                  appPaused={appPaused}
-                />
+              {visitedTabs.news && (
+                <div hidden={activeTab !== 'news'} aria-hidden={activeTab !== 'news'}>
+                  <NewsTab
+                    locale={locale}
+                    authenticated={Boolean(data?.authenticated)}
+                    featureFlags={featureFlags}
+                    links={links}
+                    reducedMotion={reducedMotion}
+                    appPaused={appPaused}
+                  />
+                </div>
               )}
-              {activeTab === 'creators' && <CreatorsTab locale={locale} links={links} />}
-              {activeTab === 'events' && (
-                <EventsTab locale={locale} reducedMotion={reducedMotion} appPaused={appPaused} />
+              {visitedTabs.creators && (
+                <div hidden={activeTab !== 'creators'} aria-hidden={activeTab !== 'creators'}>
+                  <CreatorsTab locale={locale} links={links} />
+                </div>
+              )}
+              {visitedTabs.events && (
+                <div hidden={activeTab !== 'events'} aria-hidden={activeTab !== 'events'}>
+                  <EventsTab locale={locale} reducedMotion={reducedMotion} appPaused={appPaused} />
+                </div>
               )}
             </Suspense>
           )}
@@ -394,19 +445,7 @@ export function App() {
           onClose={() => setCloseFallbackOpen(false)}
         >
           <p style={{ lineHeight: 1.5, fontSize: 14, color: 'var(--mm-cream-ink)' }}>
-            Inside Mini Myths on iOS/Android, tapping Close sends{' '}
-            <code
-              style={{
-                background: '#e3d8bc',
-                color: '#164882',
-                padding: '1px 5px',
-                borderRadius: 4,
-                fontWeight: 800,
-              }}
-            >
-              closeCommunity
-            </code>{' '}
-            via UniWebView 6 and returns smoothly to the native Home screen.
+            {t('header.standaloneCloseBody')}
           </p>
           <GameButton variant="gold" onClick={() => setCloseFallbackOpen(false)}>
             {t('common.continue')}

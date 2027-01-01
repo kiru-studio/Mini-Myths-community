@@ -30,6 +30,7 @@ interface MockPersistedState {
   locale: SupportedLocale;
   scenario: MockScenario;
   readAnnouncements: string[];
+  readCreatorVideos: string[];
   dailyVote: { buffCharacterId: string; nerfCharacterId: string } | null;
   pollVoteOptionId: string | null;
   claimedMilestones: string[];
@@ -41,6 +42,7 @@ function defaultState(): MockPersistedState {
     locale: 'en',
     scenario: 'active',
     readAnnouncements: [],
+    readCreatorVideos: [],
     dailyVote: null,
     pollVoteOptionId: null,
     claimedMilestones: [],
@@ -269,7 +271,7 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444401',
     title: 'The Ultimate Mini Myths Guide',
-    creatorName: 'Mythic Forge (Sample)',
+    creatorName: 'Mythic Forge',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
     videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/videos',
     thumbnailUrl: '/assets/creator_featured_guide.png',
@@ -285,7 +287,7 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444402',
     title: 'Best Beginner Decks',
-    creatorName: 'AstraPlays (Sample)',
+    creatorName: 'AstraPlays',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
     videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/videos',
     thumbnailUrl: '/assets/creator_beginner_decks.png',
@@ -301,7 +303,7 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444403',
     title: 'Road to the Top League',
-    creatorName: 'Kaveri Arena (Sample)',
+    creatorName: 'Kaveri Arena',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
     videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/streams',
     thumbnailUrl: '/assets/creator_top_league.png',
@@ -317,7 +319,7 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444404',
     title: 'Insane Comebacks',
-    creatorName: 'Surya Tactix (Sample)',
+    creatorName: 'Surya Tactix',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
     videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/shorts',
     thumbnailUrl: '/assets/creator_comebacks.png',
@@ -333,7 +335,7 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444405',
     title: 'Master Your Champions',
-    creatorName: 'Valhalla Vault (Sample)',
+    creatorName: 'Valhalla Vault',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
     videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/playlists',
     thumbnailUrl: '/assets/creator_champions.png',
@@ -349,7 +351,7 @@ const CREATORS_SEED: CreatorVideo[] = [
   {
     id: '44444444-4444-4444-8444-444444444406',
     title: 'Estrategias de Panteón',
-    creatorName: 'MitoLatino (Sample)',
+    creatorName: 'MitoLatino',
     creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
     videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/videos',
     thumbnailUrl: '/assets/creator_beginner_decks.png',
@@ -478,12 +480,14 @@ function computeNotifications(state: MockPersistedState): NotificationSummary {
   const hasUnvotedPoll = state.pollVoteOptionId === null;
   const newsUnread = unreadAnnouncementIds.length + (needsDailyVote ? 1 : 0) + (hasUnvotedPoll ? 1 : 0);
 
-  const feedIds = CREATORS_SEED.filter((v) => !v.isFeatured).map((v) => v.id);
+  const feedIds = CREATORS_SEED.filter(
+    (v) => !v.isFeatured && !state.readCreatorVideos.includes(v.id)
+  ).map((v) => v.id);
   const { event } = buildEventView(state);
   const claimableMilestoneIds = event.milestones
     .filter((m) => m.status === 'claimable')
     .map((m) => m.id);
-  const eventsUnread = claimableMilestoneIds.length + 1;
+  const eventsUnread = claimableMilestoneIds.length;
 
   return {
     totalUnread: newsUnread + feedIds.length + eventsUnread,
@@ -550,28 +554,55 @@ function buildActivePoll(state: MockPersistedState): ActivePollResponse {
   const hasVoted = state.pollVoteOptionId !== null;
   const totalVotes = Object.values(baseCounts).reduce((a, b) => a + b, 0);
 
+  const isAr =
+    state.locale === 'ar' ||
+    (typeof document !== 'undefined' && document.documentElement.lang === 'ar');
+  const rawOptions = [
+    { id: 'opt_greek', label: isAr ? 'اليونانية' : 'Greek' },
+    { id: 'opt_norse', label: isAr ? 'النوردية' : 'Norse' },
+    { id: 'opt_hindu', label: isAr ? 'الهندوسية' : 'Hindu' },
+    { id: 'opt_egyptian', label: isAr ? 'المصرية' : 'Egyptian' },
+  ];
+
+  const roundedPcts = (() => {
+    if (!hasVoted || totalVotes <= 0) return null;
+    const exact = rawOptions.map((o) => {
+      const c = baseCounts[o.id] ?? 0;
+      const pct = (c / totalVotes) * 100;
+      return { id: o.id, floor: Math.floor(pct), rem: pct - Math.floor(pct) };
+    });
+    let remaining = 100 - exact.reduce((acc, item) => acc + item.floor, 0);
+    const byRem = [...exact].sort((a, b) => b.rem - a.rem);
+    const bonus = new Set<string>();
+    for (const item of byRem) {
+      if (remaining <= 0) break;
+      bonus.add(item.id);
+      remaining -= 1;
+    }
+    return new Map(exact.map((e) => [e.id, e.floor + (bonus.has(e.id) ? 1 : 0)]));
+  })();
+
   return {
     poll: {
       id: '33333333-3333-4333-8333-333333333301',
-      question: 'Which mythology should we explore next?',
-      description: 'Help guide upcoming season theming and Myth concepts.',
+      question: isAr
+        ? 'أي ميثولوجيا يجب أن نستكشفها تالياً؟'
+        : 'Which mythology should we explore next?',
+      description: isAr
+        ? 'ساعد في توجيه سمات المواسم القادمة ومفاهيم الأساطير.'
+        : 'Help guide upcoming season theming and Myth concepts.',
       closesAt: new Date(now + 12 * 86_400_000).toISOString(),
       secondsRemaining: 12 * 86400,
       hasVoted,
       selectedOptionId: state.pollVoteOptionId,
       ...(hasVoted ? { totalVotes } : {}),
-      options: [
-        { id: 'opt_greek', label: 'Greek' },
-        { id: 'opt_norse', label: 'Norse' },
-        { id: 'opt_hindu', label: 'Hindu' },
-        { id: 'opt_egyptian', label: 'Egyptian' },
-      ].map((o) => {
+      options: rawOptions.map((o) => {
         if (!hasVoted) return o;
         const count = baseCounts[o.id] ?? 0;
         return {
           ...o,
           voteCount: count,
-          percentage: Math.round((count / totalVotes) * 100),
+          percentage: roundedPcts?.get(o.id) ?? 0,
         };
       }),
     },
@@ -1042,6 +1073,11 @@ export function installStandaloneMockFetch(): void {
       if (reqBody.targetType === 'announcement' && typeof reqBody.targetId === 'string') {
         if (!state.readAnnouncements.includes(reqBody.targetId)) {
           state.readAnnouncements.push(reqBody.targetId);
+          saveState(state);
+        }
+      } else if (reqBody.targetType === 'creator_video' && typeof reqBody.targetId === 'string') {
+        if (!state.readCreatorVideos.includes(reqBody.targetId)) {
+          state.readCreatorVideos.push(reqBody.targetId);
           saveState(state);
         }
       }

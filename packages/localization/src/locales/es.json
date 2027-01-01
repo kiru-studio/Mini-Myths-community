@@ -3,7 +3,8 @@
     "title": "COMUNIDAD",
     "closeLabel": "Cerrar Comunidad",
     "offlineBanner": "Modo sin conexión — mostrando contenido en caché",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "standaloneCloseBody": "En Mini Myths, cerrar Comunidad te devuelve directamente a la pantalla de Inicio."
   },
   "tabs": {
     "news": "NOTICIAS",
@@ -50,6 +51,7 @@
       "topNerfs": "TOP NERFS",
       "pickerTitleBuff": "ELEGIR PERSONAJE BUFF",
       "pickerTitleNerf": "ELEGIR PERSONAJE NERF",
+      "pickerSearchPlaceholder": "Buscar héroes...",
       "tabMyths": "Mitos",
       "tabChampions": "Campeones",
       "confirmSelection": "CONFIRMAR SELECCIÓN",
@@ -81,7 +83,7 @@
       "placeholder": "ej. MYTHS2026",
       "submit": "CANJEAR",
       "successTitle": "¡RECOMPENSA OTORGADA!",
-      "successDetail": "Otorgada por la economía oficial de Mini Myths."
+      "successDetail": "Añadida directamente a tu buzón de Mini Myths."
     },
     "feedback": {
       "title": "ERRORES Y OPINIÓN",
@@ -120,7 +122,9 @@
     "becomeSubtitle": "¡Crea, comparte y destaca!",
     "join": "UNIRSE",
     "versionPrefix": "v{{version}}",
-    "previewBadge": "Vista Previa"
+    "previewBadge": "Vista Demo",
+    "programTitle": "PROGRAMA DE CREADORES",
+    "programBody": "Comparte guías de mazos, análisis de torneos o mejores jugadas en YouTube para postularte a beneficios y espacios destacados."
   },
   "events": {
     "globalProgress": "PROGRESO GLOBAL",
@@ -148,7 +152,12 @@
     "eventEnded": "Evento finalizado",
     "startsIn": "Empieza en {{time}}",
     "endsIn": "Quedan {{time}}",
-    "homeFallbackTitle": "EVENTO SEMANAL NATIVO",
-    "homeFallbackBody": "En Mini Myths, al tocar Ir al Evento se cierra Comunidad y se abre el evento activo en Inicio."
+    "homeFallbackTitle": "EVENTO SEMANAL",
+    "homeFallbackBody": "En la app Mini Myths, Ir al Evento abre este evento activo directamente en tu pantalla de Inicio.",
+    "rewardDetailsTitle": "RECOMPENSA DEL HITO",
+    "rewardLockedReason": "Se desbloquea globalmente a los {{target}} duelos verificados (faltan {{remaining}}).",
+    "rewardIneligibleReason": "¡Meta alcanzada! Completa {{remaining}} duelos verificados más para poder reclamar.",
+    "rewardExpiredReason": "La ventana de reclamo de la Temporada 1 ya cerró para este hito.",
+    "rewardClaimedReason": "Esta recompensa ya fue añadida a tu cuenta."
   }
 }

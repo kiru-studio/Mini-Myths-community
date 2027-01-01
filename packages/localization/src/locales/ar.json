@@ -3,7 +3,8 @@
     "title": "المجتمع",
     "closeLabel": "إغلاق المجتمع",
     "offlineBanner": "وضع عدم الاتصال — عرض المحتوى المخزن مؤقتاً",
-    "retry": "إعادة المحاولة"
+    "retry": "إعادة المحاولة",
+    "standaloneCloseBody": "داخل Mini Myths، يعيدك إغلاق المجتمع مباشرة إلى الشاشة الرئيسية."
   },
   "tabs": {
     "news": "الأخبار",
@@ -50,6 +51,7 @@
       "topNerfs": "أعلى إضعافات",
       "pickerTitleBuff": "اختر شخصية للتعزيز",
       "pickerTitleNerf": "اختر شخصية للإضعاف",
+      "pickerSearchPlaceholder": "ابحث عن الأبطال...",
       "tabMyths": "الأساطير",
       "tabChampions": "الأبطال",
       "confirmSelection": "تأكيد الاختيار",
@@ -81,7 +83,7 @@
       "placeholder": "مثال MYTHS2026",
       "submit": "استرداد",
       "successTitle": "تم منح المكافأة!",
-      "successDetail": "تمت الإضافة عبر اقتصاد Mini Myths الرسمي."
+      "successDetail": "أُضيفت مباشرةً إلى صندوق مكافآت Mini Myths."
     },
     "feedback": {
       "title": "بلاغ وملاحظات",
@@ -120,7 +122,9 @@
     "becomeSubtitle": "أنشئ وشارك واحصل على فرصة الظهور!",
     "join": "انضم",
     "versionPrefix": "v{{version}}",
-    "previewBadge": "عرض تجريبي"
+    "previewBadge": "عرض تجريبي",
+    "programTitle": "برنامج مبدعي Mini Myths",
+    "programBody": "شارك أدلة التشكيلات أو ملخصات البطولات أو أفضل اللقطات على يوتيوب للتقديم على مزايا المبدعين والظهور في المجتمع."
   },
   "events": {
     "globalProgress": "التقدم العالمي",
@@ -149,6 +153,11 @@
     "startsIn": "يبدأ خلال {{time}}",
     "endsIn": "متبقي {{time}}",
     "homeFallbackTitle": "الفعالية الأسبوعية",
-    "homeFallbackBody": "في اللعبة سيفتح هذا الزر الفعالية المباشرة على الشاشة الرئيسية."
+    "homeFallbackBody": "في اللعبة سيفتح هذا الزر الفعالية المباشرة على الشاشة الرئيسية.",
+    "rewardDetailsTitle": "مكافأة المرحلة",
+    "rewardLockedReason": "تُفتح عالمياً عند {{target}} مواجهة موثقة (متبقي {{remaining}}).",
+    "rewardIneligibleReason": "تم تحقيق الهدف! أكمل {{remaining}} مواجهة موثقة إضافية للتأهل.",
+    "rewardExpiredReason": "انتهت مهلة استلام مكافآت الموسم الأول لهذه المرحلة.",
+    "rewardClaimedReason": "تمت إضافة هذه المكافأة إلى حسابك."
   }
 }

@@ -31,12 +31,16 @@ export function StandaloneToolbar({ queryClient }: { queryClient: QueryClient })
 
   const switchLocale = (loc: SupportedLocale) => {
     setActiveLocale(loc);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = loc;
+    }
     window.__miniMythsBridgeReceive?.({
       version: 1,
       requestId: `mock-locale-${Date.now()}`,
       action: 'updatePreferences',
       payload: { locale: loc },
     });
+    void queryClient.invalidateQueries({ queryKey: ['polls'] });
   };
 
   const handleScenarioChange = (next: MockScenario) => {

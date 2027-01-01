@@ -82,9 +82,11 @@ export function NewsTab({
   const rosterQuery = communityHooks.useRosterQuery();
   const balanceQuery = communityHooks.useBalanceVoteStatusQuery();
   const pollQuery = communityHooks.useActivePollQuery();
+  const notificationsQuery = communityHooks.useNotificationsQuery();
 
   const [slideIndex, setSlideIndex] = useState(0);
   const [readerId, setReaderId] = useState<string | null>(null);
+  const [readerFromArchive, setReaderFromArchive] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [selectedReportMonth, setSelectedReportMonth] = useState<string | null>(null);
@@ -92,6 +94,7 @@ export function NewsTab({
 
   const [pickerMode, setPickerMode] = useState<'buff' | 'nerf' | null>(null);
   const [pickerRole, setPickerRole] = useState<CharacterRole>('Myth');
+  const [pickerSearch, setPickerSearch] = useState<string>('');
   const [pickerCandidateId, setPickerCandidateId] = useState<string>('');
   const [selectedBuffId, setSelectedBuffId] = useState<string>('');
   const [selectedNerfId, setSelectedNerfId] = useState<string>('');
@@ -100,6 +103,7 @@ export function NewsTab({
 
   const [redeemOpen, setRedeemOpen] = useState(false);
   const [redeemCodeInput, setRedeemCodeInput] = useState('');
+  const [redeemError, setRedeemError] = useState<string | null>(null);
   const [redeemedReward, setRedeemedReward] = useState<{
     label: string;
     rewardType: 'gold' | 'moondust' | 'myth_box' | 'gems' | 'bundle';
@@ -110,6 +114,7 @@ export function NewsTab({
   const [feedbackCategory, setFeedbackCategory] = useState<FeedbackCategory>('bug');
   const [feedbackSubject, setFeedbackSubject] = useState('');
   const [feedbackDescription, setFeedbackDescription] = useState('');
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [feedbackReceipt, setFeedbackReceipt] = useState<string | null>(null);
 
   const [secondsToReset, setSecondsToReset] = useState<number>(0);
@@ -151,16 +156,24 @@ export function NewsTab({
     return map;
   }, [rosterQuery.data]);
 
-  const rosterFiltered = useMemo(
-    () => (rosterQuery.data?.characters ?? []).filter((c) => c.role === pickerRole),
-    [rosterQuery.data, pickerRole]
-  );
+  const rosterFiltered = useMemo(() => {
+    const q = pickerSearch.trim().toLowerCase();
+    return (rosterQuery.data?.characters ?? []).filter(
+      (c) =>
+        c.role === pickerRole &&
+        (!q || c.name.toLowerCase().includes(q) || c.mythology.toLowerCase().includes(q))
+    );
+  }, [rosterQuery.data, pickerRole, pickerSearch]);
 
   const voteStatus = balanceQuery.data;
   const buffChar = characterMap.get(voteStatus?.todayVote?.buffCharacterId ?? selectedBuffId);
   const nerfChar = characterMap.get(voteStatus?.todayVote?.nerfCharacterId ?? selectedNerfId);
+  const unreadAnnouncementIds = new Set(
+    notificationsQuery.data?.tabs.news.unreadAnnouncementIds ?? []
+  );
 
-  const openAnnouncement = (id: string) => {
+  const openAnnouncement = (id: string, fromArchive = false) => {
+    setReaderFromArchive(fromArchive);
     setReaderId(id);
     setArchiveOpen(false);
     if (authenticated) {
@@ -185,6 +198,7 @@ export function NewsTab({
     if (voteStatus?.hasVotedToday) return;
     setPickerMode(mode);
     setPickerRole('Myth');
+    setPickerSearch('');
     setPickerCandidateId(mode === 'buff' ? selectedBuffId : selectedNerfId);
   };
 
@@ -223,6 +237,7 @@ export function NewsTab({
 
   const handleRedeem = async () => {
     if (!redeemCodeInput.trim()) return;
+    setRedeemError(null);
     try {
       const res = await redeemMutation.mutateAsync({ code: redeemCodeInput.trim() });
       sfxPlayer.play('reward_claim');
@@ -236,11 +251,13 @@ export function NewsTab({
       });
     } catch (err) {
       sfxPlayer.play('error_buzz');
-      showToast(err instanceof Error ? err.message : 'Invalid reward code', 'error');
+      const msg = err instanceof Error ? err.message : 'Invalid reward code';
+      setRedeemError(msg);
     }
   };
 
   const handleFeedback = async () => {
+    setFeedbackError(null);
     try {
       const res = await feedbackMutation.mutateAsync({
         category: feedbackCategory,
@@ -255,7 +272,9 @@ export function NewsTab({
       analyticsMutation.mutate({ eventName: 'feedback_submitted', tab: 'news', metadata: { category: feedbackCategory } });
     } catch (err) {
       sfxPlayer.play('error_buzz');
-      showToast(err instanceof Error ? err.message : 'Unable to submit feedback', 'error');
+      const msg = err instanceof Error ? err.message : 'Unable to submit feedback';
+      setFeedbackError(msg);
+      showToast(msg, 'error');
     }
   };
 
@@ -497,7 +516,7 @@ export function NewsTab({
 
           {activePoll ? (
             <>
-              <p className="mm-poll-question">{activePoll.question}</p>
+              <p className="mm-poll-question" dir="auto">{activePoll.question}</p>
               <div className="mm-stack">
                 {activePoll.options.map((opt) => {
                   const chosen = activePoll.hasVoted
@@ -516,13 +535,14 @@ export function NewsTab({
                       }}
                     >
                       <div className="mm-row mm-between">
-                        <span>{opt.label}</span>
+                        <span className="mm-row" style={{ gap: 8 }}>
+                          {!activePoll.hasVoted && (
+                            <span className="mm-poll-radio" aria-hidden="true" />
+                          )}
+                          <span dir="auto">{opt.label}</span>
+                        </span>
                         <span className="mm-poll-option-pct">
-                          {activePoll.hasVoted
-                            ? `${opt.percentage ?? 0}%`
-                            : chosen
-                              ? '✓'
-                              : '○'}
+                          {activePoll.hasVoted ? `${opt.percentage ?? 0}%` : ''}
                         </span>
                       </div>
                       {activePoll.hasVoted && (
@@ -621,6 +641,7 @@ export function NewsTab({
               size="sm"
               data-testid="open-redeem-modal"
               onClick={() => {
+                setRedeemError(null);
                 setRedeemedReward(null);
                 setRedeemCodeInput('');
                 setRedeemOpen(true);
@@ -636,6 +657,7 @@ export function NewsTab({
               size="sm"
               data-testid="open-feedback-modal"
               onClick={() => {
+                setFeedbackError(null);
                 setFeedbackReceipt(null);
                 setFeedbackOpen(true);
               }}
@@ -656,6 +678,13 @@ export function NewsTab({
       >
         {detailQuery.isLoading ? (
           <div className="mm-skeleton" style={{ height: 180 }} />
+        ) : detailQuery.isError ? (
+          <div className="mm-inline-error">
+            <span>{t('common.errorTitle')}</span>
+            <GameButton variant="gold" size="sm" onClick={() => void detailQuery.refetch()}>
+              {t('common.errorRetry')}
+            </GameButton>
+          </div>
         ) : detailQuery.data ? (
           <>
             <div className="mm-hero-media" style={{ borderRadius: 12 }}>
@@ -674,13 +703,13 @@ export function NewsTab({
             </div>
             <div className="mm-stack">{renderSafeParagraphs(detailQuery.data.bodyMarkdown)}</div>
             <GameButton
-              variant="blue"
+              variant={readerFromArchive ? 'blue' : 'gold'}
               onClick={() => {
                 setReaderId(null);
-                setArchiveOpen(true);
+                if (readerFromArchive) setArchiveOpen(true);
               }}
             >
-              {t('news.backToArchive')}
+              {readerFromArchive ? t('news.backToArchive') : t('common.continue')}
             </GameButton>
           </>
         ) : null}
@@ -697,22 +726,40 @@ export function NewsTab({
           <p className="mm-muted">{t('news.archiveEmpty')}</p>
         ) : (
           <div className="mm-stack">
-            {(newsQuery.data?.items ?? []).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="mm-archive-row"
-                onClick={() => openAnnouncement(item.id)}
-              >
-                <div className="mm-stack" style={{ gap: 2 }}>
-                  <span style={{ fontWeight: 900 }}>{item.title}</span>
-                  <span className="mm-muted">
-                    {formatLocalizedDate(item.publishedAt, locale)}
-                  </span>
-                </div>
-                <ChevronIcon direction="right" />
-              </button>
-            ))}
+            {(newsQuery.data?.items ?? []).map((item) => {
+              const unread = unreadAnnouncementIds.has(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="mm-archive-row"
+                  onClick={() => openAnnouncement(item.id, true)}
+                >
+                  <div className="mm-row" style={{ gap: 9, minWidth: 0 }}>
+                    <div className="mm-archive-thumb">
+                      <GamePicture
+                        src={item.heroImageUrl}
+                        webpSrc={item.heroWebpUrl}
+                        avifSrc={item.heroAvifUrl}
+                        alt=""
+                        width={62}
+                        height={35}
+                      />
+                    </div>
+                    <div className="mm-stack" style={{ gap: 2, minWidth: 0 }}>
+                      <span className="mm-row" style={{ gap: 6 }}>
+                        {unread && <span className="mm-unread-dot" aria-hidden="true" />}
+                        <span style={{ fontWeight: 900, textAlign: 'start' }}>{item.title}</span>
+                      </span>
+                      <span className="mm-muted">
+                        {formatLocalizedDate(item.publishedAt, locale)}
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronIcon direction="right" />
+                </button>
+              );
+            })}
           </div>
         )}
       </GameModal>
@@ -749,18 +796,29 @@ export function NewsTab({
           </GameButton>
         </div>
 
+        <input
+          type="search"
+          className="mm-picker-search"
+          value={pickerSearch}
+          onChange={(e) => setPickerSearch(e.target.value)}
+          placeholder={t('news.balance.pickerSearchPlaceholder')}
+          aria-label={t('news.balance.pickerSearchPlaceholder')}
+          maxLength={32}
+        />
+
         <div className="mm-roster-grid">
           {rosterFiltered.map((char, idx) => {
             const oppositeId = pickerMode === 'buff' ? selectedNerfId : selectedBuffId;
             const disabled = char.id === oppositeId;
             const isSelected = pickerCandidateId === char.id;
+            const roleClass = char.role === 'Champion' ? 'is-champion' : 'is-myth';
             return (
               <button
                 key={char.id}
                 type="button"
                 data-testid={`roster-char-${char.id}`}
                 disabled={disabled}
-                className={`mm-roster-card ${isSelected ? 'is-selected' : ''}`}
+                className={`mm-roster-card ${roleClass} ${isSelected ? 'is-selected' : ''}`}
                 onClick={() => {
                   sfxPlayer.play('vote_select');
                   setPickerCandidateId(char.id);
@@ -816,6 +874,13 @@ export function NewsTab({
       >
         {reportsQuery.isLoading ? (
           <div className="mm-skeleton" style={{ height: 140 }} />
+        ) : reportsQuery.isError ? (
+          <div className="mm-inline-error">
+            <span>{t('common.errorTitle')}</span>
+            <GameButton variant="gold" size="sm" onClick={() => void reportsQuery.refetch()}>
+              {t('common.errorRetry')}
+            </GameButton>
+          </div>
         ) : currentReport ? (
           <div className="mm-stack">
             <span className="mm-muted">
@@ -826,45 +891,85 @@ export function NewsTab({
                 <h3 style={{ fontFamily: 'var(--mm-font-display)', color: '#167a29', fontSize: 16 }}>
                   ↑ {t('news.balance.topBuffs')}
                 </h3>
-                {currentReport.topBuffs.map((entry) => (
-                  <div key={entry.characterId} className="mm-stack" style={{ gap: 4 }}>
-                    <div className="mm-row mm-between" style={{ fontSize: 13, fontWeight: 800 }}>
-                      <span>{entry.characterName}</span>
-                      <span>{entry.sharePercent}%</span>
+                {currentReport.topBuffs.map((entry) => {
+                  const char = characterMap.get(entry.characterId);
+                  return (
+                    <div key={entry.characterId} className="mm-stack" style={{ gap: 4 }}>
+                      <div className="mm-row mm-between" style={{ fontSize: 12.5, fontWeight: 800 }}>
+                        <span className="mm-row" style={{ gap: 6, minWidth: 0 }}>
+                          {char && (
+                            <span className="mm-report-avatar">
+                              <GamePicture
+                                src={char.portraitUrl}
+                                webpSrc={char.portraitWebpUrl}
+                                avifSrc={char.portraitAvifUrl}
+                                alt=""
+                                width={28}
+                                height={28}
+                                fit="contain"
+                              />
+                            </span>
+                          )}
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {entry.characterName}
+                          </span>
+                        </span>
+                        <span>{entry.sharePercent}%</span>
+                      </div>
+                      <div className="mm-poll-bar-track">
+                        <span
+                          className="mm-poll-bar-fill"
+                          style={{
+                            width: `${entry.sharePercent}%`,
+                            background: 'linear-gradient(90deg, #4ec464, #87f09a)',
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="mm-poll-bar-track">
-                      <span
-                        className="mm-poll-bar-fill"
-                        style={{
-                          width: `${entry.sharePercent}%`,
-                          background: 'linear-gradient(90deg, #4ec464, #87f09a)',
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
               <div className="mm-stack">
                 <h3 style={{ fontFamily: 'var(--mm-font-display)', color: '#c62828', fontSize: 16 }}>
                   ↓ {t('news.balance.topNerfs')}
                 </h3>
-                {currentReport.topNerfs.map((entry) => (
-                  <div key={entry.characterId} className="mm-stack" style={{ gap: 4 }}>
-                    <div className="mm-row mm-between" style={{ fontSize: 13, fontWeight: 800 }}>
-                      <span>{entry.characterName}</span>
-                      <span>{entry.sharePercent}%</span>
+                {currentReport.topNerfs.map((entry) => {
+                  const char = characterMap.get(entry.characterId);
+                  return (
+                    <div key={entry.characterId} className="mm-stack" style={{ gap: 4 }}>
+                      <div className="mm-row mm-between" style={{ fontSize: 12.5, fontWeight: 800 }}>
+                        <span className="mm-row" style={{ gap: 6, minWidth: 0 }}>
+                          {char && (
+                            <span className="mm-report-avatar">
+                              <GamePicture
+                                src={char.portraitUrl}
+                                webpSrc={char.portraitWebpUrl}
+                                avifSrc={char.portraitAvifUrl}
+                                alt=""
+                                width={28}
+                                height={28}
+                                fit="contain"
+                              />
+                            </span>
+                          )}
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {entry.characterName}
+                          </span>
+                        </span>
+                        <span>{entry.sharePercent}%</span>
+                      </div>
+                      <div className="mm-poll-bar-track">
+                        <span
+                          className="mm-poll-bar-fill"
+                          style={{
+                            width: `${entry.sharePercent}%`,
+                            background: 'linear-gradient(90deg, #ef5d65, #ff969b)',
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="mm-poll-bar-track">
-                      <span
-                        className="mm-poll-bar-fill"
-                        style={{
-                          width: `${entry.sharePercent}%`,
-                          background: 'linear-gradient(90deg, #ef5d65, #ff969b)',
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
             {currentReport.developerSummary && (
@@ -905,6 +1010,13 @@ export function NewsTab({
       >
         {pollArchiveQuery.isLoading ? (
           <div className="mm-skeleton" style={{ height: 120 }} />
+        ) : pollArchiveQuery.isError ? (
+          <div className="mm-inline-error">
+            <span>{t('common.errorTitle')}</span>
+            <GameButton variant="gold" size="sm" onClick={() => void pollArchiveQuery.refetch()}>
+              {t('common.errorRetry')}
+            </GameButton>
+          </div>
         ) : (pollArchiveQuery.data?.polls ?? []).length === 0 ? (
           <p className="mm-muted">{t('news.poll.archiveEmpty')}</p>
         ) : (
@@ -940,8 +1052,17 @@ export function NewsTab({
       >
         {redeemedReward ? (
           <div className="mm-stack" style={{ width: '100%', justifyItems: 'center', gap: 8 }}>
-            <h3 className="mm-display" style={{ fontSize: 18, margin: 0, textAlign: 'center' }}>
-              {t('news.redeem.successTitle')}
+            <h3
+              style={{
+                fontFamily: 'var(--mm-font-display)',
+                color: '#167a29',
+                fontSize: 20,
+                letterSpacing: '0.02em',
+                margin: 0,
+                textAlign: 'center',
+              }}
+            >
+              ✓ {t('news.redeem.successTitle')}
             </h3>
             <RewardShowcase
               rewardType={redeemedReward.rewardType}
@@ -964,28 +1085,44 @@ export function NewsTab({
             />
           </div>
         ) : (
-          <>
+          <form
+            className="mm-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (redeemCodeInput.trim() && !redeemMutation.isPending) {
+                void handleRedeem();
+              }
+            }}
+          >
+            {redeemError && (
+              <div className="mm-inline-error" role="alert" data-testid="redeem-error-banner">
+                <span>{redeemError}</span>
+              </div>
+            )}
             <label className="mm-field">
               <span>{t('news.redeem.label')}</span>
               <input
                 className="mm-input"
                 data-testid="redeem-code-input"
                 value={redeemCodeInput}
-                onChange={(e) => setRedeemCodeInput(e.target.value)}
+                onChange={(e) => {
+                  setRedeemCodeInput(e.target.value);
+                  if (redeemError) setRedeemError(null);
+                }}
                 placeholder={t('news.redeem.placeholder')}
                 maxLength={40}
               />
             </label>
             <GameButton
+              type="submit"
               variant="gold"
               fullWidth
               data-testid="submit-redeem-code"
               disabled={!redeemCodeInput.trim() || redeemMutation.isPending}
-              onClick={() => void handleRedeem()}
             >
               {t('news.redeem.submit')}
             </GameButton>
-          </>
+          </form>
         )}
       </GameModal>
 
@@ -1011,7 +1148,24 @@ export function NewsTab({
             </GameButton>
           </div>
         ) : (
-          <>
+          <form
+            className="mm-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (
+                feedbackSubject.trim().length >= 3 &&
+                feedbackDescription.trim().length >= 10 &&
+                !feedbackMutation.isPending
+              ) {
+                void handleFeedback();
+              }
+            }}
+          >
+            {feedbackError && (
+              <div className="mm-inline-error" role="alert" data-testid="feedback-error-banner">
+                <span>{feedbackError}</span>
+              </div>
+            )}
             <label className="mm-field">
               <span>{t('news.feedback.categoryLabel')}</span>
               <select
@@ -1031,7 +1185,10 @@ export function NewsTab({
                 className="mm-input"
                 data-testid="feedback-subject-input"
                 value={feedbackSubject}
-                onChange={(e) => setFeedbackSubject(e.target.value)}
+                onChange={(e) => {
+                  setFeedbackSubject(e.target.value);
+                  if (feedbackError) setFeedbackError(null);
+                }}
                 placeholder={t('news.feedback.subjectPlaceholder')}
                 maxLength={120}
               />
@@ -1042,12 +1199,16 @@ export function NewsTab({
                 className="mm-textarea"
                 data-testid="feedback-description-input"
                 value={feedbackDescription}
-                onChange={(e) => setFeedbackDescription(e.target.value)}
+                onChange={(e) => {
+                  setFeedbackDescription(e.target.value);
+                  if (feedbackError) setFeedbackError(null);
+                }}
                 placeholder={t('news.feedback.descriptionPlaceholder')}
                 maxLength={2000}
               />
             </label>
             <GameButton
+              type="submit"
               variant="gold"
               fullWidth
               data-testid="submit-feedback-btn"
@@ -1056,11 +1217,10 @@ export function NewsTab({
                 feedbackDescription.trim().length < 10 ||
                 feedbackMutation.isPending
               }
-              onClick={() => void handleFeedback()}
             >
               {t('news.feedback.submit')}
             </GameButton>
-          </>
+          </form>
         )}
       </GameModal>
     </div>

@@ -35,11 +35,29 @@ const SOUND_VOLUME: Partial<Record<SoundKey, number>> = {
   error_buzz: 0.45,
 };
 
+const SOUND_COOLDOWN_MS: Partial<Record<SoundKey, number>> = {
+  button_press: 45,
+  tab_switch: 60,
+  modal_open: 75,
+  modal_close: 75,
+  vote_select: 45,
+  vote_submit: 120,
+  chest_tap: 50,
+  chest_open: 150,
+  chest_burst: 150,
+  reward_claim: 150,
+  success_chime: 120,
+  error_buzz: 120,
+};
+
 class SoundSystem {
   private sfxEnabled = true;
+  private suspended = false;
   private ctx: AudioContext | null = null;
   private buffers = new Map<SoundKey, AudioBuffer>();
   private loading = new Map<SoundKey, Promise<AudioBuffer | null>>();
+  private lastPlayedAt = new Map<SoundKey, number>();
+  private activeVoices = 0;
 
   public setEnabled(enabled: boolean): void {
     this.sfxEnabled = enabled;
@@ -49,8 +67,16 @@ class SoundSystem {
     return this.sfxEnabled;
   }
 
+  public setSuspended(suspended: boolean): void {
+    this.suspended = suspended;
+    if (!this.ctx) return;
+    if (suspended && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => undefined);
+    }
+  }
+
   public preload(keys: SoundKey[] = ['button_press', 'tab_switch', 'vote_select', 'vote_submit', 'reward_claim']): void {
-    if (typeof window === 'undefined' || unityBridge.detectTransport() !== 'standalone_web') return;
+    if (typeof window === 'undefined' || this.suspended || unityBridge.detectTransport() !== 'standalone_web') return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     for (const key of keys) {
@@ -67,7 +93,7 @@ class SoundSystem {
     if (!this.ctx) {
       this.ctx = new AudioCtx();
     }
-    if (this.ctx.state === 'suspended') {
+    if (!this.suspended && this.ctx.state === 'suspended') {
       void this.ctx.resume().catch(() => undefined);
     }
     return this.ctx;
@@ -159,7 +185,14 @@ class SoundSystem {
   }
 
   public play(soundKey: SoundKey): void {
-    if (!this.sfxEnabled) return;
+    if (!this.sfxEnabled || this.suspended) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const cooldown = SOUND_COOLDOWN_MS[soundKey] ?? 50;
+    const prev = this.lastPlayedAt.get(soundKey) ?? -Infinity;
+    if (nowMs - prev < cooldown) return;
+    this.lastPlayedAt.set(soundKey, nowMs);
 
     if (unityBridge.detectTransport() !== 'standalone_web') {
       unityBridge.send('playUiSound', { soundKey: BRIDGE_FALLBACK_MAP[soundKey] });
@@ -172,12 +205,17 @@ class SoundSystem {
 
       const cached = this.buffers.get(soundKey);
       if (cached) {
+        if (this.activeVoices >= 5) return;
         const src = ctx.createBufferSource();
         src.buffer = cached;
         const gain = ctx.createGain();
         gain.gain.value = SOUND_VOLUME[soundKey] ?? 0.55;
         src.connect(gain);
         gain.connect(ctx.destination);
+        this.activeVoices += 1;
+        src.onended = () => {
+          this.activeVoices = Math.max(0, this.activeVoices - 1);
+        };
         src.start(0);
         return;
       }

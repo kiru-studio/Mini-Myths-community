@@ -4,9 +4,19 @@
     "avif": "/assets/banner_age_of_myths.avif",
     "png": "/assets/banner_age_of_myths.png",
     "bytes": {
-      "webp": 25630,
-      "avif": 20535,
-      "png": 138865
+      "webp": 38504,
+      "avif": 29183,
+      "png": 133996
+    }
+  },
+  "banner_asgard_victory": {
+    "webp": "/assets/banner_asgard_victory.webp",
+    "avif": "/assets/banner_asgard_victory.avif",
+    "png": "/assets/banner_asgard_victory.png",
+    "bytes": {
+      "webp": 38418,
+      "avif": 31481,
+      "png": 142870
     }
   },
   "banner_balance_update": {
@@ -14,9 +24,9 @@
     "avif": "/assets/banner_balance_update.avif",
     "png": "/assets/banner_balance_update.png",
     "bytes": {
-      "webp": 39878,
-      "avif": 30043,
-      "png": 123600
+      "webp": 32100,
+      "avif": 24932,
+      "png": 120794
     }
   },
   "banner_season_one": {
@@ -24,9 +34,9 @@
     "avif": "/assets/banner_season_one.avif",
     "png": "/assets/banner_season_one.png",
     "bytes": {
-      "webp": 39002,
-      "avif": 30283,
-      "png": 126854
+      "webp": 45326,
+      "avif": 36019,
+      "png": 153577
     }
   },
   "banner_united_pantheons": {
@@ -34,9 +44,9 @@
     "avif": "/assets/banner_united_pantheons.avif",
     "png": "/assets/banner_united_pantheons.png",
     "bytes": {
-      "webp": 22844,
-      "avif": 19046,
-      "png": 152865
+      "webp": 46046,
+      "avif": 36001,
+      "png": 144472
     }
   },
   "banner_victory": {
@@ -64,9 +74,39 @@
     "avif": "/assets/box_olympus.avif",
     "png": "/assets/box_olympus.png",
     "bytes": {
-      "webp": 8790,
-      "avif": 7164,
-      "png": 12148
+      "webp": 8960,
+      "avif": 6568,
+      "png": 11386
+    }
+  },
+  "box_olympus_open": {
+    "webp": "/assets/box_olympus_open.webp",
+    "avif": "/assets/box_olympus_open.avif",
+    "png": "/assets/box_olympus_open.png",
+    "bytes": {
+      "webp": 8452,
+      "avif": 6303,
+      "png": 9716
+    }
+  },
+  "box_olympus_tap1": {
+    "webp": "/assets/box_olympus_tap1.webp",
+    "avif": "/assets/box_olympus_tap1.avif",
+    "png": "/assets/box_olympus_tap1.png",
+    "bytes": {
+      "webp": 9588,
+      "avif": 7008,
+      "png": 11902
+    }
+  },
+  "box_olympus_tap2": {
+    "webp": "/assets/box_olympus_tap2.webp",
+    "avif": "/assets/box_olympus_tap2.avif",
+    "png": "/assets/box_olympus_tap2.png",
+    "bytes": {
+      "webp": 10066,
+      "avif": 7754,
+      "png": 12728
     }
   },
   "box_royal": {
@@ -414,9 +454,9 @@
     "avif": "/assets/creator_beginner_decks.avif",
     "png": "/assets/creator_beginner_decks.png",
     "bytes": {
-      "webp": 13430,
-      "avif": 11439,
-      "png": 70780
+      "webp": 24910,
+      "avif": 21136,
+      "png": 75585
     }
   },
   "creator_champions": {
@@ -424,9 +464,9 @@
     "avif": "/assets/creator_champions.avif",
     "png": "/assets/creator_champions.png",
     "bytes": {
-      "webp": 14520,
-      "avif": 12757,
-      "png": 79177
+      "webp": 29454,
+      "avif": 21293,
+      "png": 75815
     }
   },
   "creator_comebacks": {
@@ -434,9 +474,9 @@
     "avif": "/assets/creator_comebacks.avif",
     "png": "/assets/creator_comebacks.png",
     "bytes": {
-      "webp": 21840,
-      "avif": 16745,
-      "png": 68838
+      "webp": 25956,
+      "avif": 19557,
+      "png": 77768
     }
   },
   "creator_featured_guide": {
@@ -444,9 +484,9 @@
     "avif": "/assets/creator_featured_guide.avif",
     "png": "/assets/creator_featured_guide.png",
     "bytes": {
-      "webp": 24356,
-      "avif": 18627,
-      "png": 70229
+      "webp": 23346,
+      "avif": 17585,
+      "png": 69470
     }
   },
   "creator_top_league": {
@@ -454,9 +494,9 @@
     "avif": "/assets/creator_top_league.avif",
     "png": "/assets/creator_top_league.png",
     "bytes": {
-      "webp": 25834,
-      "avif": 19500,
-      "png": 69862
+      "webp": 28526,
+      "avif": 22204,
+      "png": 81433
     }
   },
   "icon_arrow_down": {
@@ -655,8 +695,8 @@
     "png": "/assets/reward_myth_box.png",
     "bytes": {
       "webp": 6320,
-      "avif": 5185,
-      "png": 8295
+      "avif": 4857,
+      "png": 7947
     }
   },
   "reward_stardust": {

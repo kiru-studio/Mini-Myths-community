@@ -19,6 +19,11 @@ export interface RewardShowcaseProps {
 }
 
 const BOX_HINT_KEYS = ['tap1', 'tap2', 'tap3'] as const;
+const BOX_STAGE_SRCS = [
+  '/assets/box_olympus.png',
+  '/assets/box_olympus_tap1.png',
+  '/assets/box_olympus_tap2.png',
+] as const;
 
 export function RewardShowcase({
   rewardType,
@@ -38,6 +43,9 @@ export function RewardShowcase({
   const [shaking, setShaking] = useState(false);
 
   useEffect(() => {
+    if (isBox) {
+      sfxPlayer.preload(['chest_tap', 'chest_open', 'chest_burst']);
+    }
     if (!isBox || reducedMotion) {
       setTapStage(3);
       return;
@@ -63,11 +71,17 @@ export function RewardShowcase({
     tapStage === 0 ? tapOpenLabel : tapStage === 1 ? tapAgainLabel : oneMoreLabel;
 
   const isRevealed = tapStage >= 3;
+  const currentBoxSrc = BOX_STAGE_SRCS[Math.min(tapStage, 2)] ?? '/assets/box_olympus.png';
   const resolvedRevealIcon =
-    iconUrl || (rewardType === 'moondust' ? '/assets/reward_moondust.png' : rewardType === 'myth_box' ? '/assets/box_olympus.png' : '/assets/reward_gold.png');
+    rewardType === 'myth_box'
+      ? '/assets/box_olympus_open.png'
+      : iconUrl || (rewardType === 'moondust' ? '/assets/reward_moondust.png' : '/assets/reward_gold.png');
 
   return (
-    <div className="mm-reward-stage" data-testid="reward-celebration-stage">
+    <div
+      className={`mm-reward-stage ${isBox ? 'mm-reward-stage--myth_box' : 'mm-reward-stage--currency'}`}
+      data-testid="reward-celebration-stage"
+    >
       <div className={`mm-sunburst ${isRevealed ? 'is-active' : ''}`} aria-hidden="true" />
       <RiveCelebration active={isRevealed} reducedMotion={reducedMotion} appPaused={appPaused} />
 
@@ -78,9 +92,13 @@ export function RewardShowcase({
           data-testid="myth-box-tap-area"
           onClick={handleTapBox}
         >
-          <span className="mm-chest-count-pill">{3 - tapStage}×</span>
+          <div className="mm-chest-pips" aria-label={`${tapStage} / 3`}>
+            {[0, 1, 2].map((i) => (
+              <span key={i} className={`mm-chest-pip ${i < tapStage ? 'is-lit' : ''}`} />
+            ))}
+          </div>
           <div className="mm-chest-sprite">
-            <GamePicture src="/assets/box_olympus.png" alt="Olympus Myth Box" width={132} height={132} fit="contain" eager />
+            <GamePicture src={currentBoxSrc} alt="Olympus Myth Box" width={152} height={152} fit="contain" eager />
           </div>
           <span className="mm-display mm-chest-hint">{hintText}</span>
         </button>
@@ -92,7 +110,7 @@ export function RewardShowcase({
                 <GamePicture src="/assets/card_back.png" alt="" width={110} height={138} fit="contain" />
               </div>
               <div className="mm-reward-card-face mm-reward-card-face--front">
-                <GamePicture src={resolvedRevealIcon} alt={rewardLabel} width={96} height={96} fit="contain" eager />
+                <GamePicture src={resolvedRevealIcon} alt={rewardLabel} width={104} height={104} fit="contain" eager />
               </div>
             </div>
           </div>

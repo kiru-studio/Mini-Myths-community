@@ -3,7 +3,8 @@
     "title": "कम्युनिटी",
     "closeLabel": "कम्युनिटी बंद करें",
     "offlineBanner": "ऑफ़लाइन मोड — सहेजी गई सामग्री दिखाई जा रही है",
-    "retry": "पुनः प्रयास"
+    "retry": "पुनः प्रयास",
+    "standaloneCloseBody": "Mini Myths के अंदर, कम्युनिटी बंद करने पर आप सीधे होम स्क्रीन पर लौट आएंगे।"
   },
   "tabs": {
     "news": "समाचार",
@@ -50,6 +51,7 @@
       "topNerfs": "शीर्ष नर्फ़",
       "pickerTitleBuff": "बफ़ कैरेक्टर चुनें",
       "pickerTitleNerf": "नर्फ़ कैरेक्टर चुनें",
+      "pickerSearchPlaceholder": "हीरो खोजें...",
       "tabMyths": "मिथ्स",
       "tabChampions": "चैंपियंस",
       "confirmSelection": "चयन की पुष्टि करें",
@@ -81,7 +83,7 @@
       "placeholder": "जैसे MYTHS2026",
       "submit": "रिडीम करें",
       "successTitle": "रिवॉर्ड मिला!",
-      "successDetail": "Mini Myths के आधिकारिक खाते में जोड़ा गया।"
+      "successDetail": "सीधे आपके Mini Myths रिवॉर्ड इनबॉक्स में जोड़ा गया।"
     },
     "feedback": {
       "title": "बग व फ़ीडबैक",
@@ -120,7 +122,9 @@
     "becomeSubtitle": "बनाएं, साझा करें और फ़ीचर हों!",
     "join": "जुड़ें",
     "versionPrefix": "v{{version}}",
-    "previewBadge": "प्रीव्यू सूची"
+    "previewBadge": "डेमो प्रीव्यू",
+    "programTitle": "MINI MYTHS क्रिएटर प्रोग्राम",
+    "programBody": "क्रिएटर लाभ और कम्युनिटी फ़ीचर के लिए आवेदन करने हेतु YouTube पर डेक गाइड, टूर्नामेंट रीकैप या हाइलाइट्स साझा करें।"
   },
   "events": {
     "globalProgress": "वैश्विक प्रगति",
@@ -148,7 +152,12 @@
     "eventEnded": "इवेंट समाप्त",
     "startsIn": "{{time}} में शुरू",
     "endsIn": "{{time}} शेष",
-    "homeFallbackTitle": "साप्ताहिक होम इवेंट",
-    "homeFallbackBody": "Mini Myths में यह बटन कम्युनिटी बंद करके होम पर साप्ताहिक इवेंट खोलता है।"
+    "homeFallbackTitle": "साप्ताहिक इवेंट",
+    "homeFallbackBody": "Mini Myths ऐप में यह बटन सीधे आपकी होम स्क्रीन पर लाइव इवेंट खोलता है।",
+    "rewardDetailsTitle": "माइलस्टोन रिवॉर्ड",
+    "rewardLockedReason": "{{target}} सत्यापित ड्यूल पर अनलॉक होता है ({{remaining}} शेष)।",
+    "rewardIneligibleReason": "लक्ष्य पूरा हुआ! पात्र होने के लिए {{remaining}} और सत्यापित ड्यूल पूरे करें।",
+    "rewardExpiredReason": "इस माइलस्टोन के लिए सीज़न 1 की दावा अवधि समाप्त हो चुकी है।",
+    "rewardClaimedReason": "यह रिवॉर्ड आपके खाते में जोड़ दिया गया है।"
   }
 }

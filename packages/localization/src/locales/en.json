@@ -3,7 +3,8 @@
     "title": "COMMUNITY",
     "closeLabel": "Close Community",
     "offlineBanner": "Offline mode — showing cached content",
-    "retry": "Retry"
+    "retry": "Retry",
+    "standaloneCloseBody": "Inside Mini Myths, closing Community returns you smoothly to the Home screen."
   },
   "tabs": {
     "news": "NEWS",
@@ -50,6 +51,7 @@
       "topNerfs": "TOP NERFS",
       "pickerTitleBuff": "SELECT BUFF CHARACTER",
       "pickerTitleNerf": "SELECT NERF CHARACTER",
+      "pickerSearchPlaceholder": "Search heroes...",
       "tabMyths": "Myths",
       "tabChampions": "Champions",
       "confirmSelection": "CONFIRM SELECTION",
@@ -81,7 +83,7 @@
       "placeholder": "e.g. MYTHS2026",
       "submit": "REDEEM",
       "successTitle": "REWARD GRANTED!",
-      "successDetail": "Granted via authoritative Mini Myths economy."
+      "successDetail": "Added directly to your Mini Myths reward inbox."
     },
     "feedback": {
       "title": "BUG & FEEDBACK",
@@ -120,7 +122,9 @@
     "becomeSubtitle": "Create, share and get featured!",
     "join": "JOIN",
     "versionPrefix": "v{{version}}",
-    "previewBadge": "Curated Preview"
+    "previewBadge": "Demo Preview",
+    "programTitle": "MINI MYTHS CREATOR PROGRAM",
+    "programBody": "Share deck guides, tournament recaps, or myth highlights on YouTube to apply for Creator perks and in-app Community spotlights."
   },
   "events": {
     "globalProgress": "GLOBAL PROGRESS",
@@ -148,7 +152,12 @@
     "eventEnded": "Event ended",
     "startsIn": "Starts in {{time}}",
     "endsIn": "{{time}} left",
-    "homeFallbackTitle": "NATIVE WEEKLY EVENT",
-    "homeFallbackBody": "Inside Mini Myths, tapping Go to Event closes Community and opens this week's live event on the Home screen."
+    "homeFallbackTitle": "WEEKLY EVENT",
+    "homeFallbackBody": "In the Mini Myths app, Go to Event opens this live event directly on your Home screen.",
+    "rewardDetailsTitle": "MILESTONE REWARD",
+    "rewardLockedReason": "Unlocked globally at {{target}} verified duels ({{remaining}} remaining).",
+    "rewardIneligibleReason": "Goal reached! Complete {{remaining}} more verified duels to become eligible.",
+    "rewardExpiredReason": "The Season 1 grace claim window has closed for this milestone.",
+    "rewardClaimedReason": "This reward has been added to your account."
   }
 }

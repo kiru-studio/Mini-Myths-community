@@ -3,7 +3,8 @@
     "title": "சமூகம்",
     "closeLabel": "சமூகத்தை மூடு",
     "offlineBanner": "ஆஃப்லைன் நிலை — சேமிக்கப்பட்ட தகவல் காட்டப்படுகிறது",
-    "retry": "மீண்டும் முயற்சி"
+    "retry": "மீண்டும் முயற்சி",
+    "standaloneCloseBody": "Mini Myths-இல் சமூகத்தை மூடினால் நேரடியாக முகப்புத் திரைக்குத் திரும்புவீர்கள்."
   },
   "tabs": {
     "news": "செய்திகள்",
@@ -50,6 +51,7 @@
       "topNerfs": "சிறந்த குறைப்புகள்",
       "pickerTitleBuff": "வலுப்படுத்த தேர்வு",
       "pickerTitleNerf": "குறைக்க தேர்வு",
+      "pickerSearchPlaceholder": "கதாபாத்திரங்களைத் தேடு...",
       "tabMyths": "தொன்மங்கள்",
       "tabChampions": "சாம்பியன்கள்",
       "confirmSelection": "தேர்வை உறுதி செய்",
@@ -81,7 +83,7 @@
       "placeholder": "எ.கா. MYTHS2026",
       "submit": "பெறுக",
       "successTitle": "வெகுமதி வழங்கப்பட்டது!",
-      "successDetail": "Mini Myths கணக்கில் சேர்க்கப்பட்டது."
+      "successDetail": "உங்கள் Mini Myths வெகுமதிப் பெட்டியில் நேரடியாகச் சேர்க்கப்பட்டது."
     },
     "feedback": {
       "title": "பிழை & கருத்து",
@@ -120,7 +122,9 @@
     "becomeSubtitle": "உருவாக்கு, பகிர் மற்றும் சிறப்பிக்கப்படு!",
     "join": "சேரவும்",
     "versionPrefix": "v{{version}}",
-    "previewBadge": "மாதிரித் தொகுப்பு"
+    "previewBadge": "முன்னோட்டம்",
+    "programTitle": "MINI MYTHS படைப்பாளர் திட்டம்",
+    "programBody": "படைப்பாளர் சலுகைகள் மற்றும் சமூக சிறப்புக் காட்சிகளுக்கு விண்ணப்பிக்க YouTube-இல் வழிகாட்டிகள் அல்லது சிறப்பம்சங்களைப் பகிரவும்."
   },
   "events": {
     "globalProgress": "உலகளாவிய முன்னேற்றம்",
@@ -148,7 +152,12 @@
     "eventEnded": "நிகழ்வு முடிந்தது",
     "startsIn": "{{time}}-இல் தொடங்கும்",
     "endsIn": "{{time}} மீதம்",
-    "homeFallbackTitle": "நேரடி வார நிகழ்வு",
-    "homeFallbackBody": "Mini Myths-இல் இது முகப்பு திரையில் உள்ள வார நிகழ்வைத் திறக்கும்."
+    "homeFallbackTitle": "வார நிகழ்வு",
+    "homeFallbackBody": "Mini Myths செயலியில் இது நேரடியாக முகப்புத் திரையில் உள்ள வார நிகழ்வைத் திறக்கும்.",
+    "rewardDetailsTitle": "மைல்கல் வெகுமதி",
+    "rewardLockedReason": "{{target}} சரிபார்க்கப்பட்ட மோதல்களில் திறக்கப்படும் (இன்னும் {{remaining}}).",
+    "rewardIneligibleReason": "இலக்கு எட்டப்பட்டது! தகுதி பெற இன்னும் {{remaining}} மோதல்கள் விளையாடுங்கள்.",
+    "rewardExpiredReason": "இந்த மைல்கல்லுக்கான பருவம் 1 உரிமைக் காலம் முடிந்துவிட்டது.",
+    "rewardClaimedReason": "இந்த வெகுமதி உங்கள் கணக்கில் சேர்க்கப்பட்டது."
   }
 }

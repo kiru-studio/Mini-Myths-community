@@ -214,9 +214,9 @@ export function App() {
     const start = window.scrollY;
     const distance = Math.abs(initial - start);
     const motionDisabled = immediate || document.documentElement.classList.contains('mm-reduced-motion') ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (motionDisabled || distance < 2) {
-      window.scrollTo(0, initial);
+      if (Math.abs(window.scrollY - initial) >= 1) window.scrollTo(0, initial);
       return;
     }
     const duration = Math.min(600, Math.max(240, distance * 0.28));
@@ -274,11 +274,11 @@ export function App() {
       }
       scheduleSync();
     };
-    const observer = new ResizeObserver(resize);
-    if (headerRef.current) observer.observe(headerRef.current);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
+    if (headerRef.current) observer?.observe(headerRef.current);
     for (const tab of COMMUNITY_SECTIONS) {
       const section = getSection(tab);
-      if (section) observer.observe(section);
+      if (section) observer?.observe(section);
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', resize, { passive: true });
@@ -289,7 +289,7 @@ export function App() {
     if (pendingInitialTab.current) scrollToSection(pendingInitialTab.current, true);
     resize();
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', interrupt);

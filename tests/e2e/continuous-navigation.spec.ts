@@ -76,6 +76,20 @@ test.describe('Standalone Community continuous navigation', () => {
       await page.screenshot({ path: test.info().outputPath(`continuous-${width}.png`) });
     });
   }
+  test('an external scroll interrupts an in-flight tab animation without snapping back', async ({ page }) => {
+    await page.goto(URL);
+    await expect(page.getByTestId('featured-video-thumb')).toBeVisible();
+    await expect(page.getByTestId('go-to-home-event')).toBeVisible();
+    await page.getByTestId('tab-events').click();
+    await expect(page.getByTestId('tab-events')).toHaveAttribute('aria-selected', 'true');
+    await manualScroll(page, 'creators');
+    await expect(page.locator('html')).not.toHaveClass(/mm-scroll-navigating/);
+    // Observe multiple frames after the original animation would have completed.
+    await page.waitForTimeout(650);
+    await atSection(page, 'creators');
+    await manualScroll(page, 'news');
+  });
+
   test('real touch gestures preserve vertical navigation and horizontal carousel controls', async ({ page }) => {
     await page.goto(URL);
     await expect(page.getByTestId('featured-video-thumb')).toBeVisible();

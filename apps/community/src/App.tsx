@@ -48,7 +48,7 @@ export function App() {
   const headerRef = useRef<HTMLElement>(null);
   const navigationFrame = useRef<number | null>(null);
   const targetSection = useRef<CommunityTab | null>(null);
-  const lastDestination = useRef<number | null>(null);
+  const lastWrittenScroll = useRef<number | null>(null);
   const pendingInitialTab = useRef<CommunityTab | null>(null);
   const syncFrame = useRef<number | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -197,7 +197,8 @@ export function App() {
     if (navigationFrame.current !== null) cancelAnimationFrame(navigationFrame.current);
     navigationFrame.current = null;
     targetSection.current = null;
-    lastDestination.current = null;
+    lastWrittenScroll.current = null;
+    document.documentElement.classList.remove('mm-scroll-navigating');
   }, []);
 
   const scrollToSection = useCallback((tab: CommunityTab, immediate = false) => {
@@ -209,7 +210,6 @@ export function App() {
     }
     pendingInitialTab.current = null;
     targetSection.current = tab;
-    lastDestination.current = initial;
     setActiveTab(tab);
     const start = window.scrollY;
     const distance = Math.abs(initial - start);
@@ -217,21 +217,38 @@ export function App() {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (motionDisabled || distance < 2) {
       if (Math.abs(window.scrollY - initial) >= 1) window.scrollTo(0, initial);
+      cancelNavigation();
+      syncActiveTab();
       return;
     }
     const duration = Math.min(600, Math.max(240, distance * 0.28));
     const started = performance.now();
+    lastWrittenScroll.current = start;
+    document.documentElement.classList.add('mm-scroll-navigating');
     const step = (now: number) => {
+      // A browser or assistive/programmatic scroll can arrive before its scroll event.
+      // Never overwrite a scroll position that this animation did not write.
+      if (lastWrittenScroll.current !== null && Math.abs(window.scrollY - lastWrittenScroll.current) > 2) {
+        cancelNavigation();
+        syncActiveTab();
+        return;
+      }
       const end = destination(tab);
       if (end === null) { cancelNavigation(); return; }
       const progress = Math.min(1, (now - started) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
-      lastDestination.current = end;
       window.scrollTo(0, start + (end - start) * eased);
-      navigationFrame.current = progress < 1 ? requestAnimationFrame(step) : null;
+      lastWrittenScroll.current = window.scrollY;
+      if (progress < 1 && Math.abs(window.scrollY - end) > 2) {
+        navigationFrame.current = requestAnimationFrame(step);
+      } else {
+        window.scrollTo(0, end);
+        cancelNavigation();
+        syncActiveTab();
+      }
     };
     navigationFrame.current = requestAnimationFrame(step);
-  }, [cancelNavigation, destination]);
+  }, [cancelNavigation, destination, syncActiveTab]);
 
   const hasSections = i18nReady && !(bootstrapQuery.isError && !bootstrapQuery.data);
   useEffect(() => {
@@ -252,26 +269,14 @@ export function App() {
       if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) interrupt();
     };
     const onScroll = () => {
-      const target = targetSection.current;
-      if (target && navigationFrame.current === null && lastDestination.current !== null) {
-        const end = destination(target);
-        // A scroll not initiated by us (focus, scrollbar, assistive input) releases the anchor.
-        if (end !== null && Math.abs(end - lastDestination.current) < 2 &&
-            Math.abs(window.scrollY - end) > 3) cancelNavigation();
-      }
+      if (targetSection.current && lastWrittenScroll.current !== null &&
+          Math.abs(window.scrollY - lastWrittenScroll.current) > 2) cancelNavigation();
       scheduleSync();
     };
     const resize = () => {
       document.documentElement.style.setProperty('--mm-community-header-offset', `${headerOffset()}px`);
-      // Keep a requested anchor aligned if lazy content or localization above it grows.
-      if (targetSection.current && navigationFrame.current === null &&
-          !document.querySelector('.mm-modal-backdrop')) {
-        const end = destination(targetSection.current);
-        if (end !== null) {
-          lastDestination.current = end;
-          if (Math.abs(window.scrollY - end) > 2) window.scrollTo(0, end);
-        }
-      }
+      // Each animation frame measures the current destination. Outside an animation,
+      // native scroll anchoring keeps the reader's position; never pin them to a tab.
       scheduleSync();
     };
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);

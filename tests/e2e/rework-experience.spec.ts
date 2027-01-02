@@ -106,16 +106,17 @@ test.describe.serial('Reworked Community Immersive Experience & Visual Audit', (
         '@minimyths/community',
         'exec',
         'vite',
-        'preview',
-        '--outDir',
-        'dist-vercel',
         '--host',
         '127.0.0.1',
         '--port',
         '4178',
         '--strictPort',
       ],
-      { cwd: ROOT, stdio: 'ignore' }
+      {
+        cwd: ROOT,
+        env: { ...process.env, VITE_STANDALONE_MOCK: 'true' },
+        stdio: 'ignore',
+      }
     );
 
     const started = Date.now();

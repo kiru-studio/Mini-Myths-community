@@ -161,38 +161,38 @@ const ANNOUNCEMENT_SEED = [
     heroAccent: '#2f6cc0',
     pinned: true,
     priority: 300,
-    daysAgo: 2,
-    tags: ['Season 1', 'Community Event'],
+    daysAgo: 1,
+    tags: ['Season 1', 'United Pantheons'],
     translations: {
       en: {
         title: 'A NEW AGE OF MYTHS',
         summary: 'United Pantheons arrives with seasonal community milestones and balance voting.',
         bodyMarkdown:
-          'Welcome to Season 1 of Mini Myths Community!\n\nRally together in **United Pantheons** to unlock community-wide Gold, Moondust, and Myth Box milestones.\n\nCast your daily **Buff or Nerf** vote every UTC day—your independent feedback guides our balance team while monthly reports are revealed only after each cycle ends.',
+          'Welcome to **Season 1: United Pantheons**! Every verified match pushes the entire realm closer to shared reward milestones.\n\n## How Collective Milestones Work\n\n- **Play any ranked or casual duel** to add verified battle credit toward the 50,000 goal.\n- Unlock at least **5 verified duels** personally to become eligible for every milestone.\n- Claim Gold, Moondust piles, and tier-scaled Mystery Boxes right inside the Olympian Arena tab.\n\n![Four Pantheons Rally for Olympus Rewards](/assets/banner_united_pantheons.png)\n\n| Milestone Tier | Realm Target | Reward |\n| --- | --- | --- |\n| Tier 1 | 15,000 Duels | 500 Gold |\n| Tier 2 | 30,000 Duels | 100 Moondust |\n| Finale | 50,000 Duels | Olympus Box |\n| Bonus | 65,000 Duels | Olympus Box |\n\n> [!DEV] Remember to cast your daily **Buff or Nerf** vote in the Divine Archives—your daily picks remain private until the monthly report publishes!\n\n::cta[Jump to Olympian Arena Events|tab:events]',
       },
       es: {
         title: 'UNA NUEVA ERA DE MITOS',
         summary: 'Llegan los Panteones Unidos con hitos de temporada y votación de balance.',
         bodyMarkdown:
-          '¡Bienvenido a la Temporada 1 de Mini Myths!\n\nCompleta duelos con la comunidad para desbloquear Oro, Polvo Lunar y Cajas Míticas.',
+          '¡Bienvenido a la **Temporada 1: Panteones Unidos**!\n\nCompleta al menos **5 duelos verificados** para reclamar Oro, Polvo Lunar y Cajas del Olimpo en la sección de Eventos.\n\n> [!DEV] Tu voto diario de Buff o Nerf permanece privado hasta el informe oficial de fin de mes.',
       },
       ta: {
         title: 'தொன்மங்களின் புதிய யுகம்',
         summary: 'புதிய பருவ சவால்கள் மற்றும் தினசரி சமநிலை வாக்கெடுப்புடன் இணைந்திருங்கள்.',
         bodyMarkdown:
-          'Mini Myths சமூகத்திற்கு வரவேற்கிறோம்! உலகளாவிய மோதல்களில் பங்கேற்று தங்கம் மற்றும் நிலவுத் தூள் வெகுமதிகளைப் பெறுங்கள்.',
+          'Mini Myths **பருவம் 1**-க்கு வரவேற்கிறோம்! உலகளாவிய மோதல்களில் பங்கேற்று தங்கம், நிலவுத் தூள் மற்றும் ஒலிம்பஸ் பெட்டி வெகுமதிகளைப் பெறுங்கள்.',
       },
       hi: {
         title: 'मिथकों का नया युग',
         summary: 'यूनाइटेड पैंथियंस सीज़न और दैनिक बैलेंस वोटिंग के साथ शुरू।',
         bodyMarkdown:
-          'Mini Myths कम्युनिटी सीज़न 1 में आपका स्वागत है! सामूहिक ड्यूल पूरे करें और गोल्ड, मूनडस्ट और मिथ बॉक्स अनलॉक करें।',
+          'Mini Myths **सीज़न 1** में आपका स्वागत है! सामूहिक ड्यूल पूरे करें और गोल्ड, मूनडस्ट और ओलंपस बॉक्स अनलॉक करें।',
       },
       ar: {
         title: 'عصر جديد للأساطير',
         summary: 'موسم البانثيون المتحد يصل مع جوائز مجتمعية وتصويت التوازن اليومي.',
         bodyMarkdown:
-          'مرحباً بكم في الموسم الأول! تعاونوا في المواجهات الموثقة لفتح مكافآت الذهب وغبار القمر.',
+          'مرحباً بكم في **الموسم الأول**! أكمل 5 مواجهات موثقة لفتح مكافآت الذهب وغبار القمر وصندوق أوليمبوس.',
       },
     },
   },
@@ -206,21 +206,21 @@ const ANNOUNCEMENT_SEED = [
     heroAccent: '#257688',
     pinned: false,
     priority: 200,
-    daysAgo: 4,
+    daysAgo: 3,
     tags: ['Balance', 'Fair Play'],
     translations: {
       en: {
         title: 'DAILY BALANCE VOTING OPEN',
         summary: 'Shape the arena meta! Monthly balance breakdowns unlock in the archive after month-end.',
         bodyMarkdown:
-          'Every eligible player can nominate **1 Myth or Champion to Buff** and **1 to Nerf** once each UTC day.\n\nTo keep community opinions fair and uninfluenced, live monthly percentages remain completely hidden until the calendar month concludes and the official report publishes to the **Voting Results Archive**.',
+          'Every eligible player can nominate **1 Myth or Champion to Buff** and **1 to Nerf** once each UTC day.\n\n### Why Results Stay Blind Until Month-End\n\nTo prevent bandwagon voting and keep community sentiment authentic, live percentages stay sealed throughout the month. Once the calendar flips, full Top Buff & Top Nerf breakdowns publish directly into the **Voting Results Archive**.\n\n> [!DEV] Balance votes directly inform our live-ops designers, alongside win-rate telemetry across Mortal Realm through Olympus tiers.\n\n## Recent Meta Snapshots\n\n::balance[hercules|BUFF|Base Health|health|850 -> 980 (+15%)|Hercules struggles in fast archer openings; extra frontline durability lets his club strikes connect reliably.]\n\n::balance[loki|NERF|First Strike Burst|damage|160 -> 136 (-15%)|Backline isolations ended fights too abruptly before healers could react.]',
       },
     },
   },
   {
     id: '11111111-1111-4111-8111-111111111103',
     slug: 'season-one-victory-hunt',
-    category: 'update' as const,
+    category: 'patch_notes' as const,
     heroImageUrl: '/assets/banner_season_one.png',
     heroWebpUrl: '/assets/banner_season_one.webp',
     heroAvifUrl: '/assets/banner_season_one.avif',
@@ -232,9 +232,51 @@ const ANNOUNCEMENT_SEED = [
     translations: {
       en: {
         title: 'SEASON ONE PATCH NOTES v1.0',
-        summary: 'Refined duel matchmaking, Victory Hunt weekly schedule, and creator spotlight.',
+        summary: 'Stat adjustments for Skadi, Surtr & Athena, Victory Hunt schedule, and cleaner matchmaking.',
         bodyMarkdown:
-          'Version 1.0 brings smoother early-game curves for Hercules and Skadi, clearer duel contribution tracking, and curated Creator guides across English, Tamil, Hindi, and Spanish.',
+          'Update **v1.0** introduces crisp balance tuning across Kailasam and Olympus synergies alongside the Week 2 **Victory Hunt** celebration.\n\n## Hero & Myth Adjustments\n\n::balance[skadi|BUFF|Frost Arrow Speed|speed|1.05s -> 0.90s (+14%)|Speeding up Skadi’s draw cadence makes sustained backline pressure far smoother.]\n\n::balance[surtr|NERF|Molten Cleave Damage|damage|220 -> 195 (-11%)|Trimmed top-end cleave damage to reward timed positioning over brute frontline stacking.]\n\n::balance[athena|REWORK|Aegis Owl Counter|range|2.0 Tiles -> 2.8 Tiles (+40%)|Owl Shield reflection now pulses across adjacent frontline allies while keeping self-armor tuned.]\n\n## Weekly Event Rotation\n\n1. **Week 1 (Ended):** Crown Collection warmed up cross-pantheon draft rosters.\n2. **Week 2 (Live Now):** Victory Hunt rewards consistent wins on your Home screen track.\n3. **Week 3 (Upcoming):** Battle Marathon tests stamina across 5-Myth synergies.\n\n![Skadi vs Surtr clash in Kailasam Pass](/assets/banner_season_one.png)\n\n::video[Arena Synergy & Positioning Breakdown|/assets/creator_deck_strategy.png|https://www.youtube.com/@MiniMythsOfficial/videos]',
+      },
+    },
+  },
+  {
+    id: '11111111-1111-4111-8111-111111111104',
+    slug: 'dev-diary-mortal-realm-lighting',
+    category: 'sneak_peek' as const,
+    heroImageUrl: '/assets/creator_featured_guide.png',
+    heroWebpUrl: '/assets/creator_featured_guide.webp',
+    heroAvifUrl: '/assets/creator_featured_guide.avif',
+    heroAccent: '#1c5a4c',
+    pinned: false,
+    priority: 80,
+    daysAgo: 12,
+    tags: ['Art Direction', 'Dev Diary'],
+    translations: {
+      en: {
+        title: 'BEHIND THE SCENES: ARENA ART',
+        summary: 'How we crafted the toy-box tabletop lighting and three Pantheon hubs for Season 1.',
+        bodyMarkdown:
+          'When sculpting Mini Myths models and stages, every unit silhouette must read instantaneously at mobile portrait distances.\n\n- Rounded beveled chamfers catch warm sunlight edges without harsh specular noise.\n- Distinct cool stone paths anchor foreground spell FX cleanly.\n- Community Hubs mirror our core realms: **Divine Archives**, **Creator’s Agora**, and the **Olympian Arena**.',
+      },
+    },
+  },
+  {
+    id: '11111111-1111-4111-8111-111111111105',
+    slug: 'pantheon-cup-community-recap',
+    category: 'update' as const,
+    heroImageUrl: '/assets/banner_asgard_victory.png',
+    heroWebpUrl: '/assets/banner_asgard_victory.webp',
+    heroAvifUrl: '/assets/banner_asgard_victory.avif',
+    heroAccent: '#1a4f7a',
+    pinned: false,
+    priority: 60,
+    daysAgo: 21,
+    tags: ['Recap', 'Esports'],
+    translations: {
+      en: {
+        title: 'WINTER PANTHEON CUP RECAP',
+        summary: 'Valkyrie rush lines dominated finals, setting up Season 1 deck innovation.',
+        bodyMarkdown:
+          'Over **18,000 duels** were played during our invitational preview weekend! Valkyrie paired with Ra emerged as the most consistent finisher across semi-final brackets.\n\n| Placement | Featured Captain | Win Rate |\n| --- | --- | --- |\n| Champion | ValkyrieRush | 74% |\n| Runner-Up | SunfireRa | 69% |\n| 3rd Place | FrostArchers | 64% |',
       },
     },
   },
@@ -282,6 +324,22 @@ const CREATORS_SEED: CreatorVideo[] = [
     category: 'Guides',
     gameVersion: '1.0',
     publishedAt: new Date(Date.now() - 86_400_000).toISOString(),
+    isFeatured: true,
+  },
+  {
+    id: '44444444-4444-4444-8444-444444444407',
+    title: 'Bridge Ambush & Synergy Secrets',
+    creatorName: 'Athena Tactix',
+    creatorChannelUrl: 'https://www.youtube.com/@MiniMythsOfficial',
+    videoUrl: 'https://www.youtube.com/@MiniMythsOfficial/videos',
+    thumbnailUrl: '/assets/creator_deck_strategy.png',
+    thumbnailWebpUrl: '/assets/creator_deck_strategy.webp',
+    durationSeconds: 612,
+    durationFormatted: '10:12',
+    language: 'English',
+    category: 'Guides',
+    gameVersion: '1.0',
+    publishedAt: new Date(Date.now() - 36 * 3_600_000).toISOString(),
     isFeatured: true,
   },
   {
@@ -761,7 +819,7 @@ export function installStandaloneMockFetch(): void {
         ({ bodyMarkdown: _b, authorDisplay: _a, tags: _t, ...rest }) => rest
       );
       const res: NewsListResponse = {
-        carousel: summaryItems,
+        carousel: summaryItems.slice(0, 3),
         items: summaryItems,
         nextCursor: null,
         total: summaryItems.length,
@@ -886,7 +944,10 @@ export function installStandaloneMockFetch(): void {
         CREATORS_SEED.filter((c) => c.isFeatured),
         preferredLanguage
       );
-      return jsonResponse({ featured: featuredCandidates[0] ?? null });
+      return jsonResponse({
+        featured: featuredCandidates[0] ?? null,
+        featuredList: featuredCandidates,
+      });
     }
 
     if (endpoint === '/v1/creators/videos' && method === 'GET') {
@@ -952,6 +1013,21 @@ export function installStandaloneMockFetch(): void {
         state.claimedMilestones.push(milestoneId);
         saveState(state);
       }
+      const isBonus = milestoneId === 's1_bonus_box';
+      const boxItems =
+        target.rewardType === 'myth_box'
+          ? isBonus
+            ? [
+                { kind: 'moondust' as const, label: '200 Moondust', amount: 200, iconUrl: '/assets/reward_moondust.png', accentColor: '#8ec7ff' },
+                { kind: 'emblem' as const, label: 'Immortal Crest', amount: 1, iconUrl: '/assets/reward_emblem.png', accentColor: '#ffd447' },
+                { kind: 'sundust' as const, label: '15 Sundust', amount: 15, iconUrl: '/assets/reward_sundust.png', accentColor: '#ffb74d' },
+              ]
+            : [
+                { kind: 'moondust' as const, label: '150 Moondust', amount: 150, iconUrl: '/assets/reward_moondust.png', accentColor: '#8ec7ff' },
+                { kind: 'pieces' as const, label: 'Hercules Pieces', amount: 10, iconUrl: '/assets/char_hercules.png', characterId: 'hercules', accentColor: '#f2aa24' },
+                { kind: 'sundust' as const, label: '5 Sundust', amount: 5, iconUrl: '/assets/reward_sundust.png', accentColor: '#ffd447' },
+              ]
+          : undefined;
       const res: ClaimMilestoneResponse = {
         milestoneId,
         status: 'claimed',
@@ -960,6 +1036,9 @@ export function installStandaloneMockFetch(): void {
         rewardAmount: target.rewardAmount,
         rewardLabel: target.title,
         claimedAt: new Date().toISOString(),
+        ...(target.rewardType === 'myth_box'
+          ? { boxTier: isBonus ? 'crystal' : 'olympus', rewardItems: boxItems }
+          : {}),
       };
       return jsonResponse(res);
     }
@@ -1029,7 +1108,7 @@ export function installStandaloneMockFetch(): void {
 
     if (endpoint === '/v1/redeem' && method === 'POST') {
       const code = String(reqBody.code ?? '').trim().toUpperCase();
-      if (code !== 'MYTHS2026' && code !== 'OLYMPUSBOX') {
+      if (!['MYTHS2026', 'OLYMPUSBOX', 'ROYALBOX', 'GIFTBOX'].includes(code)) {
         return errResponse(404, 'CODE_INVALID', 'Invalid or expired code. Try MYTHS2026 or OLYMPUSBOX!');
       }
       if (state.redeemedCodes.includes(code)) {
@@ -1037,6 +1116,7 @@ export function installStandaloneMockFetch(): void {
       }
       state.redeemedCodes.push(code);
       saveState(state);
+      const rId = `RDM-${Date.now().toString().slice(-6)}`;
       const res: RedeemCodeResponse =
         code === 'OLYMPUSBOX'
           ? {
@@ -1044,15 +1124,49 @@ export function installStandaloneMockFetch(): void {
               rewardLabel: '1x Olympus Box',
               rewardType: 'myth_box',
               rewardAmount: 1,
-              receiptId: `RDM-${Date.now().toString().slice(-6)}`,
+              receiptId: rId,
+              boxTier: 'olympus',
+              rewardItems: [
+                { kind: 'moondust', label: '150 Moondust', amount: 150, iconUrl: '/assets/reward_moondust.png', accentColor: '#8ec7ff' },
+                { kind: 'pieces', label: 'Athena Pieces', amount: 4, iconUrl: '/assets/char_athena.png', characterId: 'athena', accentColor: '#4287f5' },
+                { kind: 'sundust', label: '5 Sundust', amount: 5, iconUrl: '/assets/reward_sundust.png', accentColor: '#ffd447' },
+              ],
             }
-          : {
-              success: true,
-              rewardLabel: '250 Gold',
-              rewardType: 'gold',
-              rewardAmount: 250,
-              receiptId: `RDM-${Date.now().toString().slice(-6)}`,
-            };
+          : code === 'ROYALBOX'
+            ? {
+                success: true,
+                rewardLabel: '1x Royal Box',
+                rewardType: 'myth_box',
+                rewardAmount: 1,
+                receiptId: rId,
+                boxTier: 'royal',
+                rewardItems: [
+                  { kind: 'moondust', label: '60 Moondust', amount: 60, iconUrl: '/assets/reward_moondust.png', accentColor: '#8ec7ff' },
+                  { kind: 'pieces', label: 'Murugan Pieces', amount: 3, iconUrl: '/assets/char_murugan.png', characterId: 'murugan', accentColor: '#24b47e' },
+                ],
+              }
+            : code === 'GIFTBOX'
+              ? {
+                  success: true,
+                  rewardLabel: '1x Gift Box',
+                  rewardType: 'myth_box',
+                  rewardAmount: 1,
+                  receiptId: rId,
+                  boxTier: 'gift',
+                  rewardItems: [
+                    { kind: 'stardust', label: '25 Stardust', amount: 25, iconUrl: '/assets/reward_stardust.png', accentColor: '#f29eff' },
+                  ],
+                }
+              : {
+                  success: true,
+                  rewardLabel: '250 Gold',
+                  rewardType: 'gold',
+                  rewardAmount: 250,
+                  receiptId: rId,
+                  rewardItems: [
+                    { kind: 'gold', label: '250 Gold', amount: 250, iconUrl: '/assets/reward_gold.png', accentColor: '#ffd447' },
+                  ],
+                };
       return jsonResponse(res);
     }
 

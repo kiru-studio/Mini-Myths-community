@@ -158,6 +158,35 @@
     "rewardLockedReason": "تُفتح عالمياً عند {{target}} مواجهة موثقة (متبقي {{remaining}}).",
     "rewardIneligibleReason": "تم تحقيق الهدف! أكمل {{remaining}} مواجهة موثقة إضافية للتأهل.",
     "rewardExpiredReason": "انتهت مهلة استلام مكافآت الموسم الأول لهذه المرحلة.",
-    "rewardClaimedReason": "تمت إضافة هذه المكافأة إلى حسابك."
+    "rewardClaimedReason": "تمت إضافة هذه المكافأة إلى حسابك.",
+    "weeklyDetailsCta": "تفاصيل الفعالية",
+    "youGot": "حصلت على",
+    "collect": "استلام",
+    "boxTierNames": {
+      "wooden": "صندوق خشبي",
+      "stone": "صندوق حجري",
+      "royal": "صندوق ملكي",
+      "crystal": "صندوق كريستالي",
+      "olympus": "صندوق أوليمبوس",
+      "gift": "صندوق هدية"
+    }
+  },
+  "environments": {
+    "news": "الأرشيف السماوي",
+    "creators": "ساحة المبدعين",
+    "events": "حلبة أوليمبوس"
+  },
+  "editorial": {
+    "balancePatchHeading": "تعديلات التوازن",
+    "devNote": "ملاحظة المطور",
+    "buffTag": "تعزيز",
+    "nerfTag": "إضعاف",
+    "reworkTag": "إعادة تصميم",
+    "publishedBy": "بواسطة {{author}}",
+    "archiveRecent": "أحدث البيانات",
+    "archiveEarlier": "في وقت سابق من الموسم",
+    "endOfDispatch": "نهاية البيان",
+    "watchVideo": "مشاهدة الفيديو",
+    "openLink": "فتح الرابط"
   }
 }

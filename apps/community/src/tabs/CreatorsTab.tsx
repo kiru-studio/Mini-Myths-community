@@ -1,23 +1,28 @@
 import type { CreatorCategory, CreatorVideo, SocialLinks } from '@minimyths/contracts';
-import { formatRelativeTime, useTranslation } from '@minimyths/localization';
+import { formatRelativeTime, isRtlLocale, useTranslation } from '@minimyths/localization';
 import { GameButton, GameModal, GamePanel, GamePicture, TabCreatorsIcon } from '@minimyths/ui';
 import { unityBridge } from '@minimyths/unity-bridge';
 import { useEffect, useState } from 'react';
+import { EnvironmentDivider } from '../components/EnvironmentDivider.js';
+import { PhysicalCarousel } from '../components/PhysicalCarousel.js';
 import { communityHooks, useToast } from '../context/CommunityContext.js';
 
 export interface CreatorsTabProps {
   locale: string;
   links: SocialLinks;
+  reducedMotion?: boolean;
 }
 
 const CATEGORIES: CreatorCategory[] = ['All', 'Guides', 'Gameplay', 'Highlights'];
 
-export function CreatorsTab({ locale, links }: CreatorsTabProps) {
+export function CreatorsTab({ locale, links, reducedMotion = false }: CreatorsTabProps) {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const rtl = isRtlLocale(locale);
 
   const [category, setCategory] = useState<CreatorCategory>('All');
   const [limit, setLimit] = useState<number>(3);
+  const [featuredIndex, setFeaturedIndex] = useState(0);
   const [programModalOpen, setProgramModalOpen] = useState(false);
 
   const featuredQuery = communityHooks.useFeaturedCreatorQuery(locale);
@@ -66,7 +71,12 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
     });
   };
 
-  const featured = featuredQuery.data?.featured;
+  const featuredList = (() => {
+    const list = featuredQuery.data?.featuredList;
+    if (list && list.length > 0) return list;
+    return featuredQuery.data?.featured ? [featuredQuery.data.featured] : [];
+  })();
+
   const videos = videosQuery.data?.items ?? [];
   const hasMore = Boolean(videosQuery.data?.nextCursor);
   const isMockMode = import.meta.env.VITE_STANDALONE_MOCK === 'true';
@@ -85,15 +95,25 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
   };
 
   return (
-    <div className="mm-tab-stage">
-      {/* Featured Creator Video */}
-      {featured && (
-        <>
+    <div className="mm-tab-stage mm-env-stage--agora">
+      {/* Creator's Agora Dimensional Divider */}
+      <EnvironmentDivider
+        env="creators"
+        kicker={t('environments.creators')}
+        title={t('tabs.creators')}
+        crestSrc="/assets/crest_agora.png"
+        crestWebp="/assets/crest_agora.webp"
+        crestAvif="/assets/crest_agora.avif"
+      />
+
+      {/* Featured Creator Video(s) with True Physical Slide Track */}
+      {featuredList.length > 0 && (
+        <div className="mm-stack mm-reveal-block" style={{ gap: 8 }}>
           <div className="mm-section-heading">
-            <h2 className="mm-display mm-section-title">
+            <h3 className="mm-display mm-section-title">
               <TabCreatorsIcon active={false} />
               <span>{t('creators.featuredHeading')}</span>
-            </h2>
+            </h3>
             {isMockMode && (
               <span className="mm-badge mm-badge--dark" data-testid="creators-preview-badge">
                 {t('creators.previewBadge')}
@@ -102,57 +122,75 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
           </div>
 
           <GamePanel variant="featured" className="mm-featured-layout">
-            <button
-              type="button"
-              className="mm-video-thumb-btn"
-              data-testid="featured-video-thumb"
-              aria-label={featured.title}
-              onClick={() => openVideo(featured)}
-            >
-              <GamePicture
-                src={featured.thumbnailUrl}
-                webpSrc={featured.thumbnailWebpUrl}
-                alt={featured.title}
-              />
-              <span className="mm-play-badge" aria-hidden="true">
-                ▶
-              </span>
-              <span className="mm-duration-pill">{featured.durationFormatted}</span>
-            </button>
+            <PhysicalCarousel
+              items={featuredList}
+              activeIndex={featuredIndex}
+              onIndexChange={setFeaturedIndex}
+              getKey={(item) => item.id}
+              getLabel={(item) => item.title}
+              rtl={rtl}
+              reducedMotion={reducedMotion}
+              prevLabel={t('news.prevSlide')}
+              nextLabel={t('news.nextSlide')}
+              ariaLabel="Featured creator videos"
+              peekPx={0}
+              showArrows={featuredList.length > 1}
+              renderSlide={(item, idx) => (
+                <div className="mm-featured-slide">
+                  <button
+                    type="button"
+                    className="mm-video-thumb-btn"
+                    data-testid={idx === 0 ? 'featured-video-thumb' : `featured-video-thumb-${item.id}`}
+                    aria-label={item.title}
+                    onClick={() => openVideo(item)}
+                  >
+                    <GamePicture
+                      src={item.thumbnailUrl}
+                      webpSrc={item.thumbnailWebpUrl}
+                      alt={item.title}
+                    />
+                    <span className="mm-play-badge" aria-hidden="true">
+                      ▶
+                    </span>
+                    <span className="mm-duration-pill">{item.durationFormatted}</span>
+                  </button>
 
-            <div className="mm-stack" style={{ gap: 4 }}>
-              <button
-                type="button"
-                className="mm-featured-title"
-                onClick={() => openVideo(featured)}
-              >
-                {featured.title}
-              </button>
-              <div className="mm-row mm-between" style={{ gap: 8, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className="mm-channel-link"
-                  onClick={() => openChannel(featured)}
-                >
-                  {featured.creatorName} ↗
-                </button>
-                <span className="mm-muted" style={{ fontSize: 12 }}>
-                  {featured.language} · {formatRelativeTime(featured.publishedAt, locale)} ·{' '}
-                  {t('creators.versionPrefix', { version: featured.gameVersion })}
-                </span>
-              </div>
-            </div>
+                  <div className="mm-stack" style={{ gap: 4, paddingTop: 6 }}>
+                    <button
+                      type="button"
+                      className="mm-featured-title"
+                      onClick={() => openVideo(item)}
+                    >
+                      {item.title}
+                    </button>
+                    <div className="mm-row mm-between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="mm-channel-link"
+                        onClick={() => openChannel(item)}
+                      >
+                        {item.creatorName} ↗
+                      </button>
+                      <span className="mm-muted" style={{ fontSize: 12 }}>
+                        {item.language} · {formatRelativeTime(item.publishedAt, locale)} ·{' '}
+                        {t('creators.versionPrefix', { version: item.gameVersion })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            />
           </GamePanel>
-        </>
+        </div>
       )}
 
       {/* Creator Feed Header */}
-      <div className="mm-section-heading">
-        <h2 className="mm-display mm-section-title">{t('creators.feedHeading')}</h2>
+      <div className="mm-section-heading mm-reveal-block">
+        <h3 className="mm-display mm-section-title">{t('creators.feedHeading')}</h3>
       </div>
 
       {/* Category Filter Ribbon */}
-      <div className="mm-category-bar" role="group" aria-label="Video categories">
+      <div className="mm-category-bar mm-reveal-block" role="group" aria-label="Video categories">
         {CATEGORIES.map((cat) => (
           <GameButton
             key={cat}
@@ -204,7 +242,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
           </div>
         </GamePanel>
       ) : (
-        <GamePanel variant="cream" className="mm-creator-feed">
+        <GamePanel variant="cream" className="mm-creator-feed mm-reveal-block">
           {videos.map((v) => (
             <article key={v.id} className="mm-creator-row" data-testid={`creator-video-${v.id}`}>
               <button
@@ -257,7 +295,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
       )}
 
       {/* Compact Become a Creator CTA */}
-      <GamePanel variant="purple" className="mm-creator-cta">
+      <GamePanel variant="purple" className="mm-creator-cta mm-reveal-block">
         <div className="mm-row mm-between" style={{ gap: 10 }}>
           <div className="mm-row mm-grow" style={{ gap: 9 }}>
             <TabCreatorsIcon active={false} />
@@ -288,7 +326,7 @@ export function CreatorsTab({ locale, links }: CreatorsTabProps) {
         </div>
       </GamePanel>
 
-      {/* Modal: Become a Creator Details */}
+      {/* Compact Modal: Become a Creator Program */}
       <GameModal
         open={programModalOpen}
         title={t('creators.programTitle')}

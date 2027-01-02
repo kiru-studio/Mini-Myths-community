@@ -158,6 +158,35 @@
     "rewardLockedReason": "Unlocked globally at {{target}} verified duels ({{remaining}} remaining).",
     "rewardIneligibleReason": "Goal reached! Complete {{remaining}} more verified duels to become eligible.",
     "rewardExpiredReason": "The Season 1 grace claim window has closed for this milestone.",
-    "rewardClaimedReason": "This reward has been added to your account."
+    "rewardClaimedReason": "This reward has been added to your account.",
+    "weeklyDetailsCta": "Event Details",
+    "youGot": "YOU GOT",
+    "collect": "COLLECT",
+    "boxTierNames": {
+      "wooden": "WOODEN BOX",
+      "stone": "STONE BOX",
+      "royal": "ROYAL BOX",
+      "crystal": "CRYSTAL BOX",
+      "olympus": "OLYMPUS BOX",
+      "gift": "GIFT BOX"
+    }
+  },
+  "environments": {
+    "news": "DIVINE ARCHIVES",
+    "creators": "CREATOR'S AGORA",
+    "events": "OLYMPIAN ARENA"
+  },
+  "editorial": {
+    "balancePatchHeading": "BALANCE ADJUSTMENTS",
+    "devNote": "Developer Note",
+    "buffTag": "BUFF",
+    "nerfTag": "NERF",
+    "reworkTag": "REWORK",
+    "publishedBy": "By {{author}}",
+    "archiveRecent": "LATEST DISPATCHES",
+    "archiveEarlier": "EARLIER THIS SEASON",
+    "endOfDispatch": "END OF DISPATCH",
+    "watchVideo": "WATCH VIDEO",
+    "openLink": "OPEN LINK"
   }
 }

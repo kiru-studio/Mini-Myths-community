@@ -291,6 +291,7 @@ export type CreatorVideo = z.infer<typeof CreatorVideoSchema>;
 
 export const FeaturedCreatorResponseSchema = z.object({
   featured: CreatorVideoSchema.nullable(),
+  featuredList: z.array(CreatorVideoSchema).optional(),
 });
 export type FeaturedCreatorResponse = z.infer<typeof FeaturedCreatorResponseSchema>;
 
@@ -369,6 +370,31 @@ export const ClaimMilestoneRequestSchema = z.object({
 });
 export type ClaimMilestoneRequest = z.infer<typeof ClaimMilestoneRequestSchema>;
 
+export const RewardBoxTierSchema = z.enum(['wooden', 'stone', 'royal', 'crystal', 'olympus', 'gift']);
+export type RewardBoxTier = z.infer<typeof RewardBoxTierSchema>;
+
+export const RewardItemKindSchema = z.enum([
+  'moondust',
+  'sundust',
+  'stardust',
+  'gold',
+  'pieces',
+  'character',
+  'emblem',
+  'bundle',
+]);
+export type RewardItemKind = z.infer<typeof RewardItemKindSchema>;
+
+export const RevealedRewardItemSchema = z.object({
+  kind: RewardItemKindSchema,
+  label: z.string(),
+  amount: z.number().int().positive(),
+  iconUrl: relativeOrHttpsAssetUrlSchema,
+  characterId: z.string().optional(),
+  accentColor: z.string().optional(),
+});
+export type RevealedRewardItem = z.infer<typeof RevealedRewardItemSchema>;
+
 export const ClaimMilestoneResponseSchema = z.object({
   milestoneId: z.string(),
   status: z.enum(['claimed', 'pending_reconciliation']),
@@ -377,6 +403,8 @@ export const ClaimMilestoneResponseSchema = z.object({
   rewardAmount: z.number().int().positive(),
   rewardLabel: z.string(),
   claimedAt: z.string().datetime(),
+  boxTier: RewardBoxTierSchema.optional(),
+  rewardItems: z.array(RevealedRewardItemSchema).optional(),
 });
 export type ClaimMilestoneResponse = z.infer<typeof ClaimMilestoneResponseSchema>;
 
@@ -423,6 +451,8 @@ export const RedeemCodeResponseSchema = z.object({
   rewardType: z.enum(['gold', 'moondust', 'myth_box', 'gems', 'bundle']),
   rewardAmount: z.number().int().positive(),
   receiptId: z.string(),
+  boxTier: RewardBoxTierSchema.optional(),
+  rewardItems: z.array(RevealedRewardItemSchema).optional(),
 });
 export type RedeemCodeResponse = z.infer<typeof RedeemCodeResponseSchema>;
 

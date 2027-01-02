@@ -158,6 +158,35 @@
     "rewardLockedReason": "Se desbloquea globalmente a los {{target}} duelos verificados (faltan {{remaining}}).",
     "rewardIneligibleReason": "¡Meta alcanzada! Completa {{remaining}} duelos verificados más para poder reclamar.",
     "rewardExpiredReason": "La ventana de reclamo de la Temporada 1 ya cerró para este hito.",
-    "rewardClaimedReason": "Esta recompensa ya fue añadida a tu cuenta."
+    "rewardClaimedReason": "Esta recompensa ya fue añadida a tu cuenta.",
+    "weeklyDetailsCta": "Detalles del Evento",
+    "youGot": "HAS CONSEGUIDO",
+    "collect": "RECOGER",
+    "boxTierNames": {
+      "wooden": "CAJA DE MADERA",
+      "stone": "CAJA DE PIEDRA",
+      "royal": "CAJA REAL",
+      "crystal": "CAJA DE CRISTAL",
+      "olympus": "CAJA DEL OLIMPO",
+      "gift": "CAJA DE REGALO"
+    }
+  },
+  "environments": {
+    "news": "ARCHIVOS DIVINOS",
+    "creators": "ÁGORA DE CREADORES",
+    "events": "ARENA DEL OLIMPO"
+  },
+  "editorial": {
+    "balancePatchHeading": "AJUSTES DE BALANCE",
+    "devNote": "Nota del Desarrollador",
+    "buffTag": "BUFF",
+    "nerfTag": "NERF",
+    "reworkTag": "REDISEÑO",
+    "publishedBy": "Por {{author}}",
+    "archiveRecent": "ÚLTIMOS DESPACHOS",
+    "archiveEarlier": "ANTERIORMENTE EN LA TEMPORADA",
+    "endOfDispatch": "FIN DEL DESPACHO",
+    "watchVideo": "VER VIDEO",
+    "openLink": "ABRIR ENLACE"
   }
 }

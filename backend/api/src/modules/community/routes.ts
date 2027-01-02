@@ -742,30 +742,30 @@ export function registerCommunityRoutes(
          END ASC,
          sort_order ASC,
          published_at DESC
-       LIMIT 1`,
+       LIMIT 5`,
       [preferredLanguage]
     );
 
-    const v = res.rows[0];
+    const mapRow = (v: (typeof res.rows)[number]) => ({
+      id: v.id,
+      title: v.title,
+      creatorName: v.creator_name,
+      creatorChannelUrl: v.creator_channel_url,
+      videoUrl: v.video_url,
+      thumbnailUrl: `${v.thumbnail_base}.png`,
+      thumbnailWebpUrl: `${v.thumbnail_base}.webp`,
+      durationSeconds: v.duration_seconds,
+      durationFormatted: formatDuration(v.duration_seconds),
+      language: v.language,
+      category: v.category,
+      gameVersion: v.game_version,
+      publishedAt: v.published_at.toISOString(),
+      isFeatured: true,
+    });
+    const featuredList = res.rows.map(mapRow);
     return reply.header('Cache-Control', 'public, max-age=60, s-maxage=60').send({
-      featured: v
-        ? {
-            id: v.id,
-            title: v.title,
-            creatorName: v.creator_name,
-            creatorChannelUrl: v.creator_channel_url,
-            videoUrl: v.video_url,
-            thumbnailUrl: `${v.thumbnail_base}.png`,
-            thumbnailWebpUrl: `${v.thumbnail_base}.webp`,
-            durationSeconds: v.duration_seconds,
-            durationFormatted: formatDuration(v.duration_seconds),
-            language: v.language,
-            category: v.category,
-            gameVersion: v.game_version,
-            publishedAt: v.published_at.toISOString(),
-            isFeatured: true,
-          }
-        : null,
+      featured: featuredList[0] ?? null,
+      featuredList,
     });
   });
 

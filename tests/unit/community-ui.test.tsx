@@ -1,19 +1,77 @@
 import '@testing-library/jest-dom/vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { initCommunityI18n } from '../../packages/localization/src/index.js';
 import { App } from '../../apps/community/src/App.js';
+import SecondaryScreenHost from '../../apps/community/src/components/SecondaryScreenHost.js';
+import {
+  CommunityNavigationContext,
+  type ScreenEntry,
+} from '../../apps/community/src/context/NavigationContext.js';
 import { isStandaloneDebugMode } from '../../apps/community/src/mock/standaloneBackend.js';
 import { NewsTab } from '../../apps/community/src/tabs/NewsTab.js';
 import { CreatorsTab } from '../../apps/community/src/tabs/CreatorsTab.js';
 import { EventsTab } from '../../apps/community/src/tabs/EventsTab.js';
 
-function wrapWithQuery(node: React.ReactNode) {
+function wrapWithQuery(node: ReactNode) {
   const qc = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return <QueryClientProvider client={qc}>{node}</QueryClientProvider>;
+}
+
+function TestTabHost({ children }: { children: ReactNode }) {
+  const [stack, setStack] = useState<ScreenEntry[]>([]);
+  const popScreen = () => setStack((prev) => prev.slice(0, -1));
+  const pushScreen = (entry: ScreenEntry) => setStack((prev) => [...prev, entry]);
+  const noop = () => undefined;
+
+  return (
+    <CommunityNavigationContext.Provider
+      value={{
+        openNewsArchive: () => pushScreen({ id: 'news_archive', scrollTop: 0, savedWindowY: 0 }),
+        openArticle: (articleId) => pushScreen({ id: 'article', articleId, savedWindowY: 0 }),
+        openBalanceReports: (monthKey = null) =>
+          pushScreen({ id: 'balance_reports', monthKey, savedWindowY: 0 }),
+        openPollArchive: () => pushScreen({ id: 'poll_archive', savedWindowY: 0 }),
+        openWeeklyEvent: (week) => pushScreen({ id: 'weekly_event', week, savedWindowY: 0 }),
+        openCharacterPicker: (params) =>
+          pushScreen({
+            id: 'character_picker',
+            mode: params.mode,
+            initialCharId: params.initialCharId,
+            oppositeCharId: params.oppositeCharId,
+            onConfirm: params.onConfirm,
+            savedWindowY: 0,
+          }),
+        openRewardOpening: noop,
+        jumpToSection: noop,
+      }}
+    >
+      {children}
+      {stack.length > 0 && (
+        <SecondaryScreenHost
+          stack={stack}
+          rewardOpening={null}
+          locale="en"
+          authenticated={true}
+          reducedMotion={true}
+          appPaused={false}
+          onPopScreen={popScreen}
+          onPushScreen={pushScreen}
+          onUpdateTopScreen={(up) =>
+            setStack((prev) => (prev.length ? [...prev.slice(0, -1), up(prev[prev.length - 1]!)] : prev))
+          }
+          onCloseReward={noop}
+          onCloseCommunity={noop}
+          onJumpToTab={noop}
+          onGoToHomeEvent={noop}
+        />
+      )}
+    </CommunityNavigationContext.Provider>
+  );
 }
 
 describe('Community UI Component Boundaries & Interactions', () => {
@@ -81,21 +139,23 @@ describe('Community UI Component Boundaries & Interactions', () => {
 
     render(
       wrapWithQuery(
-        <NewsTab
-          locale="en"
-          authenticated={true}
-          featureFlags={{
-            balanceVotingEnabled: true,
-            pollsEnabled: true,
-            creatorsEnabled: true,
-            seasonalEventEnabled: true,
-            redeemCodesEnabled: true,
-            bugReportsEnabled: true,
-          }}
-          links={{ discordUrl: null, youtubeUrl: null, redditUrl: null, becomeCreatorUrl: null }}
-          reducedMotion={false}
-          appPaused={false}
-        />
+        <TestTabHost>
+          <NewsTab
+            locale="en"
+            authenticated={true}
+            featureFlags={{
+              balanceVotingEnabled: true,
+              pollsEnabled: true,
+              creatorsEnabled: true,
+              seasonalEventEnabled: true,
+              redeemCodesEnabled: true,
+              bugReportsEnabled: true,
+            }}
+            links={{ discordUrl: null, youtubeUrl: null, redditUrl: null, becomeCreatorUrl: null }}
+            reducedMotion={false}
+            appPaused={false}
+          />
+        </TestTabHost>
       )
     );
 

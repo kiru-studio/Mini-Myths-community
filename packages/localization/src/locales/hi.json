@@ -158,6 +158,35 @@
     "rewardLockedReason": "{{target}} सत्यापित ड्यूल पर अनलॉक होता है ({{remaining}} शेष)।",
     "rewardIneligibleReason": "लक्ष्य पूरा हुआ! पात्र होने के लिए {{remaining}} और सत्यापित ड्यूल पूरे करें।",
     "rewardExpiredReason": "इस माइलस्टोन के लिए सीज़न 1 की दावा अवधि समाप्त हो चुकी है।",
-    "rewardClaimedReason": "यह रिवॉर्ड आपके खाते में जोड़ दिया गया है।"
+    "rewardClaimedReason": "यह रिवॉर्ड आपके खाते में जोड़ दिया गया है।",
+    "weeklyDetailsCta": "इवेंट विवरण",
+    "youGot": "आपको मिला",
+    "collect": "प्राप्त करें",
+    "boxTierNames": {
+      "wooden": "लकड़ी का बॉक्स",
+      "stone": "पत्थर का बॉक्स",
+      "royal": "रॉयल बॉक्स",
+      "crystal": "क्रिस्टल बॉक्स",
+      "olympus": "ओलंपस बॉक्स",
+      "gift": "गिफ़्ट बॉक्स"
+    }
+  },
+  "environments": {
+    "news": "दिव्य अभिलेखागार",
+    "creators": "क्रिएटर अगोरा",
+    "events": "ओलंपियन अखाड़ा"
+  },
+  "editorial": {
+    "balancePatchHeading": "संतुलन बदलाव",
+    "devNote": "डेवलपर नोट",
+    "buffTag": "बफ़",
+    "nerfTag": "नर्फ़",
+    "reworkTag": "रीवर्क",
+    "publishedBy": "लेखक: {{author}}",
+    "archiveRecent": "नवीनतम समाचार",
+    "archiveEarlier": "इस सीज़न से पहले",
+    "endOfDispatch": "लेख समाप्त",
+    "watchVideo": "वीडियो देखें",
+    "openLink": "लिंक खोलें"
   }
 }

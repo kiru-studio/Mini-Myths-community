@@ -3,6 +3,7 @@ import {
   formatCountdownDuration,
   formatLocalizedDateRange,
   formatLocalizedNumber,
+  isRtlLocale,
   useTranslation,
 } from '@minimyths/localization';
 import {
@@ -13,12 +14,13 @@ import {
   GamePanel,
   GamePicture,
   LockIcon,
-  RewardShowcase,
   sfxPlayer,
 } from '@minimyths/ui';
 import { unityBridge } from '@minimyths/unity-bridge';
 import { useEffect, useState } from 'react';
+import { EnvironmentDivider } from '../components/EnvironmentDivider.js';
 import { communityHooks, useToast } from '../context/CommunityContext.js';
+import { useCommunityNavigation } from '../context/NavigationContext.js';
 
 export interface EventsTabProps {
   locale: string;
@@ -26,9 +28,11 @@ export interface EventsTabProps {
   appPaused: boolean;
 }
 
-export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) {
+export function EventsTab({ locale }: EventsTabProps) {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const nav = useCommunityNavigation();
+  const rtl = isRtlLocale(locale);
 
   const eventQuery = communityHooks.useSeasonalEventQuery();
   const contribQuery = communityHooks.usePlayerContributionQuery();
@@ -39,14 +43,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
   const [eligibilityOpen, setEligibilityOpen] = useState(false);
   const [bonusOpen, setBonusOpen] = useState(false);
   const [selectedMilestone, setSelectedMilestone] = useState<CommunityMilestone | null>(null);
-  const [selectedWeek, setSelectedWeek] = useState<WeeklyEvent | null>(null);
   const [homeFallbackWeek, setHomeFallbackWeek] = useState<WeeklyEvent | null>(null);
-  const [claimedModal, setClaimedModal] = useState<{
-    label: string;
-    rewardType: 'gold' | 'moondust' | 'myth_box' | 'gems' | 'bundle';
-    iconUrl: string;
-    receiptId: string;
-  } | null>(null);
 
   const [seasonSecondsLeft, setSeasonSecondsLeft] = useState(0);
 
@@ -66,7 +63,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
   }, []);
 
   const handleClaimMilestone = async (milestone: CommunityMilestone) => {
-    if (!ev) return;
+    if (!ev || claimMutation.isPending) return;
     try {
       const res = await claimMutation.mutateAsync({
         milestoneId: milestone.id,
@@ -87,18 +84,22 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         rewardLabel: res.rewardLabel,
       });
 
+      setSelectedMilestone(null);
+      setBonusOpen(false);
       if (!sentToUnity.sent) {
-        setSelectedMilestone(null);
-        setClaimedModal({
-          label: milestone.title,
+        nav.openRewardOpening({
           rewardType: res.rewardType,
+          rewardLabel: res.rewardLabel || milestone.title,
+          rewardAmount: res.rewardAmount,
           iconUrl: milestone.iconUrl,
           receiptId: res.receiptId,
+          ...(res.boxTier ? { boxTier: res.boxTier } : {}),
+          ...(res.rewardItems ? { rewardItems: res.rewardItems } : {}),
         });
       }
     } catch (err) {
       sfxPlayer.play('error_buzz');
-      showToast(err instanceof Error ? err.message : 'Unable to claim milestone', 'error');
+      showToast(err instanceof Error ? err.message : 'Unable to claim reward', 'error');
     }
   };
 
@@ -106,30 +107,31 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
     analyticsMutation.mutate({
       eventName: 'weekly_home_navigated',
       tab: 'events',
-      metadata: { weekId: week.id, weekNumber: week.weekNumber },
+      metadata: { weeklyEventId: week.id },
     });
-    const sent = unityBridge.send('navigateHomeEvent', week.homeDeepLinkPayload);
-    if (!sent.sent) {
+    const res = unityBridge.send('navigateHomeEvent', week.homeDeepLinkPayload);
+    if (!res.sent) {
       setHomeFallbackWeek(week);
     }
   };
 
-  const primaryMilestones = (ev?.milestones ?? []).filter((m) => !m.isBonus);
-  const bonusMilestones = (ev?.milestones ?? []).filter((m) => m.isBonus);
+  const milestones = ev?.milestones ?? [];
+  const primaryMilestones = milestones.filter((m) => !m.isBonus);
+  const bonusMilestones = milestones.filter((m) => m.isBonus);
+
   const contributionCount = contribQuery.data?.contributionCount ?? 0;
-  const minimumRequired = ev?.minimumContribution ?? 5;
-  const isEligible = contributionCount >= minimumRequired;
+  const minimumRequired = contribQuery.data?.minimumRequired ?? ev?.minimumContribution ?? 5;
+  const isEligible = contribQuery.data?.isEligible ?? false;
 
   const describeMilestoneState = (m: CommunityMilestone) => {
-    if (!ev) return '';
     if (m.status === 'claimed') return t('events.rewardClaimedReason');
     if (m.status === 'expired') return t('events.rewardExpiredReason');
     if (m.status === 'locked_ineligible') {
       return t('events.rewardIneligibleReason', {
-        remaining: Math.max(1, minimumRequired - contributionCount),
+        remaining: Math.max(0, minimumRequired - contributionCount),
       });
     }
-    if (m.status === 'locked_progress') {
+    if (m.status === 'locked_progress' && ev) {
       return t('events.rewardLockedReason', {
         target: formatLocalizedNumber(m.targetCount, locale),
         remaining: formatLocalizedNumber(Math.max(0, m.targetCount - ev.globalProgress), locale),
@@ -139,13 +141,22 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
   };
 
   return (
-    <div className="mm-tab-stage">
-      {/* Season-Long Community Event */}
+    <div className="mm-tab-stage mm-env-stage--arena">
+      {/* Olympian Arena Dimensional Header */}
+      <EnvironmentDivider
+        env="events"
+        kicker={t('environments.events')}
+        title={t('tabs.events')}
+        crestSrc="/assets/crest_arena.png"
+        crestWebp="/assets/crest_arena.webp"
+        crestAvif="/assets/crest_arena.avif"
+      />
+
       {eventQuery.isLoading ? (
         <div className="mm-panel mm-panel--hero">
-          <div className="mm-skeleton" style={{ height: 340 }} />
+          <div className="mm-skeleton" style={{ height: 270 }} />
         </div>
-      ) : eventQuery.isError ? (
+      ) : eventQuery.isError && !ev ? (
         <GamePanel variant="cream">
           <div className="mm-stack" style={{ textAlign: 'center', paddingBlock: 12 }}>
             <h2 className="mm-display mm-section-title" style={{ justifyContent: 'center' }}>
@@ -157,7 +168,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
           </div>
         </GamePanel>
       ) : ev ? (
-        <GamePanel variant="hero">
+        <GamePanel variant="hero" className="mm-reveal-block">
           <div className="mm-hero-media">
             <GamePicture src={ev.bannerUrl} alt={ev.title} />
             <div className="mm-hero-scrim" />
@@ -169,7 +180,10 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
             </span>
           </div>
 
-          <div className="mm-hero-body mm-panel--cream" style={{ gap: 9, padding: '11px 12px', border: 0, borderRadius: 0, boxShadow: 'none' }}>
+          <div
+            className="mm-hero-body mm-panel--cream"
+            style={{ gap: 9, padding: '11px 12px', border: 0, borderRadius: 0, boxShadow: 'none' }}
+          >
             <div style={{ textAlign: 'center', display: 'grid', gap: 3 }}>
               <h2 className="mm-display mm-section-title" style={{ justifyContent: 'center', fontSize: 20 }}>
                 {ev.title}
@@ -189,7 +203,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
               </div>
             </div>
 
-            {/* Milestone Progress Road */}
+            {/* Mathematically Positioned Milestone Track */}
             <div className="mm-milestone-track">
               <div className="mm-milestone-rail">
                 <div
@@ -235,7 +249,10 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                     <button
                       type="button"
                       className="mm-reward-card-hit"
-                      onClick={() => setSelectedMilestone(m)}
+                      onClick={() => {
+                        sfxPlayer.play('modal_open');
+                        setSelectedMilestone(m);
+                      }}
                       aria-label={m.title}
                     >
                       <span className="mm-muted" style={{ fontSize: 11, fontWeight: 900 }}>
@@ -301,10 +318,19 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
               type="button"
               className="mm-contrib-bar"
               data-testid="open-eligibility-modal"
-              onClick={() => setEligibilityOpen(true)}
+              onClick={() => {
+                sfxPlayer.play('modal_open');
+                setEligibilityOpen(true);
+              }}
             >
               <div className="mm-row" style={{ gap: 9 }}>
-                <img src="/assets/icon_laurel.png?v=20261231c" alt="" width={28} height={28} style={{ objectFit: 'contain' }} />
+                <img
+                  src="/assets/icon_laurel.png?v=20261231c"
+                  alt=""
+                  width={28}
+                  height={28}
+                  style={{ objectFit: 'contain' }}
+                />
                 <div className="mm-stack" style={{ gap: 1 }}>
                   <span style={{ fontWeight: 900, fontSize: 14 }}>{t('events.yourContribution')}</span>
                   <span
@@ -316,7 +342,9 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                   >
                     {isEligible
                       ? `✓ ${t('events.eligible')}`
-                      : t('events.notEligible', { remaining: Math.max(0, minimumRequired - contributionCount) })}
+                      : t('events.notEligible', {
+                          remaining: Math.max(0, minimumRequired - contributionCount),
+                        })}
                   </span>
                 </div>
               </div>
@@ -325,13 +353,16 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
               </span>
             </button>
 
-            {/* Optional Bonus Milestones (rendered only when configured) */}
+            {/* Conditional Bonus Milestones */}
             {ev.hasBonusMilestones && bonusMilestones[0] && (
               <button
                 type="button"
                 className="mm-archive-row"
                 data-testid="open-bonus-milestone"
-                onClick={() => setBonusOpen(true)}
+                onClick={() => {
+                  sfxPlayer.play('modal_open');
+                  setBonusOpen(true);
+                }}
               >
                 <span className="mm-row">
                   <ArchiveIcon />
@@ -341,19 +372,19 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                     })}
                   </span>
                 </span>
-                <ChevronIcon direction="right" />
+                <ChevronIcon direction={rtl ? 'left' : 'right'} />
               </button>
             )}
           </div>
         </GamePanel>
       ) : null}
 
-      {/* Weekly Event Calendar (Schedule & Home Deep-Link Only) */}
-      <div className="mm-section-heading">
-        <h2 className="mm-display mm-section-title">{t('events.calendarHeading')}</h2>
+      {/* Weekly Event Calendar */}
+      <div className="mm-section-heading mm-reveal-block">
+        <h3 className="mm-display mm-section-title">{t('events.calendarHeading')}</h3>
       </div>
 
-      <div className="mm-timeline">
+      <div className="mm-timeline mm-reveal-block">
         {(calendarQuery.data?.weeks ?? []).map((w) => (
           <div
             key={w.id}
@@ -382,7 +413,10 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                 type="button"
                 className="mm-row mm-between"
                 style={{ textAlign: 'start', width: '100%' }}
-                onClick={() => setSelectedWeek(w)}
+                onClick={() => {
+                  sfxPlayer.play('modal_open');
+                  nav.openWeeklyEvent(w);
+                }}
               >
                 <div className="mm-row mm-grow">
                   <div className="mm-week-icon">
@@ -410,7 +444,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
                     ⓘ
                   </span>
                 ) : (
-                  <ChevronIcon direction="right" />
+                  <ChevronIcon direction={rtl ? 'left' : 'right'} />
                 )}
               </button>
 
@@ -430,7 +464,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         ))}
       </div>
 
-      {/* Modal: Milestone Reward Details (Locked / Ineligible / Expired / Claimed / Claimable) */}
+      {/* Compact Popup: Milestone Reward Details */}
       <GameModal
         open={Boolean(selectedMilestone)}
         title={t('events.rewardDetailsTitle')}
@@ -476,7 +510,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         )}
       </GameModal>
 
-      {/* Modal: Contribution Eligibility */}
+      {/* Compact Popup: Contribution Eligibility */}
       <GameModal
         open={eligibilityOpen}
         title={t('events.eligibilityModalTitle')}
@@ -495,7 +529,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         </GameButton>
       </GameModal>
 
-      {/* Modal: Bonus Milestone */}
+      {/* Compact Popup: Bonus Milestone */}
       <GameModal
         open={bonusOpen}
         title={bonusMilestones[0]?.title ?? 'Bonus Milestone'}
@@ -533,79 +567,7 @@ export function EventsTab({ locale, reducedMotion, appPaused }: EventsTabProps) 
         ))}
       </GameModal>
 
-      {/* Modal: Weekly Event Info */}
-      <GameModal
-        open={Boolean(selectedWeek)}
-        title={selectedWeek?.title ?? ''}
-        closeLabel={t('common.close')}
-        onClose={() => setSelectedWeek(null)}
-      >
-        {selectedWeek && (
-          <>
-            {selectedWeek.iconKey === 'trophy' ? (
-              <div className="mm-hero-media" style={{ borderRadius: 11 }}>
-                <GamePicture src="/assets/banner_asgard_victory.png" alt={selectedWeek.title} />
-              </div>
-            ) : (
-              <div className="mm-row" style={{ gap: 10 }}>
-                <div className="mm-week-icon" style={{ width: 48, height: 48 }}>
-                  <GamePicture src={selectedWeek.iconUrl} alt="" width={40} height={40} fit="contain" />
-                </div>
-                <span className="mm-muted">
-                  {formatLocalizedDateRange(selectedWeek.startsAt, selectedWeek.endsAt, locale)}
-                </span>
-              </div>
-            )}
-            {selectedWeek.iconKey === 'trophy' && (
-              <span className="mm-muted">
-                {formatLocalizedDateRange(selectedWeek.startsAt, selectedWeek.endsAt, locale)}
-              </span>
-            )}
-            <p style={{ lineHeight: 1.5, fontSize: 14, color: 'var(--mm-cream-ink)', fontWeight: 700 }}>
-              {selectedWeek.description}
-            </p>
-            {selectedWeek.status === 'live' && (
-              <GameButton
-                variant="gold"
-                fullWidth
-                onClick={() => {
-                  const target = selectedWeek;
-                  setSelectedWeek(null);
-                  handleGoToHomeEvent(target);
-                }}
-              >
-                {t('events.goToEvent')} →
-              </GameButton>
-            )}
-          </>
-        )}
-      </GameModal>
-
-      {/* Modal: Interactive Reward / Myth Box Opening Celebration */}
-      <GameModal
-        open={Boolean(claimedModal)}
-        title={t('events.rewardClaimedTitle')}
-        closeLabel={t('common.close')}
-        onClose={() => setClaimedModal(null)}
-      >
-        {claimedModal && (
-          <RewardShowcase
-            rewardType={claimedModal.rewardType}
-            rewardLabel={claimedModal.label}
-            iconUrl={claimedModal.iconUrl}
-            receiptId={claimedModal.receiptId}
-            reducedMotion={reducedMotion}
-            appPaused={appPaused}
-            continueLabel={t('common.continue')}
-            tapOpenLabel={t('events.tapToOpen')}
-            tapAgainLabel={t('events.tapAgain')}
-            oneMoreLabel={t('events.oneMore')}
-            onContinue={() => setClaimedModal(null)}
-          />
-        )}
-      </GameModal>
-
-      {/* Modal: Home Navigation Info */}
+      {/* Compact Popup: Home Navigation Info */}
       <GameModal
         open={Boolean(homeFallbackWeek)}
         title={t('events.homeFallbackTitle')}

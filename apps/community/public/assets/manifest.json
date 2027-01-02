@@ -4,9 +4,9 @@
     "avif": "/assets/banner_age_of_myths.avif",
     "png": "/assets/banner_age_of_myths.png",
     "bytes": {
-      "webp": 38504,
-      "avif": 29183,
-      "png": 133996
+      "webp": 37580,
+      "avif": 28484,
+      "png": 133681
     }
   },
   "banner_asgard_victory": {
@@ -14,9 +14,9 @@
     "avif": "/assets/banner_asgard_victory.avif",
     "png": "/assets/banner_asgard_victory.png",
     "bytes": {
-      "webp": 38418,
-      "avif": 31481,
-      "png": 142870
+      "webp": 30722,
+      "avif": 23367,
+      "png": 128890
     }
   },
   "banner_balance_update": {
@@ -24,9 +24,9 @@
     "avif": "/assets/banner_balance_update.avif",
     "png": "/assets/banner_balance_update.png",
     "bytes": {
-      "webp": 32100,
-      "avif": 24932,
-      "png": 120794
+      "webp": 32946,
+      "avif": 25711,
+      "png": 129305
     }
   },
   "banner_season_one": {
@@ -34,9 +34,9 @@
     "avif": "/assets/banner_season_one.avif",
     "png": "/assets/banner_season_one.png",
     "bytes": {
-      "webp": 45326,
-      "avif": 36019,
-      "png": 153577
+      "webp": 33666,
+      "avif": 25267,
+      "png": 138930
     }
   },
   "banner_united_pantheons": {
@@ -44,9 +44,9 @@
     "avif": "/assets/banner_united_pantheons.avif",
     "png": "/assets/banner_united_pantheons.png",
     "bytes": {
-      "webp": 46046,
-      "avif": 36001,
-      "png": 144472
+      "webp": 50074,
+      "avif": 36870,
+      "png": 153116
     }
   },
   "banner_victory": {
@@ -64,9 +64,79 @@
     "avif": "/assets/box_crystal.avif",
     "png": "/assets/box_crystal.png",
     "bytes": {
-      "webp": 9032,
-      "avif": 7671,
-      "png": 13651
+      "webp": 7562,
+      "avif": 6105,
+      "png": 9842
+    }
+  },
+  "box_crystal_open": {
+    "webp": "/assets/box_crystal_open.webp",
+    "avif": "/assets/box_crystal_open.avif",
+    "png": "/assets/box_crystal_open.png",
+    "bytes": {
+      "webp": 7142,
+      "avif": 5198,
+      "png": 8198
+    }
+  },
+  "box_crystal_tap1": {
+    "webp": "/assets/box_crystal_tap1.webp",
+    "avif": "/assets/box_crystal_tap1.avif",
+    "png": "/assets/box_crystal_tap1.png",
+    "bytes": {
+      "webp": 8268,
+      "avif": 6406,
+      "png": 10287
+    }
+  },
+  "box_crystal_tap2": {
+    "webp": "/assets/box_crystal_tap2.webp",
+    "avif": "/assets/box_crystal_tap2.avif",
+    "png": "/assets/box_crystal_tap2.png",
+    "bytes": {
+      "webp": 8382,
+      "avif": 6983,
+      "png": 10633
+    }
+  },
+  "box_gift": {
+    "webp": "/assets/box_gift.webp",
+    "avif": "/assets/box_gift.avif",
+    "png": "/assets/box_gift.png",
+    "bytes": {
+      "webp": 7866,
+      "avif": 6125,
+      "png": 9933
+    }
+  },
+  "box_gift_open": {
+    "webp": "/assets/box_gift_open.webp",
+    "avif": "/assets/box_gift_open.avif",
+    "png": "/assets/box_gift_open.png",
+    "bytes": {
+      "webp": 7044,
+      "avif": 5172,
+      "png": 6910
+    }
+  },
+  "box_gift_tap1": {
+    "webp": "/assets/box_gift_tap1.webp",
+    "avif": "/assets/box_gift_tap1.avif",
+    "png": "/assets/box_gift_tap1.png",
+    "bytes": {
+      "webp": 8624,
+      "avif": 6457,
+      "png": 10343
+    }
+  },
+  "box_gift_tap2": {
+    "webp": "/assets/box_gift_tap2.webp",
+    "avif": "/assets/box_gift_tap2.avif",
+    "png": "/assets/box_gift_tap2.png",
+    "bytes": {
+      "webp": 8962,
+      "avif": 6893,
+      "png": 11085
     }
   },
   "box_olympus": {
@@ -74,9 +144,9 @@
     "avif": "/assets/box_olympus.avif",
     "png": "/assets/box_olympus.png",
     "bytes": {
-      "webp": 8960,
-      "avif": 6568,
-      "png": 11386
+      "webp": 7950,
+      "avif": 5876,
+      "png": 10025
     }
   },
   "box_olympus_open": {
@@ -84,9 +154,9 @@
     "avif": "/assets/box_olympus_open.avif",
     "png": "/assets/box_olympus_open.png",
     "bytes": {
-      "webp": 8452,
-      "avif": 6303,
-      "png": 9716
+      "webp": 6662,
+      "avif": 4880,
+      "png": 7746
     }
   },
   "box_olympus_tap1": {
@@ -94,9 +164,9 @@
     "avif": "/assets/box_olympus_tap1.avif",
     "png": "/assets/box_olympus_tap1.png",
     "bytes": {
-      "webp": 9588,
-      "avif": 7008,
-      "png": 11902
+      "webp": 8624,
+      "avif": 6427,
+      "png": 10959
     }
   },
   "box_olympus_tap2": {
@@ -104,9 +174,9 @@
     "avif": "/assets/box_olympus_tap2.avif",
     "png": "/assets/box_olympus_tap2.png",
     "bytes": {
-      "webp": 10066,
-      "avif": 7754,
-      "png": 12728
+      "webp": 9156,
+      "avif": 7087,
+      "png": 11468
     }
   },
   "box_royal": {
@@ -114,9 +184,39 @@
     "avif": "/assets/box_royal.avif",
     "png": "/assets/box_royal.png",
     "bytes": {
-      "webp": 7952,
-      "avif": 6821,
-      "png": 12410
+      "webp": 6750,
+      "avif": 5557,
+      "png": 9283
+    }
+  },
+  "box_royal_open": {
+    "webp": "/assets/box_royal_open.webp",
+    "avif": "/assets/box_royal_open.avif",
+    "png": "/assets/box_royal_open.png",
+    "bytes": {
+      "webp": 5678,
+      "avif": 4698,
+      "png": 7350
+    }
+  },
+  "box_royal_tap1": {
+    "webp": "/assets/box_royal_tap1.webp",
+    "avif": "/assets/box_royal_tap1.avif",
+    "png": "/assets/box_royal_tap1.png",
+    "bytes": {
+      "webp": 7648,
+      "avif": 6099,
+      "png": 9066
+    }
+  },
+  "box_royal_tap2": {
+    "webp": "/assets/box_royal_tap2.webp",
+    "avif": "/assets/box_royal_tap2.avif",
+    "png": "/assets/box_royal_tap2.png",
+    "bytes": {
+      "webp": 8568,
+      "avif": 6706,
+      "png": 10103
     }
   },
   "box_stone": {
@@ -124,9 +224,39 @@
     "avif": "/assets/box_stone.avif",
     "png": "/assets/box_stone.png",
     "bytes": {
-      "webp": 7696,
-      "avif": 6414,
-      "png": 14214
+      "webp": 6634,
+      "avif": 5065,
+      "png": 9950
+    }
+  },
+  "box_stone_open": {
+    "webp": "/assets/box_stone_open.webp",
+    "avif": "/assets/box_stone_open.avif",
+    "png": "/assets/box_stone_open.png",
+    "bytes": {
+      "webp": 5686,
+      "avif": 4259,
+      "png": 8218
+    }
+  },
+  "box_stone_tap1": {
+    "webp": "/assets/box_stone_tap1.webp",
+    "avif": "/assets/box_stone_tap1.avif",
+    "png": "/assets/box_stone_tap1.png",
+    "bytes": {
+      "webp": 7294,
+      "avif": 5497,
+      "png": 9740
+    }
+  },
+  "box_stone_tap2": {
+    "webp": "/assets/box_stone_tap2.webp",
+    "avif": "/assets/box_stone_tap2.avif",
+    "png": "/assets/box_stone_tap2.png",
+    "bytes": {
+      "webp": 8370,
+      "avif": 6135,
+      "png": 10522
     }
   },
   "box_wooden": {
@@ -134,9 +264,39 @@
     "avif": "/assets/box_wooden.avif",
     "png": "/assets/box_wooden.png",
     "bytes": {
-      "webp": 7380,
-      "avif": 6211,
-      "png": 12332
+      "webp": 6454,
+      "avif": 5082,
+      "png": 9775
+    }
+  },
+  "box_wooden_open": {
+    "webp": "/assets/box_wooden_open.webp",
+    "avif": "/assets/box_wooden_open.avif",
+    "png": "/assets/box_wooden_open.png",
+    "bytes": {
+      "webp": 5548,
+      "avif": 4261,
+      "png": 7801
+    }
+  },
+  "box_wooden_tap1": {
+    "webp": "/assets/box_wooden_tap1.webp",
+    "avif": "/assets/box_wooden_tap1.avif",
+    "png": "/assets/box_wooden_tap1.png",
+    "bytes": {
+      "webp": 7332,
+      "avif": 5556,
+      "png": 9532
+    }
+  },
+  "box_wooden_tap2": {
+    "webp": "/assets/box_wooden_tap2.webp",
+    "avif": "/assets/box_wooden_tap2.avif",
+    "png": "/assets/box_wooden_tap2.png",
+    "bytes": {
+      "webp": 8382,
+      "avif": 6243,
+      "png": 10059
     }
   },
   "card_back": {
@@ -454,9 +614,9 @@
     "avif": "/assets/creator_beginner_decks.avif",
     "png": "/assets/creator_beginner_decks.png",
     "bytes": {
-      "webp": 24910,
-      "avif": 21136,
-      "png": 75585
+      "webp": 22718,
+      "avif": 17767,
+      "png": 72461
     }
   },
   "creator_champions": {
@@ -464,9 +624,9 @@
     "avif": "/assets/creator_champions.avif",
     "png": "/assets/creator_champions.png",
     "bytes": {
-      "webp": 29454,
-      "avif": 21293,
-      "png": 75815
+      "webp": 25538,
+      "avif": 19264,
+      "png": 73315
     }
   },
   "creator_comebacks": {
@@ -474,9 +634,19 @@
     "avif": "/assets/creator_comebacks.avif",
     "png": "/assets/creator_comebacks.png",
     "bytes": {
-      "webp": 25956,
-      "avif": 19557,
-      "png": 77768
+      "webp": 21250,
+      "avif": 16462,
+      "png": 69246
+    }
+  },
+  "creator_deck_strategy": {
+    "webp": "/assets/creator_deck_strategy.webp",
+    "avif": "/assets/creator_deck_strategy.avif",
+    "png": "/assets/creator_deck_strategy.png",
+    "bytes": {
+      "webp": 18718,
+      "avif": 14453,
+      "png": 65392
     }
   },
   "creator_featured_guide": {
@@ -484,9 +654,9 @@
     "avif": "/assets/creator_featured_guide.avif",
     "png": "/assets/creator_featured_guide.png",
     "bytes": {
-      "webp": 23346,
-      "avif": 17585,
-      "png": 69470
+      "webp": 23962,
+      "avif": 18102,
+      "png": 73274
     }
   },
   "creator_top_league": {
@@ -494,9 +664,69 @@
     "avif": "/assets/creator_top_league.avif",
     "png": "/assets/creator_top_league.png",
     "bytes": {
-      "webp": 28526,
-      "avif": 22204,
-      "png": 81433
+      "webp": 22006,
+      "avif": 17057,
+      "png": 71269
+    }
+  },
+  "crest_agora": {
+    "webp": "/assets/crest_agora.webp",
+    "avif": "/assets/crest_agora.avif",
+    "png": "/assets/crest_agora.png",
+    "bytes": {
+      "webp": 4716,
+      "avif": 3621,
+      "png": 10283
+    }
+  },
+  "crest_archives": {
+    "webp": "/assets/crest_archives.webp",
+    "avif": "/assets/crest_archives.avif",
+    "png": "/assets/crest_archives.png",
+    "bytes": {
+      "webp": 6346,
+      "avif": 4179,
+      "png": 10127
+    }
+  },
+  "crest_arena": {
+    "webp": "/assets/crest_arena.webp",
+    "avif": "/assets/crest_arena.avif",
+    "png": "/assets/crest_arena.png",
+    "bytes": {
+      "webp": 8042,
+      "avif": 5114,
+      "png": 10629
+    }
+  },
+  "env_bg_agora": {
+    "webp": "/assets/env_bg_agora.webp",
+    "avif": "/assets/env_bg_agora.avif",
+    "png": "/assets/env_bg_agora.png",
+    "bytes": {
+      "webp": 2574,
+      "avif": 1870,
+      "png": 40793
+    }
+  },
+  "env_bg_archives": {
+    "webp": "/assets/env_bg_archives.webp",
+    "avif": "/assets/env_bg_archives.avif",
+    "png": "/assets/env_bg_archives.png",
+    "bytes": {
+      "webp": 2626,
+      "avif": 1917,
+      "png": 42630
+    }
+  },
+  "env_bg_arena": {
+    "webp": "/assets/env_bg_arena.webp",
+    "avif": "/assets/env_bg_arena.avif",
+    "png": "/assets/env_bg_arena.png",
+    "bytes": {
+      "webp": 3206,
+      "avif": 2220,
+      "png": 49670
     }
   },
   "icon_arrow_down": {
@@ -669,14 +899,34 @@
       "png": 83386
     }
   },
+  "reward_bundle": {
+    "webp": "/assets/reward_bundle.webp",
+    "avif": "/assets/reward_bundle.avif",
+    "png": "/assets/reward_bundle.png",
+    "bytes": {
+      "webp": 4656,
+      "avif": 3790,
+      "png": 5903
+    }
+  },
+  "reward_emblem": {
+    "webp": "/assets/reward_emblem.webp",
+    "avif": "/assets/reward_emblem.avif",
+    "png": "/assets/reward_emblem.png",
+    "bytes": {
+      "webp": 4766,
+      "avif": 4310,
+      "png": 7081
+    }
+  },
   "reward_gold": {
     "webp": "/assets/reward_gold.webp",
     "avif": "/assets/reward_gold.avif",
     "png": "/assets/reward_gold.png",
     "bytes": {
-      "webp": 14098,
-      "avif": 9236,
-      "png": 17955
+      "webp": 16738,
+      "avif": 11006,
+      "png": 22734
     }
   },
   "reward_moondust": {
@@ -684,9 +934,9 @@
     "avif": "/assets/reward_moondust.avif",
     "png": "/assets/reward_moondust.png",
     "bytes": {
-      "webp": 12762,
-      "avif": 6596,
-      "png": 18303
+      "webp": 15476,
+      "avif": 7985,
+      "png": 23228
     }
   },
   "reward_myth_box": {
@@ -694,9 +944,9 @@
     "avif": "/assets/reward_myth_box.avif",
     "png": "/assets/reward_myth_box.png",
     "bytes": {
-      "webp": 6320,
-      "avif": 4857,
-      "png": 7947
+      "webp": 6690,
+      "avif": 5274,
+      "png": 8607
     }
   },
   "reward_stardust": {
@@ -704,9 +954,9 @@
     "avif": "/assets/reward_stardust.avif",
     "png": "/assets/reward_stardust.png",
     "bytes": {
-      "webp": 13870,
-      "avif": 8422,
-      "png": 17301
+      "webp": 17234,
+      "avif": 10257,
+      "png": 21907
     }
   },
   "reward_sundust": {
@@ -714,9 +964,49 @@
     "avif": "/assets/reward_sundust.avif",
     "png": "/assets/reward_sundust.png",
     "bytes": {
-      "webp": 15696,
-      "avif": 9079,
-      "png": 17948
+      "webp": 19480,
+      "avif": 11113,
+      "png": 23010
+    }
+  },
+  "stat_damage": {
+    "webp": "/assets/stat_damage.webp",
+    "avif": "/assets/stat_damage.avif",
+    "png": "/assets/stat_damage.png",
+    "bytes": {
+      "webp": 1402,
+      "avif": 1377,
+      "png": 1987
+    }
+  },
+  "stat_health": {
+    "webp": "/assets/stat_health.webp",
+    "avif": "/assets/stat_health.avif",
+    "png": "/assets/stat_health.png",
+    "bytes": {
+      "webp": 2122,
+      "avif": 1907,
+      "png": 2925
+    }
+  },
+  "stat_range": {
+    "webp": "/assets/stat_range.webp",
+    "avif": "/assets/stat_range.avif",
+    "png": "/assets/stat_range.png",
+    "bytes": {
+      "webp": 2060,
+      "avif": 1817,
+      "png": 3042
+    }
+  },
+  "stat_speed": {
+    "webp": "/assets/stat_speed.webp",
+    "avif": "/assets/stat_speed.avif",
+    "png": "/assets/stat_speed.png",
+    "bytes": {
+      "webp": 1290,
+      "avif": 1217,
+      "png": 1892
     }
   }
 }

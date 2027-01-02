@@ -158,6 +158,35 @@
     "rewardLockedReason": "{{target}} சரிபார்க்கப்பட்ட மோதல்களில் திறக்கப்படும் (இன்னும் {{remaining}}).",
     "rewardIneligibleReason": "இலக்கு எட்டப்பட்டது! தகுதி பெற இன்னும் {{remaining}} மோதல்கள் விளையாடுங்கள்.",
     "rewardExpiredReason": "இந்த மைல்கல்லுக்கான பருவம் 1 உரிமைக் காலம் முடிந்துவிட்டது.",
-    "rewardClaimedReason": "இந்த வெகுமதி உங்கள் கணக்கில் சேர்க்கப்பட்டது."
+    "rewardClaimedReason": "இந்த வெகுமதி உங்கள் கணக்கில் சேர்க்கப்பட்டது.",
+    "weeklyDetailsCta": "நிகழ்வு விவரங்கள்",
+    "youGot": "நீங்கள் பெற்றது",
+    "collect": "சேகரிக்கவும்",
+    "boxTierNames": {
+      "wooden": "மரப் பெட்டி",
+      "stone": "கல் பெட்டி",
+      "royal": "அரசப் பெட்டி",
+      "crystal": "படிகப் பெட்டி",
+      "olympus": "ஒலிம்பஸ் பெட்டி",
+      "gift": "பரிசுப் பெட்டி"
+    }
+  },
+  "environments": {
+    "news": "தெய்வீக ஆவணக் காப்பகம்",
+    "creators": "படைப்பாளர் அரங்கம்",
+    "events": "ஒலிம்பியன் போர்க்களம்"
+  },
+  "editorial": {
+    "balancePatchHeading": "சமநிலை மாற்றங்கள்",
+    "devNote": "உருவாக்குநர் குறிப்பு",
+    "buffTag": "வலுப்படுத்துதல்",
+    "nerfTag": "சமநிலை குறைப்பு",
+    "reworkTag": "மறுவடிவமைப்பு",
+    "publishedBy": "{{author}} வழங்கியது",
+    "archiveRecent": "சமீபத்திய அறிவிப்புகள்",
+    "archiveEarlier": "இந்தப் பருவத்தின் முந்தையவை",
+    "endOfDispatch": "அறிக்கை முடிவு",
+    "watchVideo": "வீடியோ காண்க",
+    "openLink": "இணைப்பைத் திற"
   }
 }

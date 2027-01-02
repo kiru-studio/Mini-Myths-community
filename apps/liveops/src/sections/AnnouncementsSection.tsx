@@ -201,12 +201,45 @@ export function AnnouncementsSection({ onNotify }: { onNotify: (msg: string) => 
 
         <label className="lo-label">
           Body Markdown
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
+            <button
+              type="button"
+              className="lo-btn"
+              onClick={() =>
+                setBodyMarkdown((prev) =>
+                  `${prev ? prev + '\n\n' : ''}::balance[hercules|BUFF|Base Health|health|850 -> 980 (+15%)|Developer explanation...]`
+                )
+              }
+            >
+              + Balance Card
+            </button>
+            <button
+              type="button"
+              className="lo-btn"
+              onClick={() =>
+                setBodyMarkdown((prev) => `${prev ? prev + '\n\n' : ''}> [!DEV] Developer insight here...`)
+              }
+            >
+              + Dev Note
+            </button>
+            <button
+              type="button"
+              className="lo-btn"
+              onClick={() =>
+                setBodyMarkdown((prev) =>
+                  `${prev ? prev + '\n\n' : ''}| Hero / Tier | Detail |\n| --- | --- |\n| Item | Value |`
+                )
+              }
+            >
+              + Table
+            </button>
+          </div>
           <textarea
             className="lo-textarea"
             data-testid="admin-ann-body"
             value={bodyMarkdown}
             onChange={(e) => setBodyMarkdown(e.target.value)}
-            placeholder="Full announcement body..."
+            placeholder="Full announcement body (supports ## headings, tables, > [!DEV], ![img](/assets/...), ::balance[...])..."
           />
         </label>
 

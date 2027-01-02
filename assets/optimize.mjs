@@ -32,13 +32,20 @@ for (const file of files) {
     stem.startsWith('char_') ||
     stem.startsWith('reward_') ||
     stem.startsWith('icon_') ||
-    stem.startsWith('box_');
+    stem.startsWith('box_') ||
+    stem.startsWith('stat_');
+  const isCrest = stem.startsWith('crest_');
+  const isEnvBg = stem.startsWith('env_bg_');
   const isWideUi = stem === 'banner_victory' || stem === 'laurel_frame' || stem === 'card_back';
 
   let img = sharp(inputPath);
   if (isCharacterOrIcon) {
-    const size = stem.startsWith('box_') ? 256 : 192;
+    const size = stem.startsWith('box_') ? 256 : stem.startsWith('reward_') ? 224 : stem.startsWith('stat_') ? 96 : 192;
     img = img.resize({ width: size, height: size, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } });
+  } else if (isCrest) {
+    img = img.resize({ width: 280, height: 192, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } });
+  } else if (isEnvBg) {
+    img = img.resize({ width: 540, height: 405, fit: 'cover' });
   } else if (isWideUi) {
     img = img.resize({ width: 512, height: 512, fit: 'inside', withoutEnlargement: true });
   } else if (stem.startsWith('creator_')) {
@@ -47,8 +54,8 @@ for (const file of files) {
     img = img.resize({ width: 960, height: 510, fit: 'cover' });
   }
 
-  const webpBuf = await img.clone().webp({ quality: 86, effort: 5 }).toBuffer();
-  const avifBuf = await img.clone().avif({ quality: 64, effort: 4 }).toBuffer();
+  const webpBuf = await img.clone().webp({ quality: isEnvBg ? 74 : 86, effort: 5 }).toBuffer();
+  const avifBuf = await img.clone().avif({ quality: isEnvBg ? 52 : 64, effort: 4 }).toBuffer();
   const pngBuf = await img.clone().png({ compressionLevel: 9, palette: true }).toBuffer();
 
   for (const dir of outDirs) {

@@ -195,9 +195,7 @@ export function App() {
       safeArea?: { top: number; right: number; bottom: number; left: number } | undefined;
     }) => {
       if (prefs.locale) {
-        if (typeof document !== 'undefined') {
-          document.documentElement.lang = prefs.locale;
-        }
+        applyDocumentDirection(prefs.locale);
         setLocale(prefs.locale);
         void ensureLocaleLoaded(prefs.locale).then((loc) =>
           i18n.changeLanguage(loc).then(() => applyDocumentDirection(loc))
@@ -696,7 +694,24 @@ export function App() {
     [showToast, t]
   );
 
-  // Attach UniWebView 6 Bridge lifecycle listeners
+  // Attach UniWebView 6 Bridge lifecycle listeners once on mount via stable ref handlers
+  const bridgeHandlersRef = useRef({
+    applyPreferences,
+    bootstrapRefetch: () => bootstrapQuery.refetch(),
+    closeReward,
+    exchangeMutateAsync: exchangeMutation.mutateAsync,
+    popScreen,
+    scrollToSection,
+  });
+  bridgeHandlersRef.current = {
+    applyPreferences,
+    bootstrapRefetch: () => bootstrapQuery.refetch(),
+    closeReward,
+    exchangeMutateAsync: exchangeMutation.mutateAsync,
+    popScreen,
+    scrollToSection,
+  };
+
   useEffect(() => {
     const detach = unityBridge.attach();
     unityBridge.send('ready', {
@@ -705,14 +720,15 @@ export function App() {
     });
 
     const unsub = unityBridge.subscribe((msg) => {
+      const h = bridgeHandlersRef.current;
       switch (msg.action) {
         case 'initializeSession': {
-          if (msg.payload.initialTab) scrollToSection(msg.payload.initialTab, true);
+          if (msg.payload.initialTab) h.scrollToSection(msg.payload.initialTab, true);
           if (msg.payload.preferences) {
             bridgePrefsApplied.current = true;
-            applyPreferences(msg.payload.preferences);
+            h.applyPreferences(msg.payload.preferences);
           }
-          void exchangeMutation.mutateAsync({
+          void h.exchangeMutateAsync({
             grant: msg.payload.grant,
             platform: msg.payload.platform,
             appVersion: msg.payload.appVersion,
@@ -722,29 +738,29 @@ export function App() {
         }
         case 'updatePreferences':
           bridgePrefsApplied.current = true;
-          applyPreferences(msg.payload);
+          h.applyPreferences(msg.payload);
           break;
         case 'updatePlayerContext':
           if (msg.payload.locale) {
             bridgePrefsApplied.current = true;
-            applyPreferences({ locale: msg.payload.locale });
+            h.applyPreferences({ locale: msg.payload.locale });
           }
-          void bootstrapQuery.refetch();
+          void h.bootstrapRefetch();
           break;
         case 'inventoryUpdated':
         case 'eventUpdated':
-          void bootstrapQuery.refetch();
+          void h.bootstrapRefetch();
           break;
         case 'appPaused':
           setAppPaused(true);
           break;
         case 'appResumed':
           setAppPaused(false);
-          void bootstrapQuery.refetch();
+          void h.bootstrapRefetch();
           break;
         case 'sessionInvalidated':
           apiClient.setCsrfToken(null);
-          void bootstrapQuery.refetch();
+          void h.bootstrapRefetch();
           break;
         case 'androidBackPressed': {
           const modals = document.querySelectorAll<HTMLButtonElement>('.mm-modal-head button');
@@ -752,9 +768,9 @@ export function App() {
           if (topModalClose) {
             topModalClose.click();
           } else if (rewardOpeningRef.current !== null) {
-            closeReward();
+            h.closeReward();
           } else if (screenStackRef.current.length > 0) {
-            popScreen();
+            h.popScreen();
           } else {
             unityBridge.send('closeCommunity', { reason: 'android_back' });
           }
@@ -767,14 +783,7 @@ export function App() {
       unsub();
       detach();
     };
-  }, [
-    applyPreferences,
-    bootstrapQuery,
-    closeReward,
-    exchangeMutation,
-    popScreen,
-    scrollToSection,
-  ]);
+  }, []);
 
   const handleSwitchTab = (next: CommunityTab) => {
     void sfxPlayer.preload();

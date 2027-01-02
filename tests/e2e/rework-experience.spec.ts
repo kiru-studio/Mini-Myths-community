@@ -6,7 +6,7 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const URL = 'http://127.0.0.1:4178';
 const GALLERY_DIR =
-  '/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/51adc610-5fca-4996-9d9f-e6af12809ad0/rework_gallery';
+  process.env.REWORK_GALLERY_DIR ?? path.join(ROOT, 'test-results', 'rework-gallery');
 
 let previewServer: ChildProcess;
 
